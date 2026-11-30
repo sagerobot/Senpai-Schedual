@@ -1,0 +1,138 @@
+[
+ {
+  "key": "218938:8",
+  "showId": 218938,
+  "episode": 8,
+  "title": "Hotaru no Yomeiri: Choitashi",
+  "airedAt": 1796029200,
+  "kind": "first",
+  "thread": {
+   "title": "Firefly Wedding \u2022 Hotaru no Yomeiri - Episode 8 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y6vcz9/firefly_wedding_hotaru_no_yomeiri_episode_8/",
+   "score": 0,
+   "num_comments": 4
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "218532:9",
+  "showId": 218532,
+  "episode": 9,
+  "title": "Maomao no Hitorigoto 3rd Season",
+  "airedAt": 1796007600,
+  "kind": "update",
+  "thread": {
+   "title": "The Apothecary Diaries Season 3 \u2022 Kusuriya no Hitorigoto Season 3 - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y6vd0y/the_apothecary_diaries_season_3_kusuriya_no/",
+   "score": 0,
+   "num_comments": 12
+  },
+  "comments_read": 12,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed Maomao\u2019s blunt, highly direct personality and found her interactions humorous."
+   },
+   {
+    "tone": "positive",
+    "point": "Many commenters were strongly invested in the cast, especially characters they viewed as vulnerable or deserving of support."
+   },
+   {
+    "tone": "mixed",
+    "point": "The discussion showed enthusiasm for the episode\u2019s interpersonal tension, but some reactions also expressed uncertainty about where certain character and relationship developments were heading."
+   },
+   {
+    "tone": "negative",
+    "point": "Some commenters reacted critically to the episode\u2019s darker subject matter and viewed aspects of the surrounding character situations as troubling."
+   }
+  ],
+  "aspects": {
+   "characters": "positive",
+   "story": "mixed"
+  },
+  "notes": "The thread title explicitly identifies The Apothecary Diaries/Kusuriya no Hitorigoto Season 3, episode 9, and lists Maomao no Hitorigoto 3rd Season as an alternative name. I could retrieve the visible post and 12 comments, but the page did not expose a reliable score or full comment count, so score "
+ },
+ {
+  "key": "205896:8",
+  "showId": 205896,
+  "episode": 8,
+  "title": "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku",
+  "airedAt": 1795962600,
+  "kind": "update",
+  "thread": {
+   "title": "Full Clearing Another World under a Goddess with Zero Believers \u2022 Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku - Episode 8 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y8g0kl/full_clearing_another_world_under_a_goddess_with/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "202079:9",
+  "showId": 202079,
+  "episode": 9,
+  "title": "Oji-san wa Kawaii Mono ga Osuki.",
+  "airedAt": 1795957200,
+  "kind": "update",
+  "thread": {
+   "title": "Uncle's Obsession with Cute Things \u2022 Ojisan wa Kawaii Mono ga Osuki. - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y8fekj/uncles_obsession_with_cute_things_ojisan_wa/",
+   "score": 0,
+   "num_comments": 9
+  },
+  "comments_read": 9,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters found the episode especially funny and enjoyed the awkward character interactions."
+   },
+   {
+    "tone": "positive",
+    "point": "Commenters liked seeing the central characters interact and expressed enthusiasm for more group dynamics."
+   },
+   {
+    "tone": "positive",
+    "point": "The misunderstandings and escalating awkwardness were broadly viewed as charming and comedic."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some reactions described the meeting as predictably awkward, but still entertaining because of that awkwardness."
+   }
+  ],
+  "aspects": {
+   "story": "positive",
+   "characters": "positive"
+  },
+  "notes": "The thread title and episode metadata explicitly identify Ojisan wa Kawaii Mono ga Osuki., episode 9. I could retrieve 9 visible comments, but the page did not expose a reliable aggregate post score or full comment total, so score is reported as 0 and num_comments reflects the comments visible in th"
+ },
+ {
+  "key": "186541:9",
+  "showId": 186541,
+  "episode": 9,
+  "title": "Mezametara Saikyou Soubi to Uchuusen-mochi datta node, Ikkodate Mezashite Youhei to shite Jiyuu ni Ikitai",
+  "airedAt": 1795955400,
+  "kind": "update",
+  "thread": {
+   "title": "Reborn as a Space Mercenary: I Woke Up Piloting the Strongest Starship! \u2022 Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y8feiy/reborn_as_a_space_mercenary_i_woke_up_piloting/",
+   "score": 0,
+   "num_comments": 5
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "215835:10",
+  "showId": 215835,
+  "episode": 10,
+  "title": "Umayuru: Full Gate!",
+  "airedAt": 1795953600,
+  "kind": "update",
+  "thread": {
+   "title": "Umayuru: Full Gate! - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y8c1k1/umayuru_full_gate_episode_10_discussion/",
+   "score": 17,
+   "num_comments": 4
+  },
+  "status": "quiet"
+ }
+]
