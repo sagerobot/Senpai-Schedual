@@ -1,0 +1,115 @@
+[
+ {
+  "key": "160803:9",
+  "showId": 160803,
+  "episode": 9,
+  "title": "Mahou Shoujo Ikusei Keikaku: restart",
+  "airedAt": 1796058000,
+  "kind": "update",
+  "thread": {
+   "title": "Magical Girl Raising Project restart \u2022 Mahou Shoujo Ikusei Keikaku restart - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y9ga7y/magical_girl_raising_project_restart_mahou_shoujo/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "209219:9",
+  "showId": 209219,
+  "episode": 9,
+  "title": "Tensei Goblin Dakedo Shitsumon Aru?",
+  "airedAt": 1796043600,
+  "kind": "update",
+  "thread": {
+   "title": "So What's Wrong with Getting Reborn as a Goblin? \u2022 Tensei Goblin dakedo Shitsumon Aru? - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y97jnx/so_whats_wrong_with_getting_reborn_as_a_goblin/",
+   "score": 0,
+   "num_comments": 11
+  },
+  "comments_read": 11,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the episode's escalating abilities, returning characters, and playful references."
+   },
+   {
+    "tone": "positive",
+    "point": "Some found the character developments and expanding fantasy hierarchy entertaining."
+   },
+   {
+    "tone": "mixed",
+    "point": "The episode was viewed as fun and imaginative, though some reactions suggested its power scaling is becoming excessive."
+   },
+   {
+    "tone": "negative",
+    "point": "Multiple comments criticized the animation and described the production as visibly under-resourced this week."
+   }
+  ],
+  "aspects": {
+   "animation": "negative",
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and metadata clearly identify the show and exact episode 9. I retrieved 11 community comments; Reddit did not expose a reliable score, so score is reported as 0. Reactions were summarized without plot spoilers or verbatim quotations."
+ },
+ {
+  "key": "218938:8",
+  "showId": 218938,
+  "episode": 8,
+  "title": "Hotaru no Yomeiri: Choitashi",
+  "airedAt": 1796029200,
+  "kind": "settle",
+  "thread": {
+   "title": "Firefly Wedding \u2022 Hotaru no Yomeiri - Episode 8 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y6vcz9/firefly_wedding_hotaru_no_yomeiri_episode_8/",
+   "score": 266,
+   "num_comments": 0
+  },
+  "comments_read": 50,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many viewers enjoyed the romantic rivalry, character tension, and darkly obsessive lead dynamic."
+   },
+   {
+    "tone": "positive",
+    "point": "Several comments found the childhood-friend character likable, sympathetic, or endearing."
+   },
+   {
+    "tone": "mixed",
+    "point": "Viewers were interested in the relationship developments but divided over the lead's extreme possessiveness and dangerous behavior."
+   },
+   {
+    "tone": "negative",
+    "point": "Some felt the episode's characterization and dialogue choices made the heroine seem inconsistent or frustrating."
+   },
+   {
+    "tone": "negative",
+    "point": "One substantial discussion described the episode as visually weaker and rushed compared with earlier episodes."
+   }
+  ],
+  "aspects": {
+   "animation": "negative",
+   "story": "mixed",
+   "pacing": "negative",
+   "characters": "mixed"
+  },
+  "notes": "The title and episode marker explicitly identify Hotaru no Yomeiri, episode 8. Reddit exposed the post score but not a reliable comment total in the retrieved page, so num_comments is 0 rather than estimated. Sentiment is paraphrased and spoiler-free; sound was not clearly discussed by several comme"
+ },
+ {
+  "key": "205896:8",
+  "showId": 205896,
+  "episode": 8,
+  "title": "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku",
+  "airedAt": 1795962600,
+  "kind": "settle",
+  "thread": {
+   "title": "Full Clearing Another World under a Goddess with Zero Believers \u2022 Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku - Episode 8 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1y8g0kl/full_clearing_another_world_under_a_goddess_with/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ }
+]
