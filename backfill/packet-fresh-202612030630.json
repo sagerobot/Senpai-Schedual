@@ -1,0 +1,152 @@
+[
+ {
+  "key": "211778:9",
+  "showId": 211778,
+  "episode": 9,
+  "title": "Sekai Saikyou no Majo, Hajimemashita",
+  "airedAt": 1796216400,
+  "kind": "update",
+  "thread": {
+   "title": "The World's Strongest Witch \u2022 Sekai Saikyou no Majo, Hajimemashita - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yaxzzz/the_worlds_strongest_witch_sekai_saikyou_no_majo/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 26,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters found the episode consistently funny and enjoyable, especially the protagonist's chaotic problem-solving and the show's game-like humor."
+   },
+   {
+    "tone": "positive",
+    "point": "Some viewers appreciated the focus on side characters and the idea that supporting characters have their own concerns and agency."
+   },
+   {
+    "tone": "positive",
+    "point": "The protagonist was repeatedly praised as entertaining, compassionate, and unusually resourceful."
+   },
+   {
+    "tone": "mixed",
+    "point": "A few commenters enjoyed the episode while also noting that its story direction raises many questions and may not provide clear answers."
+   },
+   {
+    "tone": "negative",
+    "point": "Some reactions implied that the plot's game mechanics and sudden developments can feel arbitrary or confusing."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and episode marker clearly match the requested show and episode. The page exposed the discussion text but did not expose reliable aggregate score or total comment-count metadata, so those fields are 0. Opinions are paraphrased and spoiler-free."
+ },
+ {
+  "key": "176314:9",
+  "showId": 176314,
+  "episode": 9,
+  "title": "Sasaki to Pii-chan Season 2",
+  "airedAt": 1796216400,
+  "kind": "update",
+  "thread": {
+   "title": "Sasaki and Peeps Season 2 \u2022 Sasaki to Pii-chan Season 2 - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yaxzya/sasaki_and_peeps_season_2_sasaki_to_piichan/",
+   "score": 119,
+   "num_comments": 29
+  },
+  "comments_read": 16,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters enjoyed the episode\u2019s humor, especially its absurd situations and comedic character interactions."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters praised the naval characters\u2019 competence and said their involvement was entertaining."
+   },
+   {
+    "tone": "positive",
+    "point": "Some commenters liked the magical-girl cast, language details, and potential for future development."
+   },
+   {
+    "tone": "positive",
+    "point": "Character-focused reactions were favorable toward Shizuka, Sasaki\u2019s relationships, and the contrast between Sasaki\u2019s intentions and others\u2019 interpretations."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers found the episode more structured than usual, while others still considered the series chaotic and unfocused."
+   },
+   {
+    "tone": "negative",
+    "point": "Several commenters criticized the writing as random, lacking clear plot progression, or leaving character conflicts unresolved."
+   },
+   {
+    "tone": "negative",
+    "point": "Some viewers felt the magical girls contributed too little and were disappointed that Sasaki remained too passive."
+   },
+   {
+    "tone": "negative",
+    "point": "One commenter strongly criticized the season\u2019s sound direction, while another found the English dialogue unnatural."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and page metadata explicitly identify Sasaki to Pii-chan Season 2, episode 9. I retrieved the thread and sampled 16 substantive comments plus replies; the page exposed a score of 119 and an apparent total of 29 comments. Opinions are paraphrased and avoid plot-event spoilers."
+ },
+ {
+  "key": "179876:8",
+  "showId": 179876,
+  "episode": 8,
+  "title": "DARK MACHINE: The Animation",
+  "airedAt": 1796143500,
+  "kind": "settle",
+  "thread": {
+   "title": "Dark Machine The Animation - Episode 8 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yaa654/dark_machine_the_animation_episode_8_discussion/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "187316:9",
+  "showId": 187316,
+  "episode": 9,
+  "title": "Gensou Suikoden",
+  "airedAt": 1796135400,
+  "kind": "settle",
+  "thread": {
+   "title": "Suikoden : The Anime \u2022 Genso Suikoden - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ya4swx/suikoden_the_anime_genso_suikoden_episode_9/",
+   "score": 42,
+   "num_comments": 8
+  },
+  "comments_read": 8,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the episode's humor, expressive character moments, and satisfying sense of progress."
+   },
+   {
+    "tone": "positive",
+    "point": "Some viewers liked the ensemble focus and felt multiple characters received memorable moments."
+   },
+   {
+    "tone": "mixed",
+    "point": "A few reactions found parts of the episode convenient or easier than expected, while others accepted those developments as fitting."
+   },
+   {
+    "tone": "negative",
+    "point": "The strongest criticism targeted Jowy's characterization, with commenters finding his motivations unconvincing and his decisions frustrating."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "mixed"
+  },
+  "notes": "The thread title and Reddit episode label explicitly identify Genso Suikoden episode 9. I retrieved the post score and eight visible discussion comments; comments were paraphrased and summarized without plot details or verbatim quotations."
+ }
+]
