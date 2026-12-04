@@ -1,0 +1,77 @@
+[
+ {
+  "key": "203275:6",
+  "showId": 203275,
+  "episode": 6,
+  "title": "Demons' Crest",
+  "airedAt": 1796385600,
+  "kind": "update",
+  "thread": {
+   "title": "Devils' Crest \u2022 Demons' Crest - Episode 6 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ycmik0/devils_crest_demons_crest_episode_6_discussion/",
+   "score": 1,
+   "num_comments": 5
+  },
+  "comments_read": 5,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Some commenters found the episode intriguing and appreciated its ominous tone."
+   },
+   {
+    "tone": "mixed",
+    "point": "A few reactions liked the new supporting character's usefulness but remained unimpressed with the main group's leadership."
+   },
+   {
+    "tone": "negative",
+    "point": "One commenter felt the episode ended abruptly, while another thought the group's handling of a situation was unconvincing."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "mixed"
+  },
+  "notes": "The title explicitly identifies Demons' Crest and episode 6. I retrieved the thread page and five comments, including a source-material discussion comment; opinions were paraphrased without plot spoilers, and source-material spoilers were not used for sentiment."
+ },
+ {
+  "key": "188034:9",
+  "showId": 188034,
+  "episode": 9,
+  "title": "Girls und Panzer: Motto Love Love Sakusen desu!",
+  "airedAt": 1796308200,
+  "kind": "settle",
+  "thread": {
+   "title": "Girls und Panzer - Operation: More Love Love! \u2022 Girls und Panzer: Motto Love Love Sakusen Desu! - Episode 9 Discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1tk2797/girls_und_panzer_operation_more_love_love_girls/",
+   "score": 0,
+   "num_comments": 6
+  },
+  "comments_read": 6,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed seeing particular teams and character groups receive attention, especially the Blue Division and uniform-focused moments."
+   },
+   {
+    "tone": "positive",
+    "point": "The episode\u2019s playful, fan-service-heavy comedy was generally received enthusiastically."
+   },
+   {
+    "tone": "mixed",
+    "point": "One commenter appreciated added characterization for Azul but felt the characters still received less development than the episode\u2019s spectacle."
+   },
+   {
+    "tone": "negative",
+    "point": "A commenter was unimpressed by the emphasis on modern tank technology and said that style of vehicle action did not appeal to them."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some reactions questioned the episode\u2019s repeated infiltration-and-rescue setup, while others treated it as part of the fun."
+   }
+  ],
+  "aspects": {
+   "characters": "positive"
+  },
+  "notes": "The thread title explicitly names Girls und Panzer: Motto Love Love Sakusen Desu! and Episode 9, with no conflicting season marker. I could retrieve the post metadata and six visible comments, including the moderator source-material notice; sentiment reflects the substantive discussion and is paraph"
+ }
+]
