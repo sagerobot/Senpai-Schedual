@@ -1,0 +1,99 @@
+[
+ {
+  "key": "178083:10",
+  "showId": 178083,
+  "episode": 10,
+  "title": "Tokyo Revengers: Santen Sensou-hen",
+  "airedAt": 1796401380,
+  "kind": "update",
+  "thread": {
+   "title": "Tokyo Revengers: War of the Three Titans Arc \u2022 Tokyo Revengers: Santen Sensou-hen - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yctcqu/tokyo_revengers_war_of_the_three_titans_arc_tokyo/",
+   "score": 0,
+   "num_comments": 1
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "203490:22",
+  "showId": 203490,
+  "episode": 22,
+  "title": "Uchi no Otouto-domo ga Sumimasen",
+  "airedAt": 1796396400,
+  "kind": "update",
+  "thread": {
+   "title": "Please Excuse My Younger Brothers \u2022 Uchi no Otouto-domo ga Sumimasen - Episode 22 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ycske6/please_excuse_my_younger_brothers_uchi_no/",
+   "score": 0,
+   "num_comments": 6
+  },
+  "comments_read": 6,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the romantic progress and found the character interactions amusing."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some felt the developing love-triangle material was entertaining but also frustrating because the central relationship remains insufficiently explicit."
+   },
+   {
+    "tone": "positive",
+    "point": "The community reacted warmly to the episode's comedic moments and to a strong character-focused turn."
+   },
+   {
+    "tone": "mixed",
+    "point": "One reaction suggested the episode's direction was engaging while still raising concerns about how some character dynamics were handled."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title explicitly names Uchi no Otouto-domo ga Sumimasen and episode 22. I retrieved six visible discussion comments; Reddit did not expose reliable aggregate score or full comment-count metadata in the accessible page, so those fields are reported as 0. Opinions are paraphrased and spoiler-free."
+ },
+ {
+  "key": "203275:6",
+  "showId": 203275,
+  "episode": 6,
+  "title": "Demons' Crest",
+  "airedAt": 1796385600,
+  "kind": "update",
+  "thread": {
+   "title": "Devils' Crest \u2022 Demons' Crest - Episode 6 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ycmik0/devils_crest_demons_crest_episode_6_discussion/",
+   "score": 36,
+   "num_comments": 32
+  },
+  "comments_read": 32,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several viewers found the character-focused material effective and felt it helped develop both established and newer characters."
+   },
+   {
+    "tone": "positive",
+    "point": "Some commenters remain enthusiastic about the series and are interested in seeing how the main group progresses."
+   },
+   {
+    "tone": "mixed",
+    "point": "Reactions to the group\u2019s leadership were divided: some appreciated the more capable direction, while others found the constant micromanagement frustrating."
+   },
+   {
+    "tone": "negative",
+    "point": "One viewer considered the action among the series\u2019 weaker elements, describing the fights as flat and underwhelming."
+   },
+   {
+    "tone": "mixed",
+    "point": "The episode\u2019s ending was widely perceived as abrupt, with some viewers feeling it stopped before providing a satisfying transition."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "mixed"
+  },
+  "notes": "The page title and episode label explicitly identify Demons' Crest episode 6. Community reactions were retrieved from this thread only. Plot events and source-material spoilers were excluded from the sentiment summary; the displayed score was +36 and 32 comments were visible in the retrieved results"
+ }
+]
