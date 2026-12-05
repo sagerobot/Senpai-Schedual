@@ -1,0 +1,106 @@
+[
+ {
+  "key": "216557:10",
+  "showId": 216557,
+  "episode": 10,
+  "title": "Keroro Gunsou\u2606",
+  "airedAt": 1796430600,
+  "kind": "update",
+  "thread": {
+   "title": "Sgt. Frog\u2606 \u2022 Keroro Gunsou\u2606 - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yd4ols/sgt_frog_keroro_gunsou_episode_10_discussion/",
+   "score": 6,
+   "num_comments": 1
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "183231:35",
+  "showId": 183231,
+  "episode": 35,
+  "title": "Rilakkuma",
+  "airedAt": 1796430360,
+  "kind": "update",
+  "thread": {
+   "title": "Rilakkuma - Episode 35 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yd5uvw/rilakkuma_episode_35_discussion/",
+   "score": 3,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "214703:11",
+  "showId": 214703,
+  "episode": 11,
+  "title": "Ghost Meets Gal!",
+  "airedAt": 1796425200,
+  "kind": "update",
+  "thread": {
+   "title": "Ghost Meets Gal! - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yd22kd/ghost_meets_gal_episode_11_discussion/",
+   "score": 2,
+   "num_comments": 1
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "203275:6",
+  "showId": 203275,
+  "episode": 6,
+  "title": "Demons' Crest",
+  "airedAt": 1796385600,
+  "kind": "update",
+  "thread": {
+   "title": "Devils' Crest \u2022 Demons' Crest - Episode 6 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ycmik0/devils_crest_demons_crest_episode_6_discussion/",
+   "score": 44,
+   "num_comments": 20
+  },
+  "comments_read": 20,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several viewers found the episode engaging and said the newer characters and developments increased their interest."
+   },
+   {
+    "tone": "mixed",
+    "point": "The story was generally considered interesting, but some felt the series had progressed slowly and remained merely decent rather than exceptional."
+   },
+   {
+    "tone": "negative",
+    "point": "The ending was widely perceived as abrupt, giving the impression that the episode stopped suddenly due to limited runtime."
+   },
+   {
+    "tone": "mixed",
+    "point": "Viewers were divided on the characters: some appreciated the new leadership and character exploration, while others distrusted certain characters or criticized the protagonists' decision-making."
+   },
+   {
+    "tone": "negative",
+    "point": "Multiple comments criticized the action as flat, repetitive, or weakened by characters failing to adapt their tactics."
+   }
+  ],
+  "aspects": {
+   "animation": "mixed",
+   "story": "mixed",
+   "pacing": "negative",
+   "characters": "mixed"
+  },
+  "notes": "The page title and metadata explicitly identify Demons' Crest episode 6. Reddit exposed a score of 44 and approximately 20 comments through the retrieved page and search rendering. Reactions were paraphrased and plot details were omitted; source-material discussion was not used for sentiment."
+ },
+ {
+  "key": "158871:160",
+  "showId": 158871,
+  "episode": 160,
+  "title": "Pocket Monsters (2023)",
+  "airedAt": 1796378100,
+  "kind": "first",
+  "thread": {
+   "title": "Pok\u00e9mon Horizons: The Series - Episode 160 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yd7kuq/pok\u00e9mon_horizons_the_series_episode_160_discussion/",
+   "score": 1,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ }
+]
