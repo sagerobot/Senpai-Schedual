@@ -1,0 +1,64 @@
+[
+ {
+  "key": "202957:44",
+  "showId": 202957,
+  "episode": 44,
+  "title": "Meitantei Precure!",
+  "airedAt": 1796513400,
+  "kind": "update",
+  "thread": {
+   "title": "Star Detective Precure! \u2022 Meitantei Precure - Episode 44 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydxssn/star_detective_precure_meitantei_precure_episode/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "180894:10",
+  "showId": 180894,
+  "episode": 10,
+  "title": "Romelia Senki: Maou wo Taoshita nochi mo Jinrui Yabasou dakara Guntai Soshiki Shita",
+  "airedAt": 1796472000,
+  "kind": "update",
+  "thread": {
+   "title": "Romelia War Chronicle \u2022 Romelia Senki - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydha2s/romelia_war_chronicle_romelia_senki_episode_10/",
+   "score": 0,
+   "num_comments": 18
+  },
+  "comments_read": 18,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the episode's tactical problem-solving and competent teamwork."
+   },
+   {
+    "tone": "positive",
+    "point": "The expansion of the opposing faction's perspective and internal politics was frequently viewed as interesting."
+   },
+   {
+    "tone": "positive",
+    "point": "Commenters showed strong emotional investment in Romelia and her relationships with her troops."
+   },
+   {
+    "tone": "negative",
+    "point": "Many criticized the prince's reckless decision-making and viewed him as frustrating or foolish."
+   },
+   {
+    "tone": "mixed",
+    "point": "The episode was considered engaging, but some felt its dramatic foreshadowing was conspicuous and potentially overdone."
+   },
+   {
+    "tone": "negative",
+    "point": "One commenter specifically reported awkward sound mixing."
+   }
+  ],
+  "aspects": {
+   "story": "positive",
+   "characters": "mixed",
+   "sound": "negative"
+  },
+  "notes": "The thread title and body explicitly identify Romelia Senki episode 10, with no conflicting season marker. Reddit exposed the thread and 18 visible comment entries, but did not expose a reliable post score or total comment count in the retrieved page; score is therefore recorded as 0."
+ }
+]
