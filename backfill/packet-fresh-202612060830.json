@@ -1,0 +1,147 @@
+[
+ {
+  "key": "189123:9",
+  "showId": 189123,
+  "episode": 9,
+  "title": "Ao no Hako Season 2",
+  "airedAt": 1796542200,
+  "kind": "first",
+  "thread": {
+   "title": "Blue Box Season 2 \u2022 Ao no Hako Season 2 - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ye4qj5/blue_box_season_2_ao_no_hako_season_2_episode_9/",
+   "score": 6,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "202957:44",
+  "showId": 202957,
+  "episode": 44,
+  "title": "Meitantei Precure!",
+  "airedAt": 1796513400,
+  "kind": "update",
+  "thread": {
+   "title": "Star Detective Precure! \u2022 Meitantei Precure - Episode 44 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydxssn/star_detective_precure_meitantei_precure_episode/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "202250:10",
+  "showId": 202250,
+  "episode": 10,
+  "title": "Kashita Maryoku wa [Revo Barai] de Kyousei Choushuu",
+  "airedAt": 1796488200,
+  "kind": "update",
+  "thread": {
+   "title": "Magic Repo Man: Dumped by My Party, I\u2019ll Cash In With a Cute Support Fairy to Become the Strongest! \u2022 Kashita Maryoku wa \"Ribobarai\" de Kyousei Choushuu - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydo04f/magic_repo_man_dumped_by_my_party_ill_cash_in/",
+   "score": 76,
+   "num_comments": 68
+  },
+  "comments_read": 68,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many viewers enjoyed Linka's expanded focus, confident presentation, and new outfit."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters found the former party's repeated failures entertaining and comedic."
+   },
+   {
+    "tone": "positive",
+    "point": "Some appreciated the episode's cliffhanger and the introduction of potentially important supporting characters."
+   },
+   {
+    "tone": "mixed",
+    "point": "Discussion was divided over whether Lent's treatment of others is justified or morally troubling."
+   },
+   {
+    "tone": "negative",
+    "point": "Some felt the show's revenge-driven tone had become excessively mean-spirited."
+   },
+   {
+    "tone": "negative",
+    "point": "Several viewers criticized the animation, framing, and sword-fight choreography as visibly low-budget."
+   },
+   {
+    "tone": "negative",
+    "point": "Multiple commenters felt the arc was padded, with excessive recap, slow scenes, and weak pacing."
+   },
+   {
+    "tone": "negative",
+    "point": "A few viewers criticized the writing and character dynamics as implausible or overly dependent on the protagonist."
+   }
+  ],
+  "aspects": {
+   "animation": "negative",
+   "story": "mixed",
+   "pacing": "negative",
+   "characters": "mixed"
+  },
+  "notes": "The thread title and body explicitly identify Kashita Maryoku wa \"Ribobarai\" de Kyousei Choushuu and episode 10. Sentiment was paraphrased from the specified thread only; plot events and direct quotations were omitted to keep the summary spoiler-free."
+ },
+ {
+  "key": "209872:10",
+  "showId": 209872,
+  "episode": 10,
+  "title": "Ranma 1/2 (2024) 3rd Season",
+  "airedAt": 1796486100,
+  "kind": "update",
+  "thread": {
+   "title": "Ranma \u00bd Season 3 - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydmmeh/ranma_%C2%BD_season_3_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "195571:9",
+  "showId": 195571,
+  "episode": 9,
+  "title": "Shuiro no Kamen",
+  "airedAt": 1796459400,
+  "kind": "settle",
+  "thread": {
+   "title": "The Vermilion Mask \u2022 Shuiro no Kamen - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yddu70/the_vermilion_mask_shuiro_no_kamen_episode_9/",
+   "score": 30,
+   "num_comments": 16
+  },
+  "comments_read": 16,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the episode\u2019s character focus, especially the protagonist\u2019s emotional growth and loyalty to friends."
+   },
+   {
+    "tone": "positive",
+    "point": "Many reactions were enthusiastic about the confrontation and anticipation for the next episode."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers liked the dramatic escalation and visual moments, while others worried that the recurring mask power could become an overly convenient solution."
+   },
+   {
+    "tone": "negative",
+    "point": "One detailed reaction criticized inconsistent rules, rushed logic, and implausible timing in the episode\u2019s action."
+   },
+   {
+    "tone": "mixed",
+    "point": "The episode was described by one viewer as transitional: not disliked, but mainly serving to build anticipation for later combat."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive",
+   "animation": "positive"
+  },
+  "notes": "The thread title and body explicitly identify Shuiro no Kamen episode 9. I retrieved the post and 16 comments, including nested replies. Sentiment is paraphrased and spoiler-free; no clear multi-comment signal was found for sound."
+ }
+]
