@@ -1,0 +1,203 @@
+[
+ {
+  "key": "209032:10",
+  "showId": 209032,
+  "episode": 10,
+  "title": "Mahou no Shimai LuluttoLilly Part 2",
+  "airedAt": 1796563800,
+  "kind": "first",
+  "thread": {
+   "title": "Magical Sisters Lulutto Lilly \u2022 Mahou no Shimai Lulutto Lilly - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1tzoe7f/magical_sisters_lulutto_lilly_mahou_no_shimai/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "202079:10",
+  "showId": 202079,
+  "episode": 10,
+  "title": "Oji-san wa Kawaii Mono ga Osuki.",
+  "airedAt": 1796562000,
+  "kind": "first",
+  "thread": {
+   "title": "Uncle's Obsession with Cute Things \u2022 Ojisan wa Kawaii Mono ga Osuki. - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yeas3m/uncles_obsession_with_cute_things_ojisan_wa/",
+   "score": 1,
+   "num_comments": 1
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "215835:11",
+  "showId": 215835,
+  "episode": 11,
+  "title": "Umayuru: Full Gate!",
+  "airedAt": 1796558400,
+  "kind": "update",
+  "thread": {
+   "title": "Umayuru: Full Gate! - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ye8ioz/umayuru_full_gate_episode_11_discussion/",
+   "score": 9,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "209562:10",
+  "showId": 209562,
+  "episode": 10,
+  "title": "Vertex Force",
+  "airedAt": 1796481000,
+  "kind": "settle",
+  "thread": {
+   "title": "Vertex Force - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydl7tv/vertex_force_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 18
+  },
+  "comments_read": 18,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters found the episode emotionally effective and praised its character-focused material."
+   },
+   {
+    "tone": "positive",
+    "point": "Some felt the series' writing has improved in its second half and are anticipating the finale."
+   },
+   {
+    "tone": "mixed",
+    "point": "The central conflict and character motivations were engaging, but commenters still felt the show had substantial exposition and unanswered questions."
+   },
+   {
+    "tone": "negative",
+    "point": "A few commenters criticized recurring fanservice and sexualized visual framing as distracting or unnecessary."
+   },
+   {
+    "tone": "mixed",
+    "point": "The community was interested in the approaching climax but uncertain whether the remaining episodes can resolve everything satisfactorily."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and metadata explicitly identify Vertex Force episode 10. I could read the visible thread and 18 comments/replies; Reddit did not expose a reliable post score, so score is reported as 0."
+ },
+ {
+  "key": "199007:9",
+  "showId": 199007,
+  "episode": 9,
+  "title": "#Zombie Sagashitemasu",
+  "airedAt": 1796481000,
+  "kind": "settle",
+  "thread": {
+   "title": "I'm Looking For a Zombie \u2022 #Zombie Sagashitemasu - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydjtza/im_looking_for_a_zombie_zombie_sagashitemasu/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 14,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters enjoyed the episode\u2019s humor and strongly praised Zomko\u2019s popularity and effectiveness."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters liked the evolving opening and ending presentation and the visual storytelling."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers found the developing clues and character material engaging, but felt the late-season timing made the story feel compressed."
+   },
+   {
+    "tone": "negative",
+    "point": "A few commenters criticized story logic and felt the episode exposed flaws in the show\u2019s setup and handling of its remaining material."
+   }
+  ],
+  "aspects": {
+   "animation": "positive",
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title explicitly identifies #Zombie Sagashitemasu and episode 9, with no season mismatch. Reddit exposed the thread and comment text, but did not expose reliable score or total-comment metadata in the retrieved page; those fields are shown as 0. Opinions are paraphrased and spoiler-free."
+ },
+ {
+  "key": "195604:10",
+  "showId": 195604,
+  "episode": 10,
+  "title": "Black Clover 2nd Season",
+  "airedAt": 1796479200,
+  "kind": "settle",
+  "thread": {
+   "title": "Black Clover Season 2 - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydju1c/black_clover_season_2_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "204389:11",
+  "showId": 204389,
+  "episode": 11,
+  "title": "Yasei no Last Boss ga Arawareta! 2nd Season",
+  "airedAt": 1796477400,
+  "kind": "settle",
+  "thread": {
+   "title": "A Wild Last Boss Appeared! Season 2 \u2022 Yasei no Last Boss ga Arawareta! Season 2 - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydhuzt/a_wild_last_boss_appeared_season_2_yasei_no_last/",
+   "score": 0,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "187402:11",
+  "showId": 187402,
+  "episode": 11,
+  "title": "Tensei shita Dai Seijo wa, Seijo de Aru Koto wo Hita Kakusu",
+  "airedAt": 1796475600,
+  "kind": "settle",
+  "thread": {
+   "title": "A Tale of the Secret Saint \u2022 Tensei shita Daiseijo wa, Seijo de Aru Koto wo Hitakakusu - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydh99f/a_tale_of_the_secret_saint_tensei_shita_daiseijo/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 16,
+  "opinions": [
+   {
+    "tone": "mixed",
+    "point": "Viewers enjoyed the cast, especially Fia and Quentin, and found the episode emotionally satisfying in places, but many still considered the series uneven."
+   },
+   {
+    "tone": "negative",
+    "point": "Several commenters felt the plot relied on forced or illogical developments and inconsistent character decisions."
+   },
+   {
+    "tone": "negative",
+    "point": "Some viewers thought the episode moved abruptly and that the broader story had made little progress after eleven episodes."
+   },
+   {
+    "tone": "positive",
+    "point": "A number of commenters liked the character interactions, comedy, and emotional reunion."
+   },
+   {
+    "tone": "negative",
+    "point": "Some viewers criticized the episode\u2019s visual production, mentioning choppy animation, awkward framing, and questionable hand designs."
+   }
+  ],
+  "aspects": {
+   "animation": "negative",
+   "story": "mixed",
+   "pacing": "negative",
+   "characters": "positive"
+  },
+  "notes": "The title and embedded episode label clearly identify the requested show and episode 11. I retrieved and reviewed the visible discussion comments, but the page did not expose reliable numeric post score or total comment-count metadata through the search view, so those thread fields are reported as 0"
+ }
+]
