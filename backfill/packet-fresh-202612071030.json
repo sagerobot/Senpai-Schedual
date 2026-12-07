@@ -1,0 +1,106 @@
+[
+ {
+  "key": "206814:9",
+  "showId": 206814,
+  "episode": 9,
+  "title": "Dragon Ball Super: Beerus",
+  "airedAt": 1796566500,
+  "kind": "update",
+  "thread": {
+   "title": "Dragon Ball Super: Beerus - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yedfwm/dragon_ball_super_beerus_episode_9_discussion/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "209499:10",
+  "showId": 209499,
+  "episode": 10,
+  "title": "TANK CHAIR: Sensha Isu",
+  "airedAt": 1796565600,
+  "kind": "update",
+  "thread": {
+   "title": "Tank Chair - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yebflh/tank_chair_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "209032:10",
+  "showId": 209032,
+  "episode": 10,
+  "title": "Mahou no Shimai LuluttoLilly Part 2",
+  "airedAt": 1796563800,
+  "kind": "update",
+  "thread": {
+   "title": "Magical Sisters Lulutto Lilly \u2022 Mahou no Shimai Lulutto Lilly - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1tzoe7f/magical_sisters_lulutto_lilly_mahou_no_shimai/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "202079:10",
+  "showId": 202079,
+  "episode": 10,
+  "title": "Oji-san wa Kawaii Mono ga Osuki.",
+  "airedAt": 1796562000,
+  "kind": "update",
+  "thread": {
+   "title": "Uncle's Obsession with Cute Things \u2022 Ojisan wa Kawaii Mono ga Osuki. - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yeas3m/uncles_obsession_with_cute_things_ojisan_wa/",
+   "score": 0,
+   "num_comments": 4
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "204389:11",
+  "showId": 204389,
+  "episode": 11,
+  "title": "Yasei no Last Boss ga Arawareta! 2nd Season",
+  "airedAt": 1796477400,
+  "kind": "settle",
+  "thread": {
+   "title": "A Wild Last Boss Appeared! Season 2 \u2022 Yasei no Last Boss ga Arawareta! Season 2 - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ydhuzt/a_wild_last_boss_appeared_season_2_yasei_no_last/",
+   "score": 608,
+   "num_comments": 47
+  },
+  "comments_read": 47,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters found the episode exceptionally exciting, especially praising the intensity and spectacle of its central confrontation."
+   },
+   {
+    "tone": "positive",
+    "point": "Character reactions were strongly favorable, with commenters admiring the determination, principles, and emotional impact of the main featured character."
+   },
+   {
+    "tone": "positive",
+    "point": "Several viewers described the episode as emotionally effective and surprisingly intimate."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers enjoyed the ambiguity and mystery surrounding character identities and motivations, while others found the developments confusing."
+   },
+   {
+    "tone": "negative",
+    "point": "A minority felt the confrontation moved too quickly or was difficult to follow."
+   }
+  ],
+  "aspects": {
+   "animation": "positive",
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and body explicitly identify Yasei no Last Boss ga Arawareta! Season 2, episode 11, with 2nd Season listed as an alternative name. Community comments were retrieved from this thread only. Plot details were omitted from the sentiment summary to keep it spoiler-free."
+ }
+]
