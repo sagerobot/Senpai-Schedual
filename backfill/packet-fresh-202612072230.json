@@ -1,0 +1,160 @@
+[
+ {
+  "key": "160803:10",
+  "showId": 160803,
+  "episode": 10,
+  "title": "Mahou Shoujo Ikusei Keikaku: restart",
+  "airedAt": 1796662800,
+  "kind": "update",
+  "thread": {
+   "title": "Magical Girl Raising Project restart \u2022 Mahou Shoujo Ikusei Keikaku restart - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf9683/magical_girl_raising_project_restart_mahou_shoujo/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 9,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the character dynamics and were especially engaged by the episode\u2019s emotional tension."
+   },
+   {
+    "tone": "positive",
+    "point": "The ending presentation was praised as suspenseful and effective."
+   },
+   {
+    "tone": "positive",
+    "point": "Some viewers appreciated the voice acting and recognized the strength of the cast."
+   },
+   {
+    "tone": "mixed",
+    "point": "Discussion was enthusiastic but heavily focused on theories, with commenters disagreeing about how to interpret the episode\u2019s mysteries."
+   },
+   {
+    "tone": "negative",
+    "point": "At least one commenter found parts of the episode\u2019s presentation confusing and had difficulty following the intended connections."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and episode label explicitly identify Mahou Shoujo Ikusei Keikaku restart, episode 10. I reviewed the comments exposed by the thread page and paraphrased reactions without plot details. Reddit metadata for score and total comment count was not exposed in the retrieved page, so those fields"
+ },
+ {
+  "key": "204011:7",
+  "showId": 204011,
+  "episode": 7,
+  "title": "PSY\u042fEN",
+  "airedAt": 1796652000,
+  "kind": "update",
+  "thread": {
+   "title": "Psyren - Episode 7 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf4mma/psyren_episode_7_discussion/",
+   "score": 116,
+   "num_comments": 28
+  },
+  "comments_read": 28,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many viewers were enthusiastic about the episode finally airing after repeated delays and enjoyed the expanded cast and character interactions."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters liked the training-focused direction, humor, and the contrast between the main characters' abilities."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some manga readers appreciated seeing important material adapted, while others felt the adaptation lacked characterization and polish."
+   },
+   {
+    "tone": "negative",
+    "point": "Animation quality was repeatedly criticized as sparse, rushed, or insufficiently improved despite the delay."
+   },
+   {
+    "tone": "negative",
+    "point": "A few viewers were worried that the production delays and quick pacing indicated broader production problems."
+   }
+  ],
+  "aspects": {
+   "animation": "negative",
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and episode label explicitly identify Psyren episode 7. I retrieved the thread page and its visible comments; plot details were excluded from the sentiment summary."
+ },
+ {
+  "key": "209219:10",
+  "showId": 209219,
+  "episode": 10,
+  "title": "Tensei Goblin Dakedo Shitsumon Aru?",
+  "airedAt": 1796648400,
+  "kind": "update",
+  "thread": {
+   "title": "So What's Wrong with Getting Reborn as a Goblin? \u2022 Tensei Goblin dakedo Shitsumon Aru? - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf2ma1/so-whats_wrong_with_getting_reborn_as_a_goblin/",
+   "score": 0,
+   "num_comments": 15
+  },
+  "comments_read": 15,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the humor and playful character interactions."
+   },
+   {
+    "tone": "positive",
+    "point": "The community responded well to the fantasy-worldbuilding and relationship dynamics."
+   },
+   {
+    "tone": "positive",
+    "point": "Some viewers found the protagonist\u2019s abilities and strategic improvisation entertaining."
+   },
+   {
+    "tone": "mixed",
+    "point": "Commenters saw the supporting fighters as capable but inexperienced, with the episode presenting their limitations as both amusing and a source of tension."
+   },
+   {
+    "tone": "mixed",
+    "point": "The short-goblin-lifespan premise drew interest, though some felt the limitation was excessively extreme."
+   }
+  ],
+  "aspects": {
+   "story": "positive",
+   "characters": "positive"
+  },
+  "notes": "The title and page metadata explicitly identify Tensei Goblin dakedo Shitsumon Aru? episode 10. I retrieved the visible discussion text and paraphrased reactions without quoting users or describing plot events. Reddit did not expose a reliable current post score or authoritative total comment count "
+ },
+ {
+  "key": "209499:10",
+  "showId": 209499,
+  "episode": 10,
+  "title": "TANK CHAIR: Sensha Isu",
+  "airedAt": 1796565600,
+  "kind": "settle",
+  "thread": {
+   "title": "Tank Chair - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yebflh/tank_chair_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "202079:10",
+  "showId": 202079,
+  "episode": 10,
+  "title": "Oji-san wa Kawaii Mono ga Osuki.",
+  "airedAt": 1796562000,
+  "kind": "settle",
+  "thread": {
+   "title": "Uncle's Obsession with Cute Things \u2022 Ojisan wa Kawaii Mono ga Osuki. - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yeas3m/uncles_obsession_with_cute_things_ojisan_wa/",
+   "score": 0,
+   "num_comments": 4
+  },
+  "status": "quiet"
+ }
+]
