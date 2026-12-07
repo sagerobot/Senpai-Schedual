@@ -1,0 +1,256 @@
+[
+ {
+  "key": "204011:7",
+  "showId": 204011,
+  "episode": 7,
+  "title": "PSY\u042fEN",
+  "airedAt": 1796652000,
+  "kind": "first",
+  "thread": {
+   "title": "Psyren - Episode 7 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf4mma/psyren_episode_7_discussion/",
+   "score": 1,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "209219:10",
+  "showId": 209219,
+  "episode": 10,
+  "title": "Tensei Goblin Dakedo Shitsumon Aru?",
+  "airedAt": 1796648400,
+  "kind": "update",
+  "thread": {
+   "title": "So What's Wrong with Getting Reborn as a Goblin? \u2022 Tensei Goblin dakedo Shitsumon Aru? - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf2ma1/so_whats_wrong_with_getting_reborn_as_a_goblin/",
+   "score": 0,
+   "num_comments": 15
+  },
+  "comments_read": 15,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Commenters generally enjoyed the episode's humor, character interactions, and inventive use of abilities."
+   },
+   {
+    "tone": "positive",
+    "point": "Several reactions expressed enthusiasm about the expanding worldbuilding and relationships between different groups."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers found the military and strategic elements interesting but felt the relevant characters showed limited experience."
+   },
+   {
+    "tone": "mixed",
+    "point": "A few comments focused on speculation and uncertainty about motivations, suggesting engagement but also some unanswered questions."
+   }
+  ],
+  "aspects": {
+   "story": "positive",
+   "characters": "positive"
+  },
+  "notes": "The thread title explicitly names Tensei Goblin dakedo Shitsumon Aru? and episode 10, with no season mismatch. I read the available substantive comments on this thread only. Reddit exposed no reliable nonzero score or complete comment-count metadata, so score is reported as 0 and num_comments reflec"
+ },
+ {
+  "key": "207191:10",
+  "showId": 207191,
+  "episode": 10,
+  "title": "Doumo, Suki na Hito ni Horegusuri wo Irai Sareta Majo desu.",
+  "airedAt": 1796646600,
+  "kind": "update",
+  "thread": {
+   "title": "Hello, I Am a Witch and My Crush Wants Me to Make a Love Potion! \u2022 Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu. - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf20z5/hello_i_am_a_witch_and_my_crush_wants_me_to_make/",
+   "score": 0,
+   "num_comments": 6
+  },
+  "comments_read": 5,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters were enthusiastic about the episode\u2019s romantic tension and found the atmosphere wholesome and exciting."
+   },
+   {
+    "tone": "mixed",
+    "point": "The ending generated strong anticipation, but commenters were frustrated that the resulting cliffhanger requires waiting for the next episode."
+   },
+   {
+    "tone": "negative",
+    "point": "Some commenters questioned the internal logic of how the central magical premise works."
+   }
+  ],
+  "aspects": {},
+  "notes": "The title and episode label explicitly match the show and episode 10. Five substantive community comments were readable; one additional visible comment was a moderator source-material notice. Reddit did not expose the actual score reliably, so score is reported as 0."
+ },
+ {
+  "key": "208025:10",
+  "showId": 208025,
+  "episode": 10,
+  "title": "Dark Summoner to Dekiteiru",
+  "airedAt": 1796574000,
+  "kind": "settle",
+  "thread": {
+   "title": "I'm Dating a Dark Summoner \u2022 Dark Summoner to Dekiteiru - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yee1ee/im_dating_a_dark_summoner_dark_summoner_to/",
+   "score": 284,
+   "num_comments": 52
+  },
+  "comments_read": 45,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many viewers enjoyed the episode's emphasis on Haru and found the fanservice, comedy, and exaggerated reactions entertaining."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters praised the visual design of the female characters and the expressive voice acting."
+   },
+   {
+    "tone": "positive",
+    "point": "Some viewers thought the episode handled its risqu\u00e9 material with knowingly absurd humor."
+   },
+   {
+    "tone": "mixed",
+    "point": "The episode's suggestive content generated enthusiasm from some viewers but discomfort or skepticism from others."
+   },
+   {
+    "tone": "negative",
+    "point": "Some commenters disliked the use of the ugly-bastard-style trope and worried that extending it would leave a bad impression."
+   },
+   {
+    "tone": "negative",
+    "point": "A few viewers criticized the censorship and hoped for a more complete home-video release."
+   }
+  ],
+  "aspects": {
+   "animation": "positive",
+   "story": "mixed",
+   "characters": "positive",
+   "sound": "positive"
+  },
+  "notes": "The title and episode marker explicitly identify Dark Summoner to Dekiteiru episode 10. Reddit search indexing exposed the post score and a substantial portion of the comment thread, but the page did not provide a reliable complete comment-count field; num_comments is therefore an indexed-thread est"
+ },
+ {
+  "key": "211877:10",
+  "showId": 211877,
+  "episode": 10,
+  "title": "Kanojo no Tomodachi",
+  "airedAt": 1796573100,
+  "kind": "settle",
+  "thread": {
+   "title": "My Girlfriend's Friend \u2022 Kanojo no Tomodachi - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yedjda/my_girlfriends_friend_kanojo_no_tomodachi_episode/",
+   "score": 0,
+   "num_comments": 5
+  },
+  "comments_read": 5,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "One commenter considered it the strongest episode so far and found it unusually enjoyable, especially appreciating the humor."
+   },
+   {
+    "tone": "positive",
+    "point": "Another commenter expressed relief about the episode's relationship outcome."
+   },
+   {
+    "tone": "mixed",
+    "point": "A commenter was interested but uneasy about the show's possible future direction, reflecting uncertainty rather than a clear rejection."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and page marker explicitly identify Kanojo no Tomodachi episode 10. I could retrieve five comments, including the moderator notice and a nested reply. The thread exposed no clear multi-comment discussion of animation, pacing, or sound. The displayed score was not available through retrieva"
+ },
+ {
+  "key": "209463:10",
+  "showId": 209463,
+  "episode": 10,
+  "title": "Kanata Kara",
+  "airedAt": 1796569200,
+  "kind": "settle",
+  "thread": {
+   "title": "From Far Away \u2022 Kanata kara - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yedfyw/from_far_away_kanata_kara_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "199426:10",
+  "showId": 199426,
+  "episode": 10,
+  "title": "Hotel Inhumans 2nd Season",
+  "airedAt": 1796568300,
+  "kind": "settle",
+  "thread": {
+   "title": "Hotel Inhumans Season 2 - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yefqfq/hotel_inhumans_season_2_episode_10_discussion/",
+   "score": 27,
+   "num_comments": 13
+  },
+  "comments_read": 13,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters were enthusiastic about the character-focused backstory and eager for its continuation."
+   },
+   {
+    "tone": "positive",
+    "point": "The episode was viewed as emotionally powerful, with commenters anticipating a strong follow-up."
+   },
+   {
+    "tone": "positive",
+    "point": "The music was appreciated, and some viewers speculated that the episode\u2019s musical material could become especially significant."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers found the ending abrupt and had questions about details, while still remaining engaged with the episode."
+   },
+   {
+    "tone": "negative",
+    "point": "One reaction was mildly critical of the character\u2019s younger portrayal, describing it as immature and overly noisy."
+   }
+  ],
+  "aspects": {
+   "story": "positive",
+   "characters": "mixed",
+   "sound": "positive"
+  },
+  "notes": "The thread title and post explicitly identify Hotel Inhumans Season 2, episode 10. I retrieved the visible post and comment text from this thread only; opinions are paraphrased and kept spoiler-free."
+ },
+ {
+  "key": "209499:10",
+  "showId": 209499,
+  "episode": 10,
+  "title": "TANK CHAIR: Sensha Isu",
+  "airedAt": 1796565600,
+  "kind": "settle",
+  "thread": {
+   "title": "Tank Chair - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yebflh/tank_chair_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "202079:10",
+  "showId": 202079,
+  "episode": 10,
+  "title": "Oji-san wa Kawaii Mono ga Osuki.",
+  "airedAt": 1796562000,
+  "kind": "settle",
+  "thread": {
+   "title": "Uncle's Obsession with Cute Things \u2022 Ojisan wa Kawaii Mono ga Osuki. - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yeas3m/uncles_obsession_with_cute_things_ojisan_wa/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ }
+]
