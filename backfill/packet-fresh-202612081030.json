@@ -1,0 +1,99 @@
+[
+ {
+  "key": "160803:10",
+  "showId": 160803,
+  "episode": 10,
+  "title": "Mahou Shoujo Ikusei Keikaku: restart",
+  "airedAt": 1796662800,
+  "kind": "update",
+  "thread": {
+   "title": "Magical Girl Raising Project restart \u2022 Mahou Shoujo Ikusei Keikaku restart - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf9683/magical_girl_raising_project_restart_mahou_shoujo/",
+   "score": 0,
+   "num_comments": 10
+  },
+  "comments_read": 10,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the episode's suspense, especially how the ending presentation heightened uncertainty and tension."
+   },
+   {
+    "tone": "positive",
+    "point": "The character-focused interactions, particularly the Pfle and Shadow Gale dynamic, were appreciated."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers found the episode engaging but were uncertain about the competing theories and character motivations."
+   },
+   {
+    "tone": "positive",
+    "point": "The episode's use of the ending sequence was repeatedly regarded as an effective and memorable touch."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and episode label explicitly identify Mahou Shoujo Ikusei Keikaku restart, episode 10. I retrieved the thread page and its visible comments. Reddit did not expose a usable post score in the retrieved content, so score is reported as 0; opinions are paraphrased and spoiler-free."
+ },
+ {
+  "key": "204011:7",
+  "showId": 204011,
+  "episode": 7,
+  "title": "PSY\u042fEN",
+  "airedAt": 1796652000,
+  "kind": "update",
+  "thread": {
+   "title": "Psyren - Episode 7 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yf4mma/psyren_episode_7_discussion/",
+   "score": 0,
+   "num_comments": 21
+  },
+  "comments_read": 21,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the training-focused direction, new character dynamics, and creative abilities."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers found the premise and developing mythology promising, while others considered the story basic or underdeveloped."
+   },
+   {
+    "tone": "negative",
+    "point": "Multiple commenters criticized the episode's limited animation, reliance on still frames, and lack of production polish."
+   },
+   {
+    "tone": "negative",
+    "point": "Some felt the pacing was rushed and that the episode did not seem improved despite the delay."
+   },
+   {
+    "tone": "positive",
+    "point": "Character personalities and group chemistry received favorable reactions, especially among viewers interested in the ensemble."
+   }
+  ],
+  "aspects": {
+   "animation": "negative",
+   "story": "mixed",
+   "pacing": "negative",
+   "characters": "positive"
+  },
+  "notes": "The title and episode marker clearly identify Psyren episode 7. Community comments were accessible through the Reddit thread and search index; the thread score itself was not exposed, so it is reported as 0. Sound was not clearly discussed by several commenters and was omitted."
+ },
+ {
+  "key": "218532:10",
+  "showId": 218532,
+  "episode": 10,
+  "title": "Maomao no Hitorigoto 3rd Season",
+  "airedAt": 1796612400,
+  "kind": "settle",
+  "thread": {
+   "title": "The Apothecary Diaries Season 3 \u2022 Kusuriya no Hitorigoto Season 3 - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ycqbm5/the_apothecary_diaries_season_3_kusuriya_no/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ }
+]
