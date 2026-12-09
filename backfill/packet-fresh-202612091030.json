@@ -1,0 +1,78 @@
+[
+ {
+  "key": "179876:9",
+  "showId": 179876,
+  "episode": 9,
+  "title": "DARK MACHINE: The Animation",
+  "airedAt": 1796748300,
+  "kind": "update",
+  "thread": {
+   "title": "Dark Machine The Animation - Episode 9 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yg3h1i/dark_machine_the_animation_episode_9_discussion/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 5,
+  "opinions": [
+   {
+    "tone": "mixed",
+    "point": "Several commenters found the episode strange or unusually bizarre, with reactions ranging from amused curiosity to uncertainty."
+   },
+   {
+    "tone": "negative",
+    "point": "One commenter felt the story was stretching its final developments without giving a character\u2019s situation enough depth."
+   },
+   {
+    "tone": "positive",
+    "point": "Some commenters were engaged by the new mysteries and character developments, speculating enthusiastically about what they might mean."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "mixed"
+  },
+  "notes": "The thread title and episode label clearly identify Dark Machine The Animation episode 9. Five substantive user comments were readable. Reddit\u2019s accessible page did not expose reliable post score or total comment-count metadata, so those fields are left as 0."
+ },
+ {
+  "key": "207809:23",
+  "showId": 207809,
+  "episode": 23,
+  "title": "Sora wa Akai Kawa no Hotori",
+  "airedAt": 1796747700,
+  "kind": "update",
+  "thread": {
+   "title": "Red River \u2022 Sora wa Akai Kawa no Hotori - Episode 23 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yg33om/red_river_sora_wa_akai_kawa_no_hotori_episode_23/",
+   "score": 0,
+   "num_comments": 12
+  },
+  "comments_read": 12,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters praised Yuri\u2019s growing competence, independence, and leadership."
+   },
+   {
+    "tone": "positive",
+    "point": "Some readers viewed the episode as strongly empowering, especially in its treatment of women\u2019s agency."
+   },
+   {
+    "tone": "mixed",
+    "point": "Commenters were intrigued but uncertain about Nakia\u2019s motives and strategy."
+   },
+   {
+    "tone": "negative",
+    "point": "There was recurring frustration with Nakia\u2019s continued ability to evade consequences."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some discussion expressed confusion about newly emphasized character details and relationships."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title explicitly identifies Sora wa Akai Kawa no Hotori and episode 23. I retrieved the thread page and its visible discussion, but the page did not expose a reliable vote score; score is reported as 0. No clear discussion of animation, pacing, or sound was present."
+ }
+]
