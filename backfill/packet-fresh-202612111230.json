@@ -1,0 +1,62 @@
+[
+ {
+  "key": "203275:7",
+  "showId": 203275,
+  "episode": 7,
+  "title": "Demons' Crest",
+  "airedAt": 1796990400,
+  "kind": "first",
+  "thread": {
+   "title": "Devils' Crest \u2022 Demons' Crest - Episode 7 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yi9uv0/devils_crest_demons_crest_episode_7_discussion/",
+   "score": 1,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "206401:11",
+  "showId": 206401,
+  "episode": 11,
+  "title": "FX Senshi Kurumi-chan",
+  "airedAt": 1796905800,
+  "kind": "settle",
+  "thread": {
+   "title": "FX Fighter Kurumi-chan \u2022 FX Senshi Kurumi-chan - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yhhmew/fx_fighter_kurumichan_fx_senshi_kurumichan/",
+   "score": 246,
+   "num_comments": 31
+  },
+  "comments_read": 31,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters were especially pleased with Yasuko\u2019s progress and viewed her as the episode\u2019s most sympathetic character."
+   },
+   {
+    "tone": "positive",
+    "point": "The discussion frequently praised the character writing, particularly Yasuko\u2019s maturity and Mochiko\u2019s increasing complexity."
+   },
+   {
+    "tone": "mixed",
+    "point": "Several commenters found the episode calmer than earlier installments, while others still considered it stressful or difficult to watch."
+   },
+   {
+    "tone": "negative",
+    "point": "Some viewers remained frustrated with the characters\u2019 reckless gambling behavior and felt the episode was emotionally uncomfortable."
+   },
+   {
+    "tone": "positive",
+    "point": "The humor, including gambling-related jokes and character banter, was a recurring source of enjoyment."
+   }
+  ],
+  "aspects": {
+   "animation": "mixed",
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive",
+   "sound": "positive"
+  },
+  "notes": "The thread title and body explicitly identify FX Senshi Kurumi-chan episode 11. I retrieved the Reddit page and search-indexed discussion content, counted 31 top-level comments, and paraphrased reactions without plot details or verbatim user quotations."
+ }
+]
