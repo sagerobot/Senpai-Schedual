@@ -2,6 +2,14 @@
 
 Track upcoming anime releases, see a daily airing schedule with countdowns in your local timezone, log the episodes you watch, and let the catch-up queue tell you what to watch next. AI-assisted extras (spoiler-free show summaries, community vibe checks from r/anime, personalized recommendations) are powered by Gemini and are strictly optional — the app works fully without an API key.
 
+**Try it: [senpai-schedual.onrender.com](https://senpai-schedual.onrender.com)** (it sleeps when nobody's using it, so the first load can take a few seconds).
+
+![Tonight's schedule: the "Up next for you" deck of shows you're behind on](docs/images/schedule.webp)
+
+| Catch-up queue | Library |
+| --- | --- |
+| ![Catch-up queue with countdowns to the next episodes](docs/images/catch-up-queue.webp) | ![Library grouped by series, with per-season status and score](docs/images/library.webp) |
+
 ## Your data
 
 **Everything you track lives in your browser's localStorage.** There are no accounts and no server-side user data. That means:
