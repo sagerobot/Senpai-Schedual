@@ -52,7 +52,7 @@ Cost is bounded by design:
 
 | Env var | Default | Meaning |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | — | Enables AI features (AI Studio injects this automatically) |
+| `GEMINI_API_KEY` | — | Enables AI features (set it in the Render dashboard; AI Studio injects it automatically) |
 | `AI_GROUNDED_DAILY_BUDGET` | `100` | Max Google-Search-grounded calls/day (vibe checks — the only line item that really costs money) |
 | `AI_TEXT_DAILY_BUDGET` | `500` | Max plain text-generation calls/day (summaries, rec reasons) |
 | `PORT` | `3000` | Server port (PaaS platforms inject this) |
@@ -62,9 +62,11 @@ Realistic cost for a small friend group: **$0–5/month** (grounded search has a
 
 ## Deploying
 
-**Google AI Studio (current path):** the repo is an AI Studio applet (`metadata.json`); AI Studio injects `GEMINI_API_KEY` and deploys to Cloud Run. No extra configuration needed.
+**Render (current path):** the live copy at [senpai-schedual.onrender.com](https://senpai-schedual.onrender.com) runs from the [`render.yaml`](render.yaml) blueprint: a Docker web service on the free plan that auto-deploys on every push to `main`. On render.com, **New + → Blueprint**, connect this repo, and enter `GEMINI_API_KEY` when prompted (optional). The blueprint points the server at the precomputed season and vibes bundles on the repo's `data` branch. On the free plan the service sleeps when idle, so the first request after a while takes a few seconds.
 
-**Self-hosting (Render / Fly / Railway / any Docker host):**
+**Google AI Studio:** the repo is also an AI Studio applet (`metadata.json`); AI Studio injects `GEMINI_API_KEY` and deploys to Cloud Run.
+
+**Any other Docker host (Fly, Railway, …):**
 
 ```bash
 docker build -t senpai-schedule .
