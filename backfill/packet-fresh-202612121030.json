@@ -1,0 +1,130 @@
+[
+ {
+  "key": "195571:10",
+  "showId": 195571,
+  "episode": 10,
+  "title": "Shuiro no Kamen",
+  "airedAt": 1797064200,
+  "kind": "first",
+  "thread": {
+   "title": "The Vermilion Mask \u2022 Shuiro no Kamen - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj029h/the_vermilion_mask_shuiro_no_kamen_episode_10/",
+   "score": 1,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "216557:11",
+  "showId": 216557,
+  "episode": 11,
+  "title": "Keroro Gunsou\u2606",
+  "airedAt": 1797035400,
+  "kind": "update",
+  "thread": {
+   "title": "Sgt. Frog\u2606 \u2022 Keroro Gunsou\u2606 - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yirhx9/sgt_frog_keroro_gunsou_episode_11_discussion/",
+   "score": 5,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "183231:36",
+  "showId": 183231,
+  "episode": 36,
+  "title": "Rilakkuma",
+  "airedAt": 1797035160,
+  "kind": "update",
+  "thread": {
+   "title": "Rilakkuma - Episode 36 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yiskpg/rilakkuma_episode_36_discussion/",
+   "score": 1,
+   "num_comments": 1
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "214703:12",
+  "showId": 214703,
+  "episode": 12,
+  "title": "Ghost Meets Gal!",
+  "airedAt": 1797030000,
+  "kind": "update",
+  "thread": {
+   "title": "Ghost Meets Gal! - Episode 12 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yip0br/ghost_meets_gal_episode_12_discussion/",
+   "score": 1,
+   "num_comments": 1
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "178083:11",
+  "showId": 178083,
+  "episode": 11,
+  "title": "Tokyo Revengers: Santen Sensou-hen",
+  "airedAt": 1797006180,
+  "kind": "update",
+  "thread": {
+   "title": "Tokyo Revengers: War of the Three Titans Arc \u2022 Tokyo Revengers: Santen Sensou-hen - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yigknn/tokyo_revengers_war_of_the_three_titans_arc_tokyo/",
+   "score": 0,
+   "num_comments": 6
+  },
+  "comments_read": 5,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Some viewers appreciated the emotional character focus and supportive relationships."
+   },
+   {
+    "tone": "mixed",
+    "point": "Character reactions were divided: several comments found the emotional developments compelling, while others felt certain character choices and confrontations were underwhelming."
+   },
+   {
+    "tone": "negative",
+    "point": "Some viewers criticized the episode for building expectations around a major confrontation without delivering a satisfying fight."
+   },
+   {
+    "tone": "negative",
+    "point": "Multiple comments complained that the English subtitles sounded overly literal or mismatched with the Japanese dialogue."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "mixed"
+  },
+  "notes": "The title explicitly identifies Tokyo Revengers: Santen Sensou-hen, episode 11, with Season 4 listed as an alternative marker. I retrieved the thread page and five substantive comments; Reddit's accessible page did not expose a reliable live score, so score is reported as 0."
+ },
+ {
+  "key": "203490:23",
+  "showId": 203490,
+  "episode": 23,
+  "title": "Uchi no Otouto-domo ga Sumimasen",
+  "airedAt": 1797001200,
+  "kind": "update",
+  "thread": {
+   "title": "Please Excuse My Younger Brothers \u2022 Uchi no Otouto-domo ga Sumimasen - Episode 23 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yifslh/please_excuse_my_younger_brothers_uchi_no/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "158871:161",
+  "showId": 158871,
+  "episode": 161,
+  "title": "Pocket Monsters (2023)",
+  "airedAt": 1796982900,
+  "kind": "settle",
+  "thread": {
+   "title": "Pok\u00e9mon Horizons: The Series - Episode 161 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yiuf3s/pok\u00e9mon_horizons_the_series_episode_161_discussion/",
+   "score": 12,
+   "num_comments": 1
+  },
+  "status": "quiet"
+ }
+]
