@@ -1,0 +1,298 @@
+[
+ {
+  "key": "209562:11",
+  "showId": 209562,
+  "episode": 11,
+  "title": "Vertex Force",
+  "airedAt": 1797085800,
+  "kind": "first",
+  "thread": {
+   "title": "Vertex Force - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj71x8/vertex_force_episode_11_discussion/",
+   "score": 6,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "199007:10",
+  "showId": 199007,
+  "episode": 10,
+  "title": "#Zombie Sagashitemasu",
+  "airedAt": 1797085800,
+  "kind": "first",
+  "thread": {
+   "title": "#I'm Looking For a Zombie \u2022 #Zombie Sagashitemasu - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj5rd9/im_looking_for_a_zombie_zombie_sagashitemasu/",
+   "score": 31,
+   "num_comments": 0
+  },
+  "comments_read": 11,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Community reactions were broadly favorable, especially toward the episode\u2019s wholesome portrayal of people helping one another in the apocalypse."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the characters\u2019 comedic and cute presentation in traditional clothing, with Zomko receiving especially enthusiastic praise."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers liked the new settlement and its hopeful social themes, while others found the new character designs jarring and questioned the ease of the resolution."
+   },
+   {
+    "tone": "negative",
+    "point": "A few reactions were uneasy about the new group and skeptical that the apparent danger had been resolved so simply."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and body clearly identify #Zombie Sagashitemasu episode 10 and show the December 12, 2026 discussion date. Reddit search results exposed the thread\u2019s score and comments but not a reliable total comment count, so num_comments is reported as 0 rather than guessed. Comments_read counts"
+ },
+ {
+  "key": "195604:11",
+  "showId": 195604,
+  "episode": 11,
+  "title": "Black Clover 2nd Season",
+  "airedAt": 1797084000,
+  "kind": "first",
+  "thread": {
+   "title": "Black Clover Season 2 - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj5qka/black_clover_season_2_episode_11_discussion/",
+   "score": 0,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "204389:12",
+  "showId": 204389,
+  "episode": 12,
+  "title": "Yasei no Last Boss ga Arawareta! 2nd Season",
+  "airedAt": 1797082200,
+  "kind": "update",
+  "thread": {
+   "title": "A Wild Last Boss Appeared! Season 2 \u2022 Yasei no Last Boss ga Arawareta! Season 2 - Episode 12 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj3wr0/a_wild_last_boss_appeared_season_2_yasei_no_last/",
+   "score": 151,
+   "num_comments": 42
+  },
+  "comments_read": 19,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters praised the episode\u2019s action, choreography, visual quality, and overall production consistency."
+   },
+   {
+    "tone": "positive",
+    "point": "Several viewers considered the season underrated and strongly wanted a third season."
+   },
+   {
+    "tone": "positive",
+    "point": "Character personalities and comedic moments were frequently enjoyed."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers felt the adaptation was visually stronger than the previous season but weakened by omitted context and uneven presentation."
+   },
+   {
+    "tone": "negative",
+    "point": "A few commenters found the ending unsatisfying or felt it pushed viewers toward the source material."
+   }
+  ],
+  "aspects": {
+   "animation": "positive",
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title explicitly names Yasei no Last Boss ga Arawareta! Season 2 and Episode 12, matching the requested show and episode. Community reactions were retrieved from this thread only and paraphrased without plot spoilers."
+ },
+ {
+  "key": "187402:12",
+  "showId": 187402,
+  "episode": 12,
+  "title": "Tensei shita Dai Seijo wa, Seijo de Aru Koto wo Hita Kakusu",
+  "airedAt": 1797080400,
+  "kind": "update",
+  "thread": {
+   "title": "A Tale of the Secret Saint \u2022 Tensei shita Daiseijo wa, Seijo de Aru Koto wo Hitakakusu - Episode 12 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj3cm2/a_tale_of_the_secret_saint_tensei_shita_daiseijo/",
+   "score": 63,
+   "num_comments": 30
+  },
+  "comments_read": 30,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters found the episode consistently funny and enjoyed its running comedic dynamic."
+   },
+   {
+    "tone": "positive",
+    "point": "Several praised the balance of comedy with more emotional and dramatic material."
+   },
+   {
+    "tone": "positive",
+    "point": "Some viewers appreciated the character chemistry and the episode\u2019s exploration of romantic or loyalty-related themes."
+   },
+   {
+    "tone": "mixed",
+    "point": "The recurring secret-keeping premise remains amusing to some, but others feel it has become repetitive and frustrating."
+   },
+   {
+    "tone": "negative",
+    "point": "A few commenters criticized the handling of unresolved conflicts and felt the story continues to delay meaningful consequences."
+   },
+   {
+    "tone": "negative",
+    "point": "Some found a prominent knight character unpleasant or insufficiently credible."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "mixed",
+   "sound": "positive"
+  },
+  "notes": "The thread title clearly matches the requested show and episode 12. Web search retrieved the title, score, comments, and discussion text, but the displayed Reddit result did not expose a reliable official comment total; num_comments reflects the comments available for review in the retrieved thread "
+ },
+ {
+  "key": "180894:11",
+  "showId": 180894,
+  "episode": 11,
+  "title": "Romelia Senki: Maou wo Taoshita nochi mo Jinrui Yabasou dakara Guntai Soshiki Shita",
+  "airedAt": 1797076800,
+  "kind": "update",
+  "thread": {
+   "title": "Romelia War Chronicle \u2022 Romelia Senki - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj3dbm/romelia_war_chronicle_romelia_senki_episode_11/",
+   "score": 183,
+   "num_comments": 5
+  },
+  "comments_read": 5,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed Romelia\u2019s appeal and were happy to see her portrayed in a more relaxed, personable way."
+   },
+   {
+    "tone": "positive",
+    "point": "Some readers appreciated the support around Romelia and felt it could help her manage her responsibilities more effectively."
+   },
+   {
+    "tone": "mixed",
+    "point": "The community viewed the prince as impressively powerful but also increasingly concerning because of his confidence and judgment."
+   },
+   {
+    "tone": "negative",
+    "point": "Some reactions criticized the episode\u2019s handling of the hero figure, suggesting his status has made him overconfident."
+   }
+  ],
+  "aspects": {
+   "characters": "mixed",
+   "story": "mixed"
+  },
+  "notes": "The thread title and Reddit episode label clearly identify Romelia Senki episode 11. Reddit\u2019s accessible page exposed the post score and five substantive comments, but comment metadata was partially inconsistent across views; no reliable signals about animation, pacing, or sound were available."
+ },
+ {
+  "key": "195571:10",
+  "showId": 195571,
+  "episode": 10,
+  "title": "Shuiro no Kamen",
+  "airedAt": 1797064200,
+  "kind": "update",
+  "thread": {
+   "title": "The Vermilion Mask \u2022 Shuiro no Kamen - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yj029h/the_vermilion_mask_shuiro_no_kamen_episode_10/",
+   "score": 21,
+   "num_comments": 20
+  },
+  "comments_read": 20,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Community sentiment was overwhelmingly enthusiastic, with many calling it one of the strongest episodes so far."
+   },
+   {
+    "tone": "positive",
+    "point": "Viewers strongly praised the emotional weight and character development."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters found the voice acting especially powerful and emotionally affecting."
+   },
+   {
+    "tone": "positive",
+    "point": "The action was viewed as clean, quick, and highly entertaining, with strong appreciation for the power-scaling spectacle."
+   },
+   {
+    "tone": "mixed",
+    "point": "A few viewers had minor reservations about the episode\u2019s emotional resolution and wanted somewhat different handling of the final catharsis."
+   },
+   {
+    "tone": "positive",
+    "point": "Multiple commenters felt the series is underrated and deserves a larger audience."
+   }
+  ],
+  "aspects": {
+   "story": "positive",
+   "characters": "positive"
+  },
+  "notes": "The title and page metadata explicitly identify Shuiro no Kamen episode 10. I read the available rendered comments in this thread only. Summaries are paraphrased and spoiler-free; no clear multi-comment consensus was available for animation, pacing, or sound as standalone dimensions."
+ },
+ {
+  "key": "178083:11",
+  "showId": 178083,
+  "episode": 11,
+  "title": "Tokyo Revengers: Santen Sensou-hen",
+  "airedAt": 1797006180,
+  "kind": "settle",
+  "thread": {
+   "title": "Tokyo Revengers: War of the Three Titans Arc \u2022 Tokyo Revengers: Santen Sensou-hen - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yigknn/tokyo_revengers_war_of_the_three_titans_arc_tokyo/",
+   "score": 36,
+   "num_comments": 5
+  },
+  "comments_read": 5,
+  "opinions": [
+   {
+    "tone": "mixed",
+    "point": "Several commenters enjoyed the emotional character moments and team dynamics, while one felt the episode undercut Senju's earlier presentation and another criticized the subtitle quality."
+   },
+   {
+    "tone": "positive",
+    "point": "The character-focused material, especially the bonds among Takemichi, Hina, and his allies, was viewed warmly and as emotionally effective."
+   },
+   {
+    "tone": "negative",
+    "point": "A commenter considered Senju's handling disappointing because the episode did not deliver the confrontation implied by prior hype."
+   },
+   {
+    "tone": "negative",
+    "point": "The English subtitles were criticized as awkward and poorly matched to the Japanese dialogue."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "mixed"
+  },
+  "notes": "The title and episode metadata explicitly identify Tokyo Revengers: Santen Sensou-hen, episode 11, with Season 4 as the matching season marker. The page exposed five substantive comments; a reliable total comment-count field was not available, so num_comments reflects the comments read."
+ },
+ {
+  "key": "203490:23",
+  "showId": 203490,
+  "episode": 23,
+  "title": "Uchi no Otouto-domo ga Sumimasen",
+  "airedAt": 1797001200,
+  "kind": "settle",
+  "thread": {
+   "title": "Please Excuse My Younger Brothers \u2022 Uchi no Otouto-domo ga Sumimasen - Episode 23 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yifslh/please_excuse_my_younger_brothers_uchi_no/",
+   "score": 0,
+   "num_comments": 4
+  },
+  "status": "quiet"
+ }
+]
