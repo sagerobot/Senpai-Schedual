@@ -1,0 +1,75 @@
+[
+ {
+  "key": "160803:11",
+  "showId": 160803,
+  "episode": 11,
+  "title": "Mahou Shoujo Ikusei Keikaku: restart",
+  "airedAt": 1797267600,
+  "kind": "update",
+  "thread": {
+   "title": "Magical Girl Raising Project restart \u2022 Mahou Shoujo Ikusei Keikaku restart - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ykt1bn/magical_girl_raising_project_restart_mahou_shoujo/",
+   "score": 0,
+   "num_comments": 3
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "204011:8",
+  "showId": 204011,
+  "episode": 8,
+  "title": "PSY\u042fEN",
+  "airedAt": 1797256800,
+  "kind": "update",
+  "thread": {
+   "title": "Psyren - Episode 8 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ykocfo/psyren_episode_8_discussion/",
+   "score": 0,
+   "num_comments": 14
+  },
+  "comments_read": 14,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters considered the episode excellent or the strongest so far, with strong enthusiasm for the series."
+   },
+   {
+    "tone": "positive",
+    "point": "Commenters liked the atmosphere, mystery, and sense of discovery."
+   },
+   {
+    "tone": "positive",
+    "point": "The ensemble and character dynamics were viewed favorably, with some finding the protagonist increasingly likable."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some discussion suggested the pacing and presentation were uneven, particularly around skipped or abbreviated material."
+   },
+   {
+    "tone": "positive",
+    "point": "A few commenters praised the episode's setup and expressed excitement about what comes next."
+   }
+  ],
+  "aspects": {
+   "story": "positive",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and embedded episode label both identify Psyren episode 8. I retrieved the thread and 14 comments, including replies. Reddit's displayed page/search data did not expose the post score, so score is reported as 0; no animation or sound dimension was included because several comments d"
+ },
+ {
+  "key": "207191:11",
+  "showId": 207191,
+  "episode": 11,
+  "title": "Doumo, Suki na Hito ni Horegusuri wo Irai Sareta Majo desu.",
+  "airedAt": 1797251400,
+  "kind": "update",
+  "thread": {
+   "title": "Hello, I Am a Witch and My Crush Wants Me to Make a Love Potion! \u2022 Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu. - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yklt9u/hello_i_am_a_witch_and_my_crush_wants_me_to_make/",
+   "score": 0,
+   "num_comments": 5
+  },
+  "status": "quiet"
+ }
+]
