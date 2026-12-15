@@ -1,0 +1,69 @@
+[
+ {
+  "key": "160803:11",
+  "showId": 160803,
+  "episode": 11,
+  "title": "Mahou Shoujo Ikusei Keikaku: restart",
+  "airedAt": 1797267600,
+  "kind": "update",
+  "thread": {
+   "title": "Magical Girl Raising Project restart \u2022 Mahou Shoujo Ikusei Keikaku restart - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ykt1bn/magical_girl_raising_project_restart_mahou_shoujo/",
+   "score": 58,
+   "num_comments": 35
+  },
+  "comments_read": 35,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many viewers praised the episode\u2019s intense, creative battles and how the characters\u2019 specialized abilities were used effectively."
+   },
+   {
+    "tone": "positive",
+    "point": "The episode\u2019s brutality and surprise deaths made a strong emotional impression, with several commenters expressing grief or shock."
+   },
+   {
+    "tone": "positive",
+    "point": "Some viewers liked the changing ending presentation and felt it amplified the emotional impact."
+   },
+   {
+    "tone": "mixed",
+    "point": "Several commenters enjoyed the action but felt some character moments and fight choreography were less effective than in the source material."
+   },
+   {
+    "tone": "mixed",
+    "point": "The mystery remains engaging for many viewers, though theories about the hidden antagonist are divided and some possibilities were considered predictable."
+   },
+   {
+    "tone": "negative",
+    "point": "Some viewers criticized the handling of Pechka and Nokko\u2019s scenes, describing them as underwhelming, poorly explained, or insufficiently developed."
+   },
+   {
+    "tone": "negative",
+    "point": "A few commenters felt the adaptation weakened character competence by omitting or changing details from the source material."
+   }
+  ],
+  "aspects": {
+   "animation": "mixed",
+   "story": "mixed",
+   "characters": "mixed",
+   "pacing": "mixed"
+  },
+  "notes": "The title and metadata explicitly identify Mahou Shoujo Ikusei Keikaku restart, episode 11. Community reactions were retrieved from this thread only. Plot details were excluded from the sentiment summary to keep it spoiler-free."
+ },
+ {
+  "key": "217782:11",
+  "showId": 217782,
+  "episode": 11,
+  "title": "Kanojo no Tomodachi Mini Anime Gekijou",
+  "airedAt": 1797178620,
+  "kind": "settle",
+  "thread": {
+   "title": "My Girlfriend's Friend \u2022 Kanojo no Tomodachi - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yjyckl/my_girlfriends_friend_kanojo_no_tomodachi_episode/",
+   "score": 27,
+   "num_comments": 4
+  },
+  "status": "quiet"
+ }
+]
