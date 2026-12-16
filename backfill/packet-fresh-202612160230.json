@@ -1,0 +1,108 @@
+[
+ {
+  "key": "179876:10",
+  "showId": 179876,
+  "episode": 10,
+  "title": "DARK MACHINE: The Animation",
+  "airedAt": 1797353100,
+  "kind": "update",
+  "thread": {
+   "title": "Dark Machine The Animation - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ylmgpr/dark_machine_the_animation_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "status": "quiet"
+ },
+ {
+  "key": "207809:24",
+  "showId": 207809,
+  "episode": 24,
+  "title": "Sora wa Akai Kawa no Hotori",
+  "airedAt": 1797352500,
+  "kind": "update",
+  "thread": {
+   "title": "Red River \u2022 Sora wa Akai Kawa no Hotori - Episode 24 discussion - FINAL",
+   "url": "https://www.reddit.com/r/anime/comments/1ylm1mu/red_river_sora_wa_akai_kawa_no_hotori_episode_24/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 8,
+  "opinions": [
+   {
+    "tone": "mixed",
+    "point": "Several commenters viewed the episode as an emotionally satisfying stopping point, but also felt it functioned more like a midpoint than a true ending."
+   },
+   {
+    "tone": "positive",
+    "point": "Some commenters appreciated the central romance and the protagonist\u2019s commitment to her chosen relationship."
+   },
+   {
+    "tone": "negative",
+    "point": "Multiple commenters were frustrated that major antagonistic characters avoided meaningful consequences."
+   },
+   {
+    "tone": "negative",
+    "point": "Some discussion expressed sympathy for sidelined or mistreated characters and dissatisfaction with unresolved character situations."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "mixed"
+  },
+  "notes": "The title explicitly identifies Sora wa Akai Kawa no Hotori and episode 24, with no season marker conflict. I could read the thread title and visible comments, but Reddit did not expose the post score or total comment count, so those fields remain 0. Comments were paraphrased and plot details were o"
+ },
+ {
+  "key": "207329:11",
+  "showId": 207329,
+  "episode": 11,
+  "title": "Tsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru.: Ore wa Buki dake ja Naku, Arayuru Mono ni \"Kyouka Point\" wo Fuyo Dekiru shi, Ore no Ishi de Itsudemo Kouka wo Kaijo Dekiru kedo, Nokotta Hitotachi Daijoubu?",
+  "airedAt": 1797346800,
+  "kind": "update",
+  "thread": {
+   "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life \u2022 Tsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru. - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ylj3ka/the_laidoff_cheatgranting_mage_enjoys_a_second/",
+   "score": 0,
+   "num_comments": 9
+  },
+  "comments_read": 9,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the unusual opening presentation and its prominent sound effects."
+   },
+   {
+    "tone": "positive",
+    "point": "Commenters welcomed the ending song having captions and liked the karaoke-style musical presentation."
+   },
+   {
+    "tone": "mixed",
+    "point": "The sound design drew disagreement: some found the effects excessively loud or initially confusing, while others felt they fit the series and the scene context."
+   },
+   {
+    "tone": "positive",
+    "point": "The singing and character-driven musical performance were generally received warmly, with humorous appreciation for the deliberately amateur feel."
+   }
+  ],
+  "aspects": {
+   "sound": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and metadata explicitly identify the requested series and episode 11. I could retrieve 9 visible user comments; Reddit did not expose a reliable score or total comment count, so score is reported as 0 and num_comments reflects the comments read."
+ },
+ {
+  "key": "187316:11",
+  "showId": 187316,
+  "episode": 11,
+  "title": "Gensou Suikoden",
+  "airedAt": 1797345000,
+  "kind": "update",
+  "thread": {
+   "title": "Suikoden : The Anime \u2022 Genso Suikoden - Episode 11 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1ylhnx5/suikoden_the_anime_genso_suikoden_episode_11/",
+   "score": 0,
+   "num_comments": 2
+  },
+  "status": "quiet"
+ }
+]
