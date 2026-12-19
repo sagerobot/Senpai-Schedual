@@ -3,6 +3,7 @@ import {
   emptyVibesFile,
   isJustAired,
   isRedditUrl,
+  isVerifiedQuiet,
   isVibeServable,
   parseVibesFile,
   redditSearchUrl,
@@ -232,5 +233,19 @@ describe('quiet entries', () => {
     expect(isJustAired(justAired, NOW)).toBe(true);
     expect(isJustAired(stale, NOW)).toBe(false);
     expect(isJustAired(unknown, NOW)).toBe(false);
+  });
+
+  it('isVerifiedQuiet requires live upvotes >= 1 and comments <= 4', () => {
+    const valid = vibeEntrySchema.parse(quiet({ upvotes: 1, comments: 0 }));
+    const maxComments = vibeEntrySchema.parse(quiet({ upvotes: 10, comments: 4 }));
+    const zeroUpvotes = vibeEntrySchema.parse(quiet({ upvotes: 0, comments: 1 }));
+    const fiveComments = vibeEntrySchema.parse(quiet({ upvotes: 5, comments: 5 }));
+    const seventyNine = vibeEntrySchema.parse(quiet({ upvotes: 173, comments: 79 }));
+
+    expect(valid.status === 'quiet' && isVerifiedQuiet(valid)).toBe(true);
+    expect(maxComments.status === 'quiet' && isVerifiedQuiet(maxComments)).toBe(true);
+    expect(zeroUpvotes.status === 'quiet' && isVerifiedQuiet(zeroUpvotes)).toBe(false);
+    expect(fiveComments.status === 'quiet' && isVerifiedQuiet(fiveComments)).toBe(false);
+    expect(seventyNine.status === 'quiet' && isVerifiedQuiet(seventyNine)).toBe(false);
   });
 });

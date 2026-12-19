@@ -5,6 +5,7 @@ import type { VibesLookup } from '../../queries/vibes';
 import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
 import { latestAiredEpisode } from '../../lib/aired';
 import { displayEpisode } from '../../lib/episodeNumber';
+import { isVerifiedQuiet } from '../../lib/vibesFile';
 import { selectLogsArray, useUserData } from '../../stores/userData';
 import { cn } from '../../lib/utils';
 
@@ -50,7 +51,12 @@ export function EpisodeGrid({ media, vibes, onOpenEpisode, sealAfter }: EpisodeG
       {episodes.map((episode) => {
         const sealed = sealAfter !== undefined && episode > sealAfter;
         const entry = sealed ? undefined : vibes.get(media.id, episode);
-        const tone = entry?.status === 'found' ? entry.indicator : entry?.status === 'quiet' ? 'quiet' : null;
+        const tone =
+          entry?.status === 'found'
+            ? entry.indicator
+            : entry?.status === 'quiet' && isVerifiedQuiet(entry)
+              ? 'quiet'
+              : null;
         const isWatched = watched.has(episode);
         const shownEp = displayEpisode(episode, epOffset);
         return (

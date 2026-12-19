@@ -37,7 +37,8 @@ RULES = (
     '{{"found": true, "confidence": "high", "thread": {{"title": "...", "url": "https://www.reddit.com/r/anime/comments/...", "score": 0, "num_comments": 0}}, '
     '"comments_read": 0, "opinions": [{{"tone": "positive", "point": "..."}}], "aspects": {{"animation": "positive"}}, "notes": "what you could and could not retrieve"}}. '
     "In aspects, include ONLY the dimensions (animation, story, pacing, characters, sound) that several comments actually discuss, each valued positive|mixed|negative; omit any dimension the thread does not clearly address - absence means no signal, never neutral. "
-    'Set confidence "low" ONLY if you are unsure the thread is the right one for this exact show and episode; a low comment count does NOT lower confidence - when the thread clearly matches but has fewer than 5 substantive comments, still report found=true, confidence "high", the thread object, the true comments_read, and however few opinions there are (an empty opinions array is fine); when found=false include only found, confidence, notes.'
+    'Never substitute comments_read for thread.num_comments: if Reddit does not expose a verifiable total comment count, report num_comments=0 (same as score=0 when score is unavailable). '
+    'Set confidence "low" if you are unsure the thread is the right one for this exact show and episode, OR if comments_read < 5 because Reddit hid the comment tree or did not expose live score/comment-count metadata (when comments_read < 5, keep confidence "high" ONLY when visible post metadata confirms both score >= 1 and total num_comments < 5); when found=false include only found, confidence, notes.'
 )
 
 PROMPT = (

@@ -1,5 +1,5 @@
 import { cn } from '../lib/utils';
-import { isJustAired, type VibeEntry } from '../lib/vibesFile';
+import { isJustAired, isVerifiedQuiet, type VibeEntry } from '../lib/vibesFile';
 import { Tooltip } from './ui/Tooltip';
 
 /**
@@ -100,6 +100,7 @@ export function VibeChip({ vibe, showTitle, onOpen, variant = 'flat', className 
   };
 
   if (vibe.status === 'quiet') {
+    if (!justAired && !isVerifiedQuiet(vibe)) return null;
     const tone = justAired ? newTone : SENTIMENT.quiet;
     return (
       <Tooltip

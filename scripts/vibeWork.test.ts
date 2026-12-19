@@ -285,6 +285,18 @@ describe('mergeVibeEntries: quiet', () => {
     expect(result.entries['1:1']).toBeUndefined();
     expect(result.rejected[0].reason).toContain('verified reddit thread URL');
   });
+
+  it('rejects a quiet entry with 0 upvotes (missing post metadata)', () => {
+    const result = mergeVibeEntries({}, [incomingQuiet({ upvotes: 0, comments: 1 })], NOW);
+    expect(result.entries['1:1']).toBeUndefined();
+    expect(result.rejected[0].reason).toContain('0 upvotes');
+  });
+
+  it('rejects a quiet entry with more than 4 comments', () => {
+    const result = mergeVibeEntries({}, [incomingQuiet({ upvotes: 173, comments: 79 })], NOW);
+    expect(result.entries['1:1']).toBeUndefined();
+    expect(result.rejected[0].reason).toContain('79 comments');
+  });
 });
 
 /** A found item shaped like the writer emits, for the quiet-upgrade case. */

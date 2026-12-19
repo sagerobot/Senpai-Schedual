@@ -152,6 +152,24 @@ export type VibeNotFoundEntry = z.infer<typeof vibeNotFoundSchema>;
 export type VibeQuietEntry = z.infer<typeof vibeQuietSchema>;
 export type VibeEntry = z.infer<typeof vibeEntrySchema>;
 
+/** Maximum comments allowed on a thread classified as `quiet` (< 5 substantive comments). */
+export const QUIET_MAX_COMMENTS = 4;
+
+/**
+ * Does a stored `quiet` entry actually prove the thread is quiet?
+ *
+ * Live Reddit posts always start at 1 upvote, so `upvotes === 0` marks a crawl
+ * where Reddit hid live post metadata (and the reported comment count is often
+ * just the single visible comment rather than the thread total). Likewise,
+ * `comments > QUIET_MAX_COMMENTS` means the crawler stopped early, not that the
+ * thread was empty. Keeping `vibeQuietSchema` lenient preserves legacy entries
+ * in `vibes.json` (merge checks `after >= before`); callers use this guard to
+ * avoid showing bogus "Zzz · 1" chips or locking out live checks.
+ */
+export function isVerifiedQuiet(entry: VibeQuietEntry): boolean {
+  return entry.upvotes >= 1 && entry.comments <= QUIET_MAX_COMMENTS;
+}
+
 /** Under this age an episode counts as "just released" — its thread is still filling up. */
 export const VIBE_NEW_WINDOW_MS = 2 * 60 * 60 * 1000;
 

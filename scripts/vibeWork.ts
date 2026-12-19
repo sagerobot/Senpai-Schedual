@@ -11,6 +11,7 @@
 
 import {
   isRedditUrl,
+  QUIET_MAX_COMMENTS,
   redditSearchUrl,
   vibeEntrySchema,
   vibeKey,
@@ -260,6 +261,18 @@ export function mergeVibeEntries(
       }
       if (entries[key]?.status === 'found') {
         rejected.push({ key, reason: 'quiet cannot replace a found reading' });
+        continue;
+      }
+      // Live Reddit posts start at 1 upvote; 0 means post metadata was
+      // unavailable during crawl (often with a truncated comment count).
+      const upvotes = Number(raw.upvotes);
+      if (!Number.isFinite(upvotes) || upvotes < 1) {
+        rejected.push({ key, reason: 'quiet entry has 0 upvotes (thread metadata unavailable)' });
+        continue;
+      }
+      const comments = Number(raw.comments);
+      if (!Number.isFinite(comments) || comments < 0 || comments > QUIET_MAX_COMMENTS) {
+        rejected.push({ key, reason: `quiet entry has ${comments} comments (max ${QUIET_MAX_COMMENTS})` });
         continue;
       }
     }

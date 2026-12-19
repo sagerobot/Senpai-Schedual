@@ -84,9 +84,14 @@ def gate(work_items, out_dir: Path):
                 "aspects": r.get("aspects") or {}, "notes": (r.get("notes") or "")[:300],
             })
         else:
-            # Verified thread, near-empty: keep it as a `quiet` entry rather
-            # than dropping the fact that the thread exists.
-            item["status"] = "quiet"
+            # Verified thread, near-empty: keep it as a `quiet` entry only when
+            # live post metadata confirms it (score >= 1 and num_comments < 5).
+            score = th.get("score") or 0
+            num_comments = th.get("num_comments")
+            if isinstance(score, int) and score >= 1 and isinstance(num_comments, int) and 0 <= num_comments < 5:
+                item["status"] = "quiet"
+            else:
+                continue
         items.append(item)
     return items
 

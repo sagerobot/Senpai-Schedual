@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { postEnvelope } from '../../api/aiEnvelope';
-import { vibePayload, type VibeEntry, type VibeFoundEntry, type VibeQuietEntry } from '../../lib/vibesFile';
+import {
+  isJustAired,
+  isVerifiedQuiet,
+  vibePayload,
+  type VibeEntry,
+  type VibeFoundEntry,
+  type VibeQuietEntry,
+} from '../../lib/vibesFile';
 
 /** Mirrors the server's vibeOutputSchema (server/schemas.ts). */
 const VibeCheckSchema = z.object({
@@ -105,7 +112,8 @@ export function useCommunityPulse(
   // A quiet entry means the thread was verified and holds too few comments for
   // a sentiment read — offering a paid search would re-run a question with a
   // known answer, so it displays as its own state instead of the idle prompt.
-  const quiet: VibeQuietEntry | null = stored?.status === 'quiet' ? stored : null;
+  const quiet: VibeQuietEntry | null =
+    stored?.status === 'quiet' && (isJustAired(stored) || isVerifiedQuiet(stored)) ? stored : null;
   const settledMiss = stored?.status === 'not_found' && stored.settled;
 
   const displayState: PulseState =

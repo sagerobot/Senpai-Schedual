@@ -148,8 +148,15 @@ def main() -> int:
         else:
             # A verified thread with too few comments is a fact worth keeping:
             # the writer stores it as a `quiet` entry (grey Zzz / blue New in
-            # the UI) instead of the episode showing nothing at all.
-            item["status"] = "quiet"
+            # the UI) instead of the episode showing nothing at all — but only
+            # when live post metadata confirms it (score >= 1 and total
+            # num_comments < 5). Missing score/count means a truncated crawl.
+            score = th.get("score") or 0
+            num_comments = th.get("num_comments")
+            if isinstance(score, int) and score >= 1 and isinstance(num_comments, int) and 0 <= num_comments < 5:
+                item["status"] = "quiet"
+            else:
+                continue
         items.append(item)
     if not items:
         log("nothing passed the gate this cycle")
