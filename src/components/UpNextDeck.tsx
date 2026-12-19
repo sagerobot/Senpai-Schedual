@@ -7,6 +7,8 @@ import { RatingBlock } from './RatingBlock';
 import { SwipeCell, useSwapSlots } from './SwipeCell';
 import { seasonFullyAired } from '../lib/aired';
 import { displayTitle } from '../lib/displayTitle';
+import { displayEpisode } from '../lib/episodeNumber';
+import { useEpisodeOffset } from '../hooks/useEpisodeOffset';
 import { UpNextCandidate, UpNextReasonKind, UpNextSeries } from '../lib/upNext';
 import { cn } from '../lib/utils';
 import { pickWatchLink } from '../lib/watchLinks';
@@ -114,6 +116,8 @@ export const UpNextCard = memo(function UpNextCard({
   onAnimeSelect: (anime: AnimeMedia) => void;
 }) {
   const { anime, reason, nextEpisode, behindCount, airedCount, userAvgScore, series } = candidate;
+  const epOffset = useEpisodeOffset(anime.id);
+  const disp = (ep: number) => displayEpisode(ep, epOffset);
   const customSite = useUserData((s) => s.uiPrefs.customSource?.name);
 
   // A franchise card is titled by the franchise; the season pill says which
@@ -216,7 +220,7 @@ export const UpNextCard = memo(function UpNextCard({
             deck completes the drops row. The progress bar shares the second
             row with any queued-season note instead of taking its own. */}
         <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="text-label text-hero-text-mid">Next: Episode {nextEpisode}</span>
+          <span className="text-label text-hero-text-mid">Next: Episode {disp(nextEpisode)}</span>
           <span className="flex shrink-0 items-center gap-1.5 text-caption text-accent-400">
             <span
               className="h-1.5 w-1.5 rounded-full bg-accent-500 shadow-[0_0_8px_rgba(168,85,247,0.8)]"
@@ -238,7 +242,7 @@ export const UpNextCard = memo(function UpNextCard({
         </div>
 
         <RatingBlock
-          episode={nextEpisode}
+          episode={disp(nextEpisode)}
           onRate={(score) => onLog(anime.id, nextEpisode, score)}
           className="mb-4"
         />
@@ -268,9 +272,15 @@ export const UpNextCard = memo(function UpNextCard({
                   <Check className="h-3 w-3 stroke-[3] text-fg-inverse" aria-hidden="true" />
                 </div>
                 <div className="mt-1.5 text-center text-micro leading-tight text-hero-text-mid">
-                  Watched through
-                  <br />
-                  Ep. {watchedCount}
+                  {watchedCount === 0 && epOffset > 0 ? (
+                    'Not started'
+                  ) : (
+                    <>
+                      Watched through
+                      <br />
+                      Ep. {disp(watchedCount)}
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -279,13 +289,13 @@ export const UpNextCard = memo(function UpNextCard({
                   <Layers className="h-2.5 w-2.5 text-hero-text-low" aria-hidden="true" />
                 </div>
                 <div className="mt-1.5 text-center text-micro leading-tight text-hero-text-mid">
-                  {seasonDone ? 'Finale' : 'Aired'}: Ep. {airedCount}
+                  {seasonDone ? 'Finale' : 'Aired'}: Ep. {disp(airedCount)}
                 </div>
               </div>
             </div>
 
             <div className="absolute left-1/2 top-[16px] z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-accent-500/30 bg-hero-drops-bg px-2 py-0.5 text-micro text-hero-text-mid shadow-e1">
-              Ep. {nextEpisode} next · {behindCount} waiting
+              Ep. {disp(nextEpisode)} next · {behindCount} waiting
             </div>
           </div>
 
@@ -304,7 +314,7 @@ export const UpNextCard = memo(function UpNextCard({
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               {leadIsBinge
                 ? 'Start the binge'
-                : watchCta({ episode: nextEpisode, started: watchedCount > 0, seasonLabel: series?.seasonLabel })}
+                : watchCta({ episode: disp(nextEpisode), started: watchedCount > 0, seasonLabel: series?.seasonLabel })}
             </a>
           ) : (
             <p className="flex h-11 w-full items-center justify-center rounded-inner bg-hero-drops-edge text-sm font-medium text-hero-text-mid sm:h-12 sm:text-base">

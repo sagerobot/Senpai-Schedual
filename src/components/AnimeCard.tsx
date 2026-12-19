@@ -1,6 +1,8 @@
 import { AnimeMedia } from '../types';
 import { formatTimeUntil, cn } from '../lib/utils';
 import { displayTitle } from '../lib/displayTitle';
+import { displayEpisode } from '../lib/episodeNumber';
+import { useEpisodeOffset } from '../hooks/useEpisodeOffset';
 import { Bookmark, Clock, PlayCircle, Star, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import React, { useState, useEffect } from 'react';
@@ -59,7 +61,9 @@ export function AnimeCard({
   // (and the countdown would otherwise render negative).
   const airedPerStaleData = timeUntil !== null && timeUntil <= 0;
 
-  const displayEpisode = nextEp ? (alreadyAiredToday ? Math.max(1, nextEp.episode - 1) : nextEp.episode) : null;
+  const epOffset = useEpisodeOffset(anime.id);
+  const rawEpisode = nextEp ? (alreadyAiredToday ? Math.max(1, nextEp.episode - 1) : nextEp.episode) : null;
+  const shownEpisode = rawEpisode !== null ? displayEpisode(rawEpisode, epOffset) : null;
 
   // Format local airing time
   const localAiringTime = nextEp 
@@ -145,7 +149,7 @@ export function AnimeCard({
               <div className="flex items-center space-x-1 font-mono text-accent-400">
                 {alreadyAiredToday || airedPerStaleData ? <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
                 <span>
-                  Ep {displayEpisode} {alreadyAiredToday || airedPerStaleData ? '• Aired' : (showCountdown ? `in ${formatTimeUntil(timeUntil || 0)}` : '')}
+                  Ep {shownEpisode} {alreadyAiredToday || airedPerStaleData ? '• Aired' : (showCountdown ? `in ${formatTimeUntil(timeUntil || 0)}` : '')}
                 </span>
               </div>
             ) : (

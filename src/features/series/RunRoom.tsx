@@ -4,7 +4,9 @@ import type { EpisodeLog, LibraryEntry } from '../../types';
 import type { SeriesEntry, SeriesGraph } from '../../series/labeling';
 import type { VibesLookup } from '../../queries/vibes';
 import { SENTIMENT } from '../../components/VibeChip';
+import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
 import { seasonFullyAired } from '../../lib/aired';
+import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
 import { cn } from '../../lib/utils';
 import type { AtlasState } from './useAtlas';
 import { memberRollup } from './rollups';
@@ -68,6 +70,7 @@ interface SeasonComputed {
   scores: (number | null)[];
   frontier: number;
   worthIt: number | null;
+  worthItDisplay: number | null;
   landmarkEps: Set<number>;
   heresyEps: Set<number>;
   foundCount: number;
@@ -76,6 +79,7 @@ interface SeasonComputed {
 }
 
 export function RunRoom({ graph, atlas, vibes, logs, library, reveal, onOpenEpisode }: RunRoomProps) {
+  const episodeOffsets = useEpisodeOffsets();
   const computed = useMemo(() => {
     const nowSec = Math.floor(Date.now() / 1000);
     const nowDate = new Date();
@@ -95,6 +99,8 @@ export function RunRoom({ graph, atlas, vibes, logs, library, reveal, onOpenEpis
         if (log.showId === entry.id && log.episodeNumber <= episodeCount) scores[log.episodeNumber - 1] = log.score;
       }
       const entries = Array.from({ length: episodeCount }, (_, i) => vibes.get(entry.id, i + 1));
+      const epOffset = resolveEpisodeOffset(entry.id, episodeOffsets);
+      const worthIt = worthItHorizon(signal.tones);
       seasons.push({
         entry,
         episodeCount,
@@ -102,7 +108,8 @@ export function RunRoom({ graph, atlas, vibes, logs, library, reveal, onOpenEpis
         comments: signal.comments,
         scores,
         frontier,
-        worthIt: worthItHorizon(signal.tones),
+        worthIt,
+        worthItDisplay: worthIt !== null ? displayEpisode(worthIt, epOffset) : null,
         landmarkEps: new Set(landmarks(signal.comments)),
         heresyEps: new Set(heresies(scores, signal.tones).map((h) => h.episode)),
         foundCount: signal.tones.filter((t) => t !== null).length,
@@ -151,10 +158,12 @@ export function RunRoom({ graph, atlas, vibes, logs, library, reveal, onOpenEpis
       }
       const season = chartSeasons.find((s) => s.entry.id === entry.id);
       if (season === undefined || !chartSeasonIds.has(entry.id)) continue;
+      const epOffset = resolveEpisodeOffset(entry.id, episodeOffsets);
       spans.push({
         key: String(entry.id),
         label: `${entry.seasonLabel}${entry.startDate?.year ? ` · ${entry.startDate.year}` : ''}`,
         worthIt: season.worthIt,
+        worthItDisplay: season.worthItDisplay,
       });
       for (let ep = startEps.get(entry.id) ?? 1; ep <= season.episodeCount; ep++) {
         const sealed = !reveal && ep > season.frontier;
@@ -163,6 +172,7 @@ export function RunRoom({ graph, atlas, vibes, logs, library, reveal, onOpenEpis
           kind: 'episode',
           memberId: entry.id,
           episode: ep,
+          displayEp: displayEpisode(ep, epOffset),
           seasonKey: String(entry.id),
           tone: sealed ? null : season.tones[ep - 1],
           comments: season.comments[ep - 1],
@@ -185,7 +195,7 @@ export function RunRoom({ graph, atlas, vibes, logs, library, reveal, onOpenEpis
       totalFound,
       align: alignment(allScores, allTones),
     };
-  }, [graph.entries, atlas, vibes, logs, reveal]);
+  }, [graph.entries, atlas, vibes, logs, reveal, episodeOffsets]);
 
   const anyAspects = computed.seasons.some((s) => Object.keys(s.aspects).length > 0);
 
@@ -233,7 +243,7 @@ export function RunRoom({ graph, atlas, vibes, logs, library, reveal, onOpenEpis
                 <div key={s.entry.id}>
                   <p className="mb-1 flex items-baseline justify-between text-caption text-fg-muted">
                     <span className="font-semibold text-fg-secondary">{s.entry.seasonLabel}</span>
-                    {s.worthIt !== null && <span className="text-sent-positive-fg">settles · E{s.worthIt}</span>}
+                    {s.worthItDisplay !== null && <span className="text-sent-positive-fg">settles · E{s.worthItDisplay}</span>}
                   </p>
                   <div className="flex flex-wrap gap-px" aria-label={`${s.entry.seasonLabel} sentiment by episode`}>
                     {s.tones.map((tone, i) => {

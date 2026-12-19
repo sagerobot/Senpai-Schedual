@@ -1,7 +1,9 @@
 import { ArrowRight, CalendarClock } from 'lucide-react';
 import { useRef, type KeyboardEvent, type Ref } from 'react';
 import { Button } from '../../components/ui/Button';
+import { useEpisodeOffset, useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
 import { displayTitle } from '../../lib/displayTitle';
+import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
 import type { PickerShow } from '../../lib/onboarding';
 import { WATCH_STATE_LABELS } from '../../lib/status';
 import { cn } from '../../lib/utils';
@@ -43,6 +45,7 @@ export function CatchUpStep({
   onNext,
   nextLabel,
 }: CatchUpStepProps) {
+  const episodeOffsets = useEpisodeOffsets();
   return (
     <>
       <StepHeader
@@ -68,7 +71,7 @@ export function CatchUpStep({
           <p className="flex items-start gap-2.5 px-1 pt-2 text-label text-fg-muted">
             <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-warning-300" aria-hidden="true" />
             {waiting.length === 1
-              ? `${displayTitle(waiting[0].anime)} hasn't started yet. It lands on your schedule when Episode 1 airs.`
+              ? `${displayTitle(waiting[0].anime)} hasn't started yet. It lands on your schedule when Episode ${displayEpisode(1, resolveEpisodeOffset(waiting[0].anime.id, episodeOffsets))} airs.`
               : `${waiting.length} of your picks haven't started yet. They land on your schedule when Episode 1 airs.`}
           </p>
         )}
@@ -94,6 +97,7 @@ export function CatchUpStep({
 }
 
 function CatchUpRow({ show, value, onChange }: { show: PickerShow; value: number; onChange: (n: number) => void }) {
+  const epOffset = useEpisodeOffset(show.anime.id);
   const title = displayTitle(show.anime);
   const { aired } = show;
   const result =
@@ -101,7 +105,7 @@ function CatchUpRow({ show, value, onChange }: { show: PickerShow; value: number
       ? { text: WATCH_STATE_LABELS['caught-up'], tone: 'text-success-300' }
       : value === 0
         ? { text: `${WATCH_STATE_LABELS['not-started']} · ${aired} waiting`, tone: 'text-fg-muted' }
-        : { text: `Through Ep ${value} · ${aired - value} waiting`, tone: 'text-accent-300' };
+        : { text: `Through Ep ${displayEpisode(value, epOffset)} · ${aired - value} waiting`, tone: 'text-accent-300' };
 
   return (
     <li className="flex flex-col gap-3 rounded-inner border border-edge bg-surface-2 p-4">
@@ -122,9 +126,9 @@ function CatchUpRow({ show, value, onChange }: { show: PickerShow; value: number
         </div>
       </div>
       {aired <= STRIP_MAX ? (
-        <EpisodeStrip title={title} aired={aired} value={value} onChange={onChange} />
+        <EpisodeStrip title={title} aired={aired} value={value} epOffset={epOffset} onChange={onChange} />
       ) : (
-        <EpisodeField title={title} aired={aired} value={value} onChange={onChange} />
+        <EpisodeField title={title} aired={aired} value={value} epOffset={epOffset} onChange={onChange} />
       )}
     </li>
   );
@@ -138,11 +142,13 @@ function EpisodeStrip({
   title,
   aired,
   value,
+  epOffset,
   onChange,
 }: {
   title: string;
   aired: number;
   value: number;
+  epOffset: number;
   onChange: (n: number) => void;
 }) {
   const group = useRef<HTMLDivElement>(null);
@@ -173,13 +179,14 @@ function EpisodeStrip({
     >
       {Array.from({ length: aired + 1 }, (_, ep) => {
         const checked = ep === current;
+        const shownEp = ep === 0 ? 0 : displayEpisode(ep, epOffset);
         return (
           <button
             key={ep}
             type="button"
             role="radio"
             aria-checked={checked}
-            aria-label={ep === 0 ? 'None — not started' : `Through episode ${ep}`}
+            aria-label={ep === 0 ? 'None — not started' : `Through episode ${shownEp}`}
             data-ep={ep}
             tabIndex={checked ? 0 : -1}
             onClick={() => onChange(ep)}
@@ -197,7 +204,7 @@ function EpisodeStrip({
                     : 'border-edge bg-surface-1 text-fg-muted hover:border-accent-500 hover:text-fg',
             )}
           >
-            {ep === 0 ? 'None' : ep}
+            {ep === 0 ? 'None' : shownEp}
           </button>
         );
       })}
@@ -210,14 +217,20 @@ function EpisodeField({
   title,
   aired,
   value,
+  epOffset,
   onChange,
 }: {
   title: string;
   aired: number;
   value: number;
+  epOffset: number;
   onChange: (n: number) => void;
 }) {
   const id = `through-${title.replace(/\W+/g, '-')}`;
+  const clamped = Math.min(value, aired);
+  const shownMin = epOffset > 0 ? epOffset : 0;
+  const shownMax = aired + epOffset;
+  const shownValue = clamped === 0 && epOffset > 0 ? epOffset : clamped + epOffset;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <label htmlFor={id} className="text-label text-fg-muted">
@@ -227,16 +240,16 @@ function EpisodeField({
         id={id}
         type="number"
         inputMode="numeric"
-        min={0}
-        max={aired}
-        value={Math.min(value, aired)}
+        min={shownMin}
+        max={shownMax}
+        value={shownValue}
         onChange={(e) => {
           const n = Number(e.target.value);
-          if (Number.isFinite(n)) onChange(Math.min(Math.max(Math.floor(n), 0), aired));
+          if (Number.isFinite(n)) onChange(Math.min(Math.max(Math.floor(n) - epOffset, 0), aired));
         }}
         className="h-11 w-24 rounded-control border border-edge bg-surface-3 px-3 text-base tabular-nums text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <span className="text-label text-fg-faint">of {aired}</span>
+      <span className="text-label text-fg-faint">of {shownMax}</span>
       <Button variant="secondary" size="md" className="h-11" onClick={() => onChange(aired)}>
         Caught up
       </Button>

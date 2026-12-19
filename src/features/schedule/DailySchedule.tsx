@@ -10,6 +10,8 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import { displayTitle } from '../../lib/displayTitle';
+import { displayEpisode } from '../../lib/episodeNumber';
+import { getEpisodeOffset } from '../../hooks/useEpisodeOffset';
 import { latestAiredEpisode } from '../../lib/aired';
 import { DROP_WINDOW_SEC } from '../../lib/freshness';
 import { computeAlsoAiring, type AlsoAiringEntry } from '../../lib/alsoAiring';
@@ -185,7 +187,7 @@ export function DailySchedule({
   const handleDeckLog = useCallback(
     (showId: number, episodeNumber: number, score: number | null) => {
       onLog(showId, episodeNumber, score);
-      toast(`Logged episode ${episodeNumber}`, {
+      toast(`Logged episode ${displayEpisode(episodeNumber, getEpisodeOffset(showId))}`, {
         action: { label: 'Undo', onClick: () => useUserData.getState().unlogEpisode(showId, episodeNumber) },
       });
     },

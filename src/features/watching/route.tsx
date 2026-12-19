@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { toast } from 'sonner';
 import { ErrorState } from '../../components/ErrorState';
 import { useEpisodeLog } from '../../hooks/useEpisodeLog';
+import { getEpisodeOffset } from '../../hooks/useEpisodeOffset';
+import { displayEpisode } from '../../lib/episodeNumber';
 import { useLibrary } from '../../hooks/useLibrary';
 import { useScheduleContext } from '../../routes/scheduleContext';
 import { useOpenShow } from '../../routes/showParam';
@@ -22,7 +24,7 @@ export function WatchingRoute() {
   const handleLog = useCallback(
     (showId: number, episodeNumber: number, score: number | null) => {
       logEpisode(showId, episodeNumber, score);
-      toast(`Logged episode ${episodeNumber}`, {
+      toast(`Logged episode ${displayEpisode(episodeNumber, getEpisodeOffset(showId))}`, {
         action: { label: 'Undo', onClick: () => unlogEpisode(showId, episodeNumber) },
       });
     },

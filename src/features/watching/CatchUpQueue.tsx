@@ -7,6 +7,8 @@ import { VibeChip } from '../../components/VibeChip';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { getAiredEpisodesCount } from '../../lib/aired';
 import { displayTitle } from '../../lib/displayTitle';
+import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
+import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
 import { cn } from '../../lib/utils';
 import { pickWatchLink } from '../../lib/watchLinks';
 import { watchCta } from '../../lib/watchCta';
@@ -48,6 +50,8 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
   const [sortBy, setSortBy] = useState<SortOption>('soonest');
   const [groupSeasons, setGroupSeasons] = useState(true);
   const vibes = useVibesIndex();
+  const episodeOffsets = useEpisodeOffsets();
+  const disp = (showId: number, ep: number) => displayEpisode(ep, resolveEpisodeOffset(showId, episodeOffsets));
   const customSite = useUserData((s) => s.uiPrefs.customSource?.name);
 
   const queueData = useMemo(() => {
@@ -337,10 +341,10 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
             <div className="flex flex-wrap items-center justify-center gap-2 mb-3 mt-1">
               <span className="flex items-center gap-1.5 text-hero-catchup-ink text-label font-bold">
                 <Zap className="w-4 h-4 fill-current" aria-hidden="true" />
-                Rate Episode {nextUnwatched}
+                Rate Episode {disp(item.anime.id, nextUnwatched)}
               </span>
               <LowScoreButtons
-                episode={nextUnwatched}
+                episode={disp(item.anime.id, nextUnwatched)}
                 onSelect={(score) => onLog(item.anime.id, nextUnwatched, score)}
                 triggerClassName="h-7 px-2 rounded-full border border-hero-catchup-edge bg-hero-catchup-well text-micro font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover hover:text-hero-text-hi after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']"
                 buttonClassName="h-7 min-w-7 px-1.5 rounded-xs border border-hero-catchup-edge bg-hero-catchup-well text-caption font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover hover:text-fg-inverse"
@@ -349,7 +353,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
 
             <div
               role="group"
-              aria-label={`Rate episode ${nextUnwatched}, 5 to 10`}
+              aria-label={`Rate episode ${disp(item.anime.id, nextUnwatched)}, 5 to 10`}
               className="grid grid-cols-6 gap-2 mb-4"
             >
               {QUICK_SCORES.map((score) => (
@@ -357,7 +361,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                   key={score}
                   type="button"
                   onClick={() => onLog(item.anime.id, nextUnwatched, score)}
-                  aria-label={`Rate episode ${nextUnwatched} a ${score} and mark watched`}
+                  aria-label={`Rate episode ${disp(item.anime.id, nextUnwatched)} a ${score} and mark watched`}
                   className="flex h-11 items-center justify-center rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-sm font-bold text-hero-text-mid transition-all hover:border-hero-catchup-ink hover:bg-gradient-to-b hover:from-hero-grad-from hover:to-hero-grad-to hover:text-fg-inverse"
                 >
                   {score}
@@ -369,7 +373,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
               <button
                 type="button"
                 onClick={() => onLog(item.anime.id, nextUnwatched, null)}
-                aria-label={`Mark episode ${nextUnwatched} watched without a score`}
+                aria-label={`Mark episode ${disp(item.anime.id, nextUnwatched)} watched without a score`}
                 className="shrink-0 h-full px-2.5 flex items-center justify-center gap-2 rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-caption font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover transition-colors"
               >
                 Watched only <Info className="w-3.5 h-3.5" aria-hidden="true" />
@@ -383,7 +387,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                   className="flex-1 h-full flex items-center justify-center gap-2 rounded-control text-label font-bold text-fg-inverse transition-all shadow-e2 bg-gradient-to-b from-hero-grad-from to-hero-grad-to hover:brightness-110"
                 >
                   <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  {watchCta({ episode: nextUnwatched, started: item.watched.length > 0 })}
+                  {watchCta({ episode: disp(item.anime.id, nextUnwatched), started: item.watched.length > 0 })}
                 </a>
               ) : (
                 <p className="flex-1 h-full flex items-center justify-center gap-2 rounded-control text-label font-bold text-hero-text-mid bg-hero-catchup-well-hover border border-hero-catchup-edge">
@@ -469,7 +473,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                         <Play className="w-[10px] h-[10px] fill-accent-400 text-hero-catchup-ink" aria-hidden="true" />
                         <span className="font-medium text-hero-catchup-ink text-label whitespace-nowrap">Continue in order</span>
                         <span className="text-hero-text-mid text-label font-medium ml-1 min-w-0 truncate">
-                          • Next up: {currentLabel} — Ep {nextEpisode}
+                          • Next up: {currentLabel} — Ep {disp(currentItem.anime.id, nextEpisode)}
                         </span>
                         <VibeChip
                           vibe={vibeFor(currentItem)}
@@ -594,7 +598,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                 <div className="flex items-center justify-center gap-1.5 text-hero-catchup-ink text-sm font-bold mb-3 min-w-0">
                   <Zap className="w-4 h-4 fill-current shrink-0" aria-hidden="true" />
                   <span className="truncate">
-                    Rate {currentLabel} — Ep {nextEpisode}
+                    Rate {currentLabel} — Ep {disp(currentItem.anime.id, nextEpisode)}
                   </span>
                 </div>
 
@@ -602,7 +606,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                     two rows of 44px targets rather than shrinking to 27px. */}
                 <div
                   role="group"
-                  aria-label={`Rate episode ${nextEpisode}, 0 to 10`}
+                  aria-label={`Rate episode ${disp(currentItem.anime.id, nextEpisode)}, 0 to 10`}
                   className="grid grid-cols-6 sm:flex sm:justify-center gap-1.5 sm:gap-2 mb-4"
                 >
                   {ALL_SCORES.map((score) => (
@@ -610,7 +614,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                       key={score}
                       type="button"
                       onClick={() => onLog(currentItem.anime.id, nextEpisode, score)}
-                      aria-label={`Rate episode ${nextEpisode} a ${score} and mark watched`}
+                      aria-label={`Rate episode ${disp(currentItem.anime.id, nextEpisode)} a ${score} and mark watched`}
                       className="flex h-11 items-center justify-center rounded-field sm:rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-label sm:text-base font-bold text-hero-text-mid transition-all hover:border-hero-catchup-ink hover:bg-gradient-to-b hover:from-hero-grad-from hover:to-hero-grad-to hover:text-fg-inverse sm:h-[42px] sm:flex-1 sm:max-w-[48px]"
                     >
                       {score}
@@ -622,7 +626,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                   <button
                     type="button"
                     onClick={() => onLog(currentItem.anime.id, nextEpisode, null)}
-                    aria-label={`Mark episode ${nextEpisode} watched without a score`}
+                    aria-label={`Mark episode ${disp(currentItem.anime.id, nextEpisode)} watched without a score`}
                     className="shrink-0 h-full px-3 flex items-center justify-center gap-2 rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-xs font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover transition-colors"
                   >
                     Watched only <Info className="w-4 h-4" aria-hidden="true" />
@@ -637,7 +641,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                     >
                       <Play className="w-4 h-4 shrink-0 fill-current" aria-hidden="true" />
                       <span className="truncate">
-                        {watchCta({ episode: nextEpisode, started: currentItem.watched.length > 0, seasonLabel: currentLabel })}
+                        {watchCta({ episode: disp(currentItem.anime.id, nextEpisode), started: currentItem.watched.length > 0, seasonLabel: currentLabel })}
                       </span>
                     </a>
                   ) : (

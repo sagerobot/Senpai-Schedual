@@ -2,6 +2,8 @@ import { Check, ChevronLeft, ChevronRight, Play, Timer } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { displayTitle } from '../lib/displayTitle';
+import { displayEpisode } from '../lib/episodeNumber';
+import { useEpisodeOffset } from '../hooks/useEpisodeOffset';
 import { DUR, EASE_SWAP, SPRING_POP } from '../lib/motion';
 import {
   CHIP_GAP,
@@ -320,6 +322,8 @@ const RunwayChip = memo(function RunwayChip({
   onAnimeSelect?: (anime: AnimeMedia) => void;
 }) {
   const { anime, episode, behindCount, nextEpisode, closable, finale, premiere } = show;
+  const epOffset = useEpisodeOffset(anime.id);
+  const disp = (ep: number) => displayEpisode(ep, epOffset);
   const tier = tierFor(width);
   const full = displayTitle(anime);
   const title = shortTitle(full, tier.cut);
@@ -328,7 +332,7 @@ const RunwayChip = memo(function RunwayChip({
   const openShow = () => onAnimeSelect?.(anime);
 
   const meta = [
-    `Ep. ${episode}${finale ? ' • finale' : premiere ? ' • premiere' : ''}`,
+    `Ep. ${disp(episode)}${finale ? ' • finale' : premiere ? ' • premiere' : ''}`,
     showTime ? formatAirTime(show.airingAt) : null,
     behindCount === 0 ? 'caught up' : behindCount === 1 ? 'one behind' : `${behindCount} behind`,
     tier.studio ? anime.studios?.nodes?.[0]?.name : null,
@@ -376,12 +380,12 @@ const RunwayChip = memo(function RunwayChip({
             className="inline-flex w-fit items-center gap-1 rounded-full border border-accent-600 px-2 py-0.5 text-micro font-medium text-accent-400 shadow-glow-sm transition-colors hover:bg-accent-600 hover:text-fg-inverse focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-            Catch up — Ep. {nextEpisode}
+            Catch up — Ep. {disp(nextEpisode)}
           </a>
         ) : (
           <span className="inline-flex w-fit items-center gap-1 rounded-full border border-hero-text-low/45 px-2 py-0.5 text-micro font-semibold text-hero-text-mid">
             <Timer className="h-3 w-3" aria-hidden="true" />
-            Ep. {nextEpisode} next
+            Ep. {disp(nextEpisode)} next
           </span>
         )}
       </div>

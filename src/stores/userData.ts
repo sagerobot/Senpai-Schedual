@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { StateStorage } from 'zustand/middleware';
 import { toast } from 'sonner';
+import { DEFAULT_EPISODE_OFFSETS } from '../lib/episodeNumber';
 import type { PageTipId } from '../lib/onboarding';
 import type { CustomTheme, ThemeName } from '../lib/theme';
 import { DropSkip, EpisodeLog, LibraryEntry, LibraryStatus } from '../types';
@@ -74,6 +75,8 @@ export interface UserDataState {
   library: Record<number, LibraryEntry>;
   logs: Record<string, EpisodeLog>; // keyed logKey(showId, episodeNumber)
   offsets: Record<number, number>;
+  /** Per-show display-layer episode numbering overrides (showId -> offset). */
+  episodeOffsets: Record<number, number>;
   overrides: SeriesOverrides;
   uiPrefs: UiPrefs;
   /**
@@ -99,6 +102,7 @@ export interface UserDataState {
   setLogsBulk: (logs: EpisodeLog[]) => void;
   setLibraryBulk: (entries: LibraryEntry[]) => void;
   setOffset: (showId: number, offsetMinutes?: number) => void;
+  setEpisodeOffset: (showId: number, offset?: number) => void;
   skipDrop: (showId: number, episodeNumber: number) => void;
   unskipDrop: (showId: number) => void;
   setOverrides: (overrides: SeriesOverrides) => void;
@@ -110,13 +114,14 @@ export interface UserDataState {
 
 type PersistedUserData = Pick<
   UserDataState,
-  'library' | 'logs' | 'offsets' | 'overrides' | 'uiPrefs' | 'dropSkips'
+  'library' | 'logs' | 'offsets' | 'episodeOffsets' | 'overrides' | 'uiPrefs' | 'dropSkips'
 >;
 
 const emptyData = (): PersistedUserData => ({
   library: {},
   logs: {},
   offsets: {},
+  episodeOffsets: {},
   overrides: { merges: {}, splits: [] },
   uiPrefs: { includeMovies: false, selectedSources: [] },
   dropSkips: {},
@@ -284,6 +289,22 @@ export const useUserData = create<UserDataState>()(
         set({ offsets: nextOffsets });
       },
 
+      setEpisodeOffset: (showId, offset) => {
+        const next = { ...get().episodeOffsets };
+        const defaultOffset = DEFAULT_EPISODE_OFFSETS[showId] ?? 0;
+        if (offset === undefined || Number.isNaN(offset)) {
+          delete next[showId];
+        } else {
+          const normalized = Math.max(0, Math.floor(offset));
+          if (normalized === defaultOffset) {
+            delete next[showId];
+          } else {
+            next[showId] = normalized;
+          }
+        }
+        set({ episodeOffsets: next });
+      },
+
       skipDrop: (showId, episodeNumber) => {
         set({
           dropSkips: {
@@ -331,6 +352,7 @@ export const useUserData = create<UserDataState>()(
         library: state.library,
         logs: state.logs,
         offsets: state.offsets,
+        episodeOffsets: state.episodeOffsets,
         overrides: state.overrides,
         uiPrefs: state.uiPrefs,
         dropSkips: state.dropSkips,

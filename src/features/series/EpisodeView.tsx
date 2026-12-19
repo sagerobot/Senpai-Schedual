@@ -9,6 +9,8 @@ import type { SeriesEntry } from '../../series/labeling';
 import { asOfLabel, useCommunityPulse } from '../show/useCommunityPulse';
 import { VibeFlagButton } from '../show/VibeFlagButton';
 import { useVibesIndex } from '../../queries/vibes';
+import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
+import { displayEpisode } from '../../lib/episodeNumber';
 import { isJustAired } from '../../lib/vibesFile';
 import { logKey, useUserData } from '../../stores/userData';
 import { cn } from '../../lib/utils';
@@ -49,6 +51,7 @@ interface EpisodeViewProps {
 
 export function EpisodeView({ seriesTitle, member, media, episode, sealed = false, onClose }: EpisodeViewProps) {
   const [peeked, setPeeked] = useState(false);
+  const epOffset = useEpisodeOffset(member.id);
   const vibes = useVibesIndex();
   const stored = vibes.get(member.id, episode);
   const { pulse, state, load, remembered, quiet } = useCommunityPulse(member.title, episode, member.id, stored);
@@ -95,7 +98,7 @@ export function EpisodeView({ seriesTitle, member, media, episode, sealed = fals
               {member.seasonLabel !== seriesTitle && ` · ${member.seasonLabel}`}
             </p>
             <Dialog.Title className="text-lg font-bold tracking-tight text-fg">
-              Episode {episode}
+              Episode {displayEpisode(episode, epOffset)}
             </Dialog.Title>
           </div>
         </div>

@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { Check } from 'lucide-react';
 import type { AnimeMedia } from '../../types';
 import type { VibesLookup } from '../../queries/vibes';
+import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
 import { latestAiredEpisode } from '../../lib/aired';
+import { displayEpisode } from '../../lib/episodeNumber';
 import { selectLogsArray, useUserData } from '../../stores/userData';
 import { cn } from '../../lib/utils';
 
@@ -31,6 +33,7 @@ interface EpisodeGridProps {
 }
 
 export function EpisodeGrid({ media, vibes, onOpenEpisode, sealAfter }: EpisodeGridProps) {
+  const epOffset = useEpisodeOffset(media.id);
   const logs = useUserData(selectLogsArray);
   const watched = useMemo(() => {
     const set = new Set<number>();
@@ -49,15 +52,16 @@ export function EpisodeGrid({ media, vibes, onOpenEpisode, sealAfter }: EpisodeG
         const entry = sealed ? undefined : vibes.get(media.id, episode);
         const tone = entry?.status === 'found' ? entry.indicator : entry?.status === 'quiet' ? 'quiet' : null;
         const isWatched = watched.has(episode);
+        const shownEp = displayEpisode(episode, epOffset);
         return (
           <button
             key={episode}
             onClick={() => onOpenEpisode(episode)}
-            aria-label={`Episode ${episode}${isWatched ? ', watched' : ''}${
+            aria-label={`Episode ${shownEp}${isWatched ? ', watched' : ''}${
               sealed ? ', reading sealed' : tone === 'quiet' ? ', quiet discussion' : tone ? `, ${tone} reception` : ''
             }`}
             className={cn(
-              'relative flex h-11 items-center justify-center rounded-field border text-sm font-medium transition-colors',
+              'relative flex h-11 items-center justify-center rounded-field border px-1 text-sm font-medium tabular-nums transition-colors',
               tone === 'positive' && 'border-sent-positive/40 bg-sent-positive/10 text-sent-positive-fg hover:bg-sent-positive/20',
               tone === 'mixed' && 'border-sent-mixed/40 bg-sent-mixed/10 text-sent-mixed-fg hover:bg-sent-mixed/20',
               tone === 'negative' && 'border-sent-negative/40 bg-sent-negative/10 text-sent-negative-fg hover:bg-sent-negative/20',
@@ -66,7 +70,7 @@ export function EpisodeGrid({ media, vibes, onOpenEpisode, sealAfter }: EpisodeG
               sealed && 'border-dashed text-fg-faint',
             )}
           >
-            {episode}
+            {shownEp}
             {tone && (
               <span className="absolute right-0.5 top-0 text-micro leading-3 opacity-80" aria-hidden="true">
                 {TONE_GLYPH[tone]}

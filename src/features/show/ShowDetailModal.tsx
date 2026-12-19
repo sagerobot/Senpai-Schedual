@@ -7,6 +7,8 @@ import { useShowDetailsQuery } from '../../queries/hooks';
 import { useVibesIndex } from '../../queries/vibes';
 import { latestAiredEpisode } from '../../lib/aired';
 import { displayTitle } from '../../lib/displayTitle';
+import { displayEpisode } from '../../lib/episodeNumber';
+import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
 import { EpisodeTracker } from './EpisodeTracker';
 import { ShowAdvancedPanel } from './ShowAdvancedPanel';
 import { cn } from '../../lib/utils';
@@ -36,13 +38,14 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
   // the interactive community pulse lives on the series page now, so the
   // modal never spends a grounded call. Stale-proof latest aired episode
   // (a passed airingAt counts as aired).
+  const epOffset = useEpisodeOffset(anime.id);
   const latestEpisode = Math.max(1, latestAiredEpisode(anime, Math.floor(Date.now() / 1000))?.episode ?? anime.episodes ?? 1);
   const vibes = useVibesIndex();
   const rememberedVibe = vibes.get(anime.id, latestEpisode);
   const discussionIsThread = rememberedVibe !== undefined && rememberedVibe.status !== 'not_found';
   const discussionUrl = discussionIsThread
     ? rememberedVibe.url
-    : `https://www.reddit.com/r/anime/search/?q=${encodeURIComponent(displayTitle(anime))}+episode+${latestEpisode}+discussion&restrict_sr=1`;
+    : `https://www.reddit.com/r/anime/search/?q=${encodeURIComponent(displayTitle(anime))}+episode+${displayEpisode(latestEpisode, epOffset)}+discussion&restrict_sr=1`;
 
   const setShowScore = useUserData((s) => s.setShowScore);
   const customSite = useUserData((s) => s.uiPrefs.customSource?.name);
@@ -143,7 +146,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
                 <div className="flex flex-wrap gap-2 text-xs font-medium">
                   {anime.nextAiringEpisode && (
                     <div className="rounded-full bg-accent-500/20 border border-accent-500/30 px-3 py-1.5 text-accent-300">
-                      Ep {anime.nextAiringEpisode.episode} · {new Intl.DateTimeFormat('en-US', {
+                      Ep {displayEpisode(anime.nextAiringEpisode.episode, epOffset)} · {new Intl.DateTimeFormat('en-US', {
                         weekday: 'short',
                         hour: 'numeric',
                         minute: '2-digit',

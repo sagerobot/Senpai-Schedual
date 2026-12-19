@@ -2,6 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useUserData } from '../stores/userData';
 import { AnimeCard } from './AnimeCard';
 import type { AnimeMedia } from '../types';
 
@@ -35,6 +36,7 @@ describe('AnimeCard', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+    useUserData.setState({ episodeOffsets: {} });
     localStorage.clear();
   });
 
@@ -67,5 +69,24 @@ describe('AnimeCard', () => {
     expect(link!.target).toBe('_blank');
     expect(link!.rel).toContain('noopener');
     expect(link!.textContent).toContain('Crunchyroll');
+  });
+
+  it('displays continuous episode numbers for offset shows and repaints on override', async () => {
+    const blackClover = {
+      ...SHOW,
+      id: 195604,
+      title: { romaji: 'Black Clover 2nd Season', english: 'Black Clover Season 2', userPreferred: 'Black Clover 2nd Season' },
+      nextAiringEpisode: { airingAt: Math.floor(Date.now() / 1000) + 3600, timeUntilAiring: 3600, episode: 8 },
+    } as unknown as AnimeMedia;
+
+    await act(async () => {
+      root.render(<AnimeCard anime={blackClover} onClick={vi.fn()} />);
+    });
+    expect(container.textContent).toContain('Ep 178');
+
+    await act(async () => {
+      useUserData.getState().setEpisodeOffset(195604, 0);
+    });
+    expect(container.textContent).toContain('Ep 8');
   });
 });

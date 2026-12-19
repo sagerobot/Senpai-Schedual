@@ -23,6 +23,8 @@ import type { VibeEntry } from '../../lib/vibesFile';
 import { pickWatchLink } from '../../lib/watchLinks';
 import { watchCta } from '../../lib/watchCta';
 import { useVibesIndex } from '../../queries/vibes';
+import { getEpisodeOffset, useEpisodeOffset } from '../../hooks/useEpisodeOffset';
+import { displayEpisode } from '../../lib/episodeNumber';
 import { useUserData } from '../../stores/userData';
 import { AnimeMedia, DropSkip, EpisodeLog, LibraryStatus } from '../../types';
 
@@ -352,7 +354,7 @@ export function CheckInFeed({
   const handleLog = useCallback(
     (showId: number, episodeNumber: number, score: number | null) => {
       onLog(showId, episodeNumber, score);
-      toast(`Logged episode ${episodeNumber}`, {
+      toast(`Logged episode ${displayEpisode(episodeNumber, getEpisodeOffset(showId))}`, {
         action: { label: 'Undo', onClick: () => useUserData.getState().unlogEpisode(showId, episodeNumber) },
       });
     },
@@ -626,25 +628,31 @@ function whenNext(anime: AnimeMedia, afterEpisode: number): string {
 }
 
 /** What the send-off beat says when a card is about to leave the row. */
-function sendOffCopy(drop: Drop, episode: number, choice: AdoptChoice | null): { heading: string; body: string } {
+function sendOffCopy(
+  drop: Drop,
+  episode: number,
+  choice: AdoptChoice | null,
+  epOffset: number,
+): { heading: string; body: string } {
   const title = displayTitle(drop.anime);
   const finale = drop.anime.episodes !== null && episode >= drop.anime.episodes;
+  const nextShown = displayEpisode(episode + 1, epOffset);
   if (choice === 'watching') {
     return finale
       ? { heading: 'In Watching now', body: `That was the finale — ${title} is filed under Watching.` }
-      : { heading: 'In Watching now', body: `Episode ${episode + 1} drops here ${whenNext(drop.anime, episode)}.` };
+      : { heading: 'In Watching now', body: `Episode ${nextShown} drops here ${whenNext(drop.anime, episode)}.` };
   }
   if (choice !== null) {
     return {
       heading: 'Not in Watching',
-      body: `So Episode ${episode + 1} won't drop here. You'll find it in Also Airing when it airs.`,
+      body: `So Episode ${nextShown} won't drop here. You'll find it in Also Airing when it airs.`,
     };
   }
   if (drop.graduation) return { heading: 'Stack cleared', body: `You're all caught up on ${title}.` };
   if (finale) return { heading: "You're all caught up", body: `That was the finale of ${title}.` };
   return {
     heading: "You're all caught up",
-    body: `No more ${title} until Episode ${episode + 1} airs ${whenNext(drop.anime, episode)}. This card steps out now and comes back when it does.`,
+    body: `No more ${title} until Episode ${nextShown} airs ${whenNext(drop.anime, episode)}. This card steps out now and comes back when it does.`,
   };
 }
 
@@ -696,6 +704,8 @@ const CheckInItem = memo(function CheckInItem({
   const drop = celebration && phase !== null ? celebration.frozen : liveDrop;
 
   const { anime, maxWatched, userAvgScore, episode: todayEp, graduation: isGraduation, premiere, guest } = drop;
+  const epOffset = useEpisodeOffset(anime.id);
+  const disp = (ep: number) => displayEpisode(ep, epOffset);
   const stackedCount = todayEp - maxWatched;
   const title = displayTitle(anime);
   const hasBanner = !!(anime.bannerImage || anime.trailer?.thumbnail);
@@ -735,12 +745,12 @@ const CheckInItem = memo(function CheckInItem({
   const infoLine = [genresStr, formatStr, whenStr, studio, ratingStr].filter(Boolean).join(' • ');
 
   const ctaLabel = isGraduation
-    ? `Start the binge — Episode ${nextEp}`
+    ? `Start the binge — Episode ${disp(nextEp)}`
     : premiere && maxWatched === 0
       ? season
-        ? `Start Season ${season} — Episode 1`
-        : 'Start watching — Episode 1'
-      : watchCta({ episode: nextEp, started: maxWatched > 0, caughtUp: isCaughtUp });
+        ? `Start Season ${season} — Episode ${disp(1)}`
+        : `Start watching — Episode ${disp(1)}`
+      : watchCta({ episode: disp(nextEp), started: maxWatched > 0, caughtUp: isCaughtUp });
 
   // Beat sequencing. Stamp → (ask, for a show that isn't in Watching) →
   // send-off if the card is leaving, else straight to the live drop.
@@ -751,7 +761,7 @@ const CheckInItem = memo(function CheckInItem({
       return;
     }
     if (celebration.leaving) {
-      setSendOff(sendOffCopy(celebration.frozen, celebration.episode, null));
+      setSendOff(sendOffCopy(celebration.frozen, celebration.episode, null, epOffset));
       setPhase('bye');
       return;
     }
@@ -761,7 +771,7 @@ const CheckInItem = memo(function CheckInItem({
   const chooseAdopt = (choice: AdoptChoice) => {
     if (!celebration) return;
     onAdoptChoice(celebration.frozen, choice);
-    setSendOff(sendOffCopy(celebration.frozen, celebration.episode, choice));
+    setSendOff(sendOffCopy(celebration.frozen, celebration.episode, choice, epOffset));
     setPhase('bye');
   };
   const afterSendOff = () => {
@@ -822,7 +832,7 @@ const CheckInItem = memo(function CheckInItem({
             className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex h-[30px] items-center justify-center gap-2.5 bg-accent-600/90 font-display text-caption font-bold uppercase tracking-[0.22em] text-fg-inverse"
             aria-hidden="true"
           >
-            Episode 1 <span className="opacity-60">·</span> {premiereLabel}
+            Episode {disp(1)} <span className="opacity-60">·</span> {premiereLabel}
           </div>
         )}
 
@@ -892,7 +902,7 @@ const CheckInItem = memo(function CheckInItem({
 
         <div className="flex justify-between items-center mb-1 gap-2">
           <div className="text-label text-hero-text-mid line-clamp-1">
-            Episode {todayEp}
+            Episode {disp(todayEp)}
             {isGraduation && ' — Finale'}
           </div>
           {/* Freshness, not "today": the window is 48h, so a card states its
@@ -939,9 +949,9 @@ const CheckInItem = memo(function CheckInItem({
         <div className="text-micro sm:text-caption text-hero-text-low mb-5 line-clamp-1">{infoLine}</div>
 
         <RatingBlock
-          episode={targetEp}
+          episode={disp(targetEp)}
           onRate={handleRateAndWatch}
-          label={<Ticker value={`Rate Episode ${isCaughtUp ? todayEp : nextEp}`} />}
+          label={<Ticker value={`Rate Episode ${disp(isCaughtUp ? todayEp : nextEp)}`} />}
           tone={isGraduation ? 'success' : 'accent'}
           hint="Tap a score to rate + mark watched"
           className="mb-5"
@@ -956,9 +966,15 @@ const CheckInItem = memo(function CheckInItem({
                     <Check className="w-3 h-3 text-fg-inverse stroke-[3]" aria-hidden="true" />
                   </div>
                   <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">
-                    Watched through
-                    <br />
-                    Ep. <Ticker value={maxWatched} />
+                    {maxWatched === 0 && epOffset > 0 ? (
+                      'Not started'
+                    ) : (
+                      <>
+                        Watched through
+                        <br />
+                        Ep. <Ticker value={disp(maxWatched)} />
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -984,7 +1000,7 @@ const CheckInItem = memo(function CheckInItem({
                     <Star className="w-2.5 h-2.5 text-success-400 fill-current" aria-hidden="true" />
                   </div>
                   <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight font-medium">
-                    Finale: Ep. {todayEp}
+                    Finale: Ep. {disp(todayEp)}
                   </div>
                 </div>
               </div>
@@ -1006,7 +1022,7 @@ const CheckInItem = memo(function CheckInItem({
                   <div className="flex flex-col items-center w-20 -mr-2">
                     <div className="w-5 h-5 rounded-full border-2 border-hero-text-low/60 bg-hero-drops-bg z-10 ring-[3px] ring-hero-drops-bg" />
                     <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">
-                      {anime.episodes ? `Finale: Ep. ${anime.episodes}` : 'Weekly'}
+                      {anime.episodes ? `Finale: Ep. ${disp(anime.episodes)}` : 'Weekly'}
                     </div>
                   </div>
                 </div>
@@ -1022,7 +1038,7 @@ const CheckInItem = memo(function CheckInItem({
                     <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">
                       Caught up through
                       <br />
-                      Ep. {Math.max(0, todayEp - 1)}
+                      Ep. {disp(Math.max(0, todayEp - 1))}
                     </div>
                   </div>
 
@@ -1030,7 +1046,7 @@ const CheckInItem = memo(function CheckInItem({
                     <div className="w-5 h-5 rounded-full border-2 border-accent-500 bg-hero-drops-bg flex items-center justify-center z-10 ring-[3px] ring-hero-drops-bg">
                       <Star className="w-2.5 h-2.5 text-accent-400 fill-current" aria-hidden="true" />
                     </div>
-                    <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">Latest: Ep. {todayEp}</div>
+                    <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">Latest: Ep. {disp(todayEp)}</div>
                   </div>
                 </div>
               </div>
@@ -1047,9 +1063,15 @@ const CheckInItem = memo(function CheckInItem({
                       <Check className="w-3 h-3 text-fg-inverse stroke-[3]" aria-hidden="true" />
                     </div>
                     <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">
-                      Watched through
-                      <br />
-                      Ep. <Ticker value={maxWatched} />
+                      {maxWatched === 0 && epOffset > 0 ? (
+                        'Not started'
+                      ) : (
+                        <>
+                          Watched through
+                          <br />
+                          Ep. <Ticker value={disp(maxWatched)} />
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -1058,7 +1080,7 @@ const CheckInItem = memo(function CheckInItem({
                       <div className="w-2 h-2 rounded-full bg-accent-400" aria-hidden="true" />
                     </div>
                     <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight font-medium">
-                      Next: Ep. <Ticker value={nextEp} />
+                      Next: Ep. <Ticker value={disp(nextEp)} />
                     </div>
                   </div>
 
@@ -1066,7 +1088,7 @@ const CheckInItem = memo(function CheckInItem({
                     <div className="w-5 h-5 rounded-full border-2 border-hero-text-low/60 bg-hero-drops-bg flex items-center justify-center z-10 ring-[3px] ring-hero-drops-bg">
                       <Star className="w-2.5 h-2.5 text-hero-text-low fill-current" aria-hidden="true" />
                     </div>
-                    <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">Latest: Ep. {todayEp}</div>
+                    <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">Latest: Ep. {disp(todayEp)}</div>
                   </div>
                 </div>
 
@@ -1165,7 +1187,7 @@ const CheckInItem = memo(function CheckInItem({
       {phase === 'stamp' && celebration && (
         <>
           <div className="absolute inset-0 z-20" aria-hidden="true" />
-          <RatedStamp score={celebration.score} episode={celebration.episode} onDone={afterStamp} />
+          <RatedStamp score={celebration.score} episode={disp(celebration.episode)} onDone={afterStamp} />
         </>
       )}
       {phase === 'ask' && celebration && (
@@ -1173,6 +1195,7 @@ const CheckInItem = memo(function CheckInItem({
           drop={celebration.frozen}
           score={celebration.score}
           episode={celebration.episode}
+          epOffset={epOffset}
           onChoose={chooseAdopt}
         />
       )}
@@ -1210,11 +1233,13 @@ function AdoptAsk({
   drop,
   score,
   episode,
+  epOffset,
   onChoose,
 }: {
   drop: Drop;
   score: number | null;
   episode: number;
+  epOffset: number;
   onChoose: (choice: AdoptChoice) => void;
 }) {
   const title = displayTitle(drop.anime);
@@ -1231,13 +1256,13 @@ function AdoptAsk({
           {score === null ? <Check className="h-7 w-7" strokeWidth={3} aria-hidden="true" /> : score}
         </span>
         <div>
-          <div className="text-label font-semibold text-accent-300">Episode {episode} logged</div>
+          <div className="text-label font-semibold text-accent-300">Episode {displayEpisode(episode, epOffset)} logged</div>
           <div className="text-caption text-hero-text-low">Saved whatever you choose</div>
         </div>
       </div>
       <h3 className="font-display text-xl font-bold leading-snug text-hero-text-hi">Add {subject} to Watching?</h3>
       <p className="text-sm leading-relaxed text-hero-text-mid">
-        Then Episode {episode + 1} lands in Today's Drops {whenNext(drop.anime, episode)}.
+        Then Episode {displayEpisode(episode + 1, epOffset)} lands in Today's Drops {whenNext(drop.anime, episode)}.
       </p>
       <button
         type="button"

@@ -2,7 +2,13 @@ import { ChevronDown, Loader2, Search } from 'lucide-react';
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/Button';
+import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
 import { displayTitle } from '../../lib/displayTitle';
+import {
+  DEFAULT_EPISODE_OFFSETS,
+  formatEpisodeStart,
+  priorSeasonEpisodeCount,
+} from '../../lib/episodeNumber';
 import { cn } from '../../lib/utils';
 import { useSearchQuery } from '../../queries/hooks';
 import { mergeIntoSeries, splitFromSeries } from '../../series/overrides';
@@ -103,10 +109,14 @@ export function ShowAdvancedPanel({ anime }: ShowAdvancedPanelProps) {
 function AdvancedPanelBody({ anime }: ShowAdvancedPanelProps) {
   const offset = useUserData((s) => s.offsets[anime.id] ?? 0);
   const setOffset = useUserData((s) => s.setOffset);
+  const epOffset = useEpisodeOffset(anime.id);
+  const setEpisodeOffset = useUserData((s) => s.setEpisodeOffset);
   const overrides = useUserData((s) => s.overrides);
 
   const [customOpen, setCustomOpen] = useState(false);
   const [customValue, setCustomValue] = useState('');
+  const [epCustomOpen, setEpCustomOpen] = useState(false);
+  const [epCustomValue, setEpCustomValue] = useState('');
 
   const applyOffset = (minutes: number) => {
     const previous = offset;
@@ -125,9 +135,37 @@ function AdvancedPanelBody({ anime }: ShowAdvancedPanelProps) {
     setCustomValue('');
   };
 
+  const applyEpisodeOffset = (nextOffset: number) => {
+    const previous = epOffset;
+    if (nextOffset === previous) return;
+    setEpisodeOffset(anime.id, nextOffset);
+    toast(
+      nextOffset === 0
+        ? 'Episode numbering reset to start at 1'
+        : `Episodes now start at ${nextOffset + 1}`,
+      {
+        action: {
+          label: 'Undo',
+          onClick: () => useUserData.getState().setEpisodeOffset(anime.id, previous),
+        },
+      },
+    );
+  };
+
+  const applyEpCustom = (e: FormEvent) => {
+    e.preventDefault();
+    const parsed = Math.floor(Number(epCustomValue));
+    if (epCustomValue.trim() === '' || !Number.isFinite(parsed) || parsed < 1) return;
+    applyEpisodeOffset(parsed - 1);
+    setEpCustomValue('');
+  };
+
   // Franchise context, so split/merge decisions are made against real names
   // instead of blind ids.
   const graph = useSeriesGraph(anime.id);
+  const priorEps = priorSeasonEpisodeCount(graph.data, anime.id);
+  const defaultEpOffset = DEFAULT_EPISODE_OFFSETS[anime.id] ?? 0;
+  const continueOffset = priorEps ?? (defaultEpOffset > 0 ? defaultEpOffset : null);
   const contextLine = graph.isPending
     ? 'Resolving franchise…'
     : graph.isError
@@ -271,6 +309,80 @@ function AdvancedPanelBody({ anime }: ShowAdvancedPanelProps) {
         )}
         <p className="text-xs text-fg-faint">
           Currently <span className="font-medium text-fg-secondary">{formatOffset(offset)}</span>.
+        </p>
+      </section>
+
+      {/* ---- Episode numbering ---- */}
+      <section className="space-y-3 border-t border-edge pt-4">
+        <div>
+          <h4 className="text-sm font-medium text-fg-secondary">Episode numbering</h4>
+          <p className="mt-1 text-xs text-fg-faint">
+            Does your stream keep counting from an earlier season? Shift the episode numbers shown for this entry. Applies immediately, everywhere.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Episode numbering presets">
+          <button
+            type="button"
+            onClick={() => applyEpisodeOffset(0)}
+            aria-pressed={epOffset === 0}
+            className={cn(
+              'h-11 rounded-field border px-3.5 text-sm font-medium transition-colors',
+              epOffset === 0
+                ? 'border-accent-500/60 bg-accent-600/20 text-accent-300'
+                : 'border-edge bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg',
+            )}
+          >
+            Starts at 1
+          </button>
+          {continueOffset !== null && (
+            <button
+              type="button"
+              onClick={() => applyEpisodeOffset(continueOffset)}
+              aria-pressed={epOffset === continueOffset}
+              className={cn(
+                'h-11 rounded-field border px-3.5 text-sm font-medium transition-colors',
+                epOffset === continueOffset
+                  ? 'border-accent-500/60 bg-accent-600/20 text-accent-300'
+                  : 'border-edge bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg',
+              )}
+            >
+              Starts at {continueOffset + 1}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setEpCustomOpen((v) => !v)}
+            aria-expanded={epCustomOpen}
+            className={cn(
+              'h-11 rounded-field border px-3.5 text-sm font-medium transition-colors',
+              epCustomOpen
+                ? 'border-accent-500/60 bg-accent-600/20 text-accent-300'
+                : 'border-edge bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg',
+            )}
+          >
+            Custom&hellip;
+          </button>
+        </div>
+        {epCustomOpen && (
+          <form onSubmit={applyEpCustom} className="flex items-center gap-2">
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step={1}
+              value={epCustomValue}
+              onChange={(e) => setEpCustomValue(e.target.value)}
+              placeholder={String((continueOffset ?? 0) + 1)}
+              aria-label="First episode number"
+              className="h-11 w-28 rounded-field border border-edge bg-surface-2 px-3 text-sm text-fg-secondary placeholder-fg-faint focus:outline-none focus:border-accent-500 focus:ring-2 focus:ring-ring/40"
+            />
+            <Button type="submit" variant="primary">
+              Apply
+            </Button>
+          </form>
+        )}
+        <p className="text-xs text-fg-faint">
+          Currently <span className="font-medium text-fg-secondary">{formatEpisodeStart(epOffset)}</span>.
         </p>
       </section>
 

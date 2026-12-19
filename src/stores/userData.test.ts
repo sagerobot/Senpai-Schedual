@@ -172,6 +172,35 @@ describe('offsets, overrides, uiPrefs', () => {
     expect(state().offsets[12]).toBeUndefined();
   });
 
+  it('setEpisodeOffset stores overrides, preserves explicit 0 on defaults, and clears when matching default', () => {
+    // Unknown show: default is 0, so setting 0 leaves state empty; custom stores it.
+    state().setEpisodeOffset(42, 0);
+    expect(state().episodeOffsets[42]).toBeUndefined();
+
+    state().setEpisodeOffset(42, 24.9);
+    expect(state().episodeOffsets[42]).toBe(24);
+
+    state().setEpisodeOffset(42, undefined);
+    expect(state().episodeOffsets[42]).toBeUndefined();
+
+    // Black Clover S2 (195604): default is 170, so explicit 0 must persist.
+    state().setEpisodeOffset(195604, 0);
+    expect(state().episodeOffsets[195604]).toBe(0);
+
+    // Resetting back to the built-in default deletes the redundant override.
+    state().setEpisodeOffset(195604, 170);
+    expect(state().episodeOffsets[195604]).toBeUndefined();
+
+    state().setEpisodeOffset(195604, 100);
+    expect(state().episodeOffsets[195604]).toBe(100);
+
+    state().setEpisodeOffset(195604, -5);
+    expect(state().episodeOffsets[195604]).toBe(0);
+
+    state().clearAll();
+    expect(state().episodeOffsets).toEqual({});
+  });
+
   it('splitShow and mergeShow update overrides without duplicates', () => {
     state().splitShow(5);
     state().splitShow(5);
@@ -248,6 +277,7 @@ describe('persistence', () => {
     expect(fresh.useUserData.getState().uiPrefs).toEqual({ includeMovies: true, selectedSources: ['Netflix'] });
     // A pre-dropSkips blob hydrates to the empty default, not undefined.
     expect(fresh.useUserData.getState().dropSkips).toEqual({});
+    expect(fresh.useUserData.getState().episodeOffsets).toEqual({});
   });
 
   it('round-trips dropSkips through the persisted blob', async () => {

@@ -17,6 +17,7 @@ export interface RunEpisodeSlot {
   kind: 'episode';
   memberId: number;
   episode: number;
+  displayEp: number;
   seasonKey: string;
   tone: Tone | null;
   comments: number | null;
@@ -40,6 +41,7 @@ export interface RunSeasonSpan {
   label: string;
   /** Worth-It Horizon episode within this season, when computable. */
   worthIt: number | null;
+  worthItDisplay: number | null;
 }
 
 interface RunChartProps {
@@ -219,7 +221,7 @@ export function RunChart({ slots, seasons, onOpenEpisode }: RunChartProps) {
             <g key={`w${g.season.key}`}>
               <line x1={x(g.worthItSlot)} y1={62} x2={x(g.worthItSlot)} y2={210} style={{ stroke: 'var(--color-sent-positive-fg)' }} strokeDasharray="3 3" opacity={0.55} />
               <text x={x(g.worthItSlot) + 4} y={72} fontSize={9} style={{ fill: 'var(--color-sent-positive-fg)' }}>
-                consensus settles · E{g.season.worthIt}
+                consensus settles · E{g.season.worthItDisplay ?? g.season.worthIt}
               </text>
             </g>
           ) : null,
@@ -231,7 +233,7 @@ export function RunChart({ slots, seasons, onOpenEpisode }: RunChartProps) {
             <g key={`l${i}`}>
               <circle cx={x(i)} cy={engY(s.comments)} r={3} style={{ fill: 'var(--color-warning-400)' }} />
               <text x={x(i)} y={Math.max(10, engY(s.comments) - 6)} textAnchor="middle" fontSize={9} style={{ fill: 'var(--color-warning-300)' }}>
-                ✦ E{s.episode} · {formatComments(s.comments)}
+                ✦ E{s.displayEp} · {formatComments(s.comments)}
               </text>
             </g>
           ) : null,
@@ -325,7 +327,7 @@ export function RunChart({ slots, seasons, onOpenEpisode }: RunChartProps) {
           style={{ left: Math.max(0, Math.min(x(hover) + 10, W - 240)) }}
         >
           <p className="text-label font-semibold text-fg">
-            {seasons.find((se) => se.key === hovered.seasonKey)?.label ?? ''} · Ep {hovered.episode}
+            {seasons.find((se) => se.key === hovered.seasonKey)?.label ?? ''} · Ep {hovered.displayEp}
           </p>
           {hovered.sealed ? (
             <p className="mt-1 text-caption text-fg-muted">Sealed until you log it — the reading is waiting.</p>

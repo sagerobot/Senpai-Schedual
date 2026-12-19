@@ -1,7 +1,9 @@
 import { Check } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
+import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
 import { latestAiredEpisode } from '../../lib/aired';
+import { displayEpisode } from '../../lib/episodeNumber';
 import { cn } from '../../lib/utils';
 import { selectLogsArray, useUserData } from '../../stores/userData';
 import type { AnimeMedia } from '../../types';
@@ -16,6 +18,8 @@ interface EpisodeTrackerProps {
  * a gap additionally offers "Mark 1–N watched".
  */
 export function EpisodeTracker({ anime }: EpisodeTrackerProps) {
+  const epOffset = useEpisodeOffset(anime.id);
+  const disp = (ep: number) => displayEpisode(ep, epOffset);
   const logs = useUserData(selectLogsArray);
   const logEpisode = useUserData((s) => s.logEpisode);
   const unlogEpisode = useUserData((s) => s.unlogEpisode);
@@ -67,7 +71,7 @@ export function EpisodeTracker({ anime }: EpisodeTrackerProps) {
 
     if (existing) {
       unlogEpisode(anime.id, ep);
-      toast(`Episode ${ep} unlogged`, {
+      toast(`Episode ${disp(ep)} unlogged`, {
         // Restore the exact log — score and watch date included.
         action: { label: 'Undo', onClick: () => setLogsBulk([existing]) },
       });
@@ -78,18 +82,18 @@ export function EpisodeTracker({ anime }: EpisodeTrackerProps) {
     const earlierUnwatched = missingThrough(ep - 1);
 
     if (earlierUnwatched.length === 0) {
-      toast(`Episode ${ep} logged`, {
+      toast(`Episode ${disp(ep)} logged`, {
         action: { label: 'Undo', onClick: () => unlogEpisode(anime.id, ep) },
       });
       return;
     }
 
-    toast(`Episode ${ep} logged`, {
+    toast(`Episode ${disp(ep)} logged`, {
       action: {
-        label: `Mark 1–${ep} watched`,
+        label: `Mark ${disp(1)}–${disp(ep)} watched`,
         onClick: () => {
           logEpisodesThrough(anime.id, ep);
-          toast(`Episodes 1–${ep} marked watched`, {
+          toast(`Episodes ${disp(1)}–${disp(ep)} marked watched`, {
             action: {
               // Reverts the bulk action only; the tapped episode stays logged.
               label: 'Undo',
@@ -149,16 +153,16 @@ export function EpisodeTracker({ anime }: EpisodeTrackerProps) {
               data-episode={ep}
               onClick={() => handleTap(ep)}
               aria-pressed={isWatched}
-              aria-label={isWatched ? `Episode ${ep}, watched` : `Episode ${ep}, not watched`}
+              aria-label={isWatched ? `Episode ${disp(ep)}, watched` : `Episode ${disp(ep)}, not watched`}
               className={cn(
-                'flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-field px-2 text-xs font-semibold transition-colors',
+                'flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-field px-2 text-xs font-semibold tabular-nums transition-colors',
                 isWatched
                   ? 'bg-accent-600 text-fg-inverse hover:bg-accent-500'
                   : 'bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg',
               )}
             >
               {isWatched && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-              {ep}
+              {disp(ep)}
             </button>
           );
         })}

@@ -3,6 +3,8 @@ import { motion } from 'motion/react';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { AlsoAiringEntry, Pulse, PulseBar, Tone } from '../lib/alsoAiring';
 import { displayTitle } from '../lib/displayTitle';
+import { displayEpisode } from '../lib/episodeNumber';
+import { useEpisodeOffset } from '../hooks/useEpisodeOffset';
 import { DUR, EASE_STANDARD } from '../lib/motion';
 import { cn } from '../lib/utils';
 import { pickWatchLink } from '../lib/watchLinks';
@@ -155,6 +157,8 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
   onPlan,
 }: AlsoAiringCardProps) {
   const { anime, kind, status, episode, airingAt, aired, maxWatched, firstUnwatched, stackWaiting, lastRating } = entry;
+  const epOffset = useEpisodeOffset(anime.id);
+  const disp = (ep: number) => displayEpisode(ep, epOffset);
   const title = displayTitle(anime);
   const customSite = useUserData((s) => s.uiPrefs.customSource?.name);
   const watchLink = pickWatchLink(anime.externalLinks, customSite);
@@ -278,7 +282,7 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
       return (
         <div className="flex flex-col gap-1.5">
           <p className="text-center text-caption text-hero-text-mid">
-            Rated Ep {phase.episode} · {scoreText}
+            Rated Ep {disp(phase.episode)} · {scoreText}
           </p>
           <div className="flex gap-2">
             {status !== 'plan_to_watch' && (
@@ -311,7 +315,7 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
       // Nothing out yet that you haven't seen: the card is a heads-up, not an offer.
       return (
         <p className="flex h-11 items-center justify-center text-center text-caption text-hero-text-mid">
-          Caught up · Ep {episode} {upcoming ? `airs ${clockTime(airingAt)}` : 'logged'}
+          Caught up · Ep {disp(episode)} {upcoming ? `airs ${clockTime(airingAt)}` : 'logged'}
         </p>
       );
     }
@@ -319,14 +323,14 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
       return (
         <a href={watchLink} target="_blank" rel="noreferrer" onClick={arm} className={BTN_WATCH}>
           <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-          Watch Episode {firstUnwatched}
+          Watch Episode {disp(firstUnwatched)}
         </a>
       );
     }
     return (
       <button type="button" onClick={arm} className={BTN_WATCH}>
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-        I watched Episode {firstUnwatched}
+        I watched Episode {disp(firstUnwatched)}
       </button>
     );
   })();
@@ -375,11 +379,11 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
             </span>
           )}
           {dropped && (
-            <span className={cn(CHIP, 'border-hero-text-low/40 text-hero-text-mid')}>Dropped at Ep {maxWatched}</span>
+            <span className={cn(CHIP, 'border-hero-text-low/40 text-hero-text-mid')}>Dropped at Ep {disp(maxWatched)}</span>
           )}
           {lastRating && (
             <span className={cn(CHIP, 'border-accent-500/35 text-accent-300')}>
-              You rated Ep {lastRating.episode} · {lastRating.score}
+              You rated Ep {disp(lastRating.episode)} · {lastRating.score}
             </span>
           )}
         </div>
@@ -396,12 +400,16 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
 
         <div className="flex items-center justify-between gap-2 whitespace-nowrap text-caption">
           <span className="truncate text-hero-text-mid">
-            Ep {episode} · {airTime(airingAt)}
+            Ep {disp(episode)} · {airTime(airingAt)}
           </span>
           {whenRight}
         </div>
 
-        {stacking ? <StackStrip entry={entry} latestAired={latestAired} /> : <PulseBox pulse={pulse} entry={entry} />}
+        {stacking ? (
+          <StackStrip entry={entry} latestAired={latestAired} epOffset={epOffset} />
+        ) : (
+          <PulseBox pulse={pulse} entry={entry} epOffset={epOffset} />
+        )}
 
         <div className="mt-auto">{action}</div>
       </div>
@@ -411,12 +419,12 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
           ref={overlayRef}
           tabIndex={-1}
           role="group"
-          aria-label={`Rate Episode ${phase.episode} of ${title}`}
+          aria-label={`Rate Episode ${disp(phase.episode)} of ${title}`}
           className="absolute inset-x-0 bottom-0 top-[92px] z-20 flex flex-col justify-center gap-2.5 bg-hero-drops-bg/95 px-3.5 py-3 backdrop-blur-sm focus:outline-none"
         >
           <div>
             <p className="text-micro font-semibold uppercase tracking-wider text-accent-400">
-              Back from Episode {phase.episode}?
+              Back from Episode {disp(phase.episode)}?
             </p>
             <p className="font-display text-base font-bold text-hero-text-hi">How was it?</p>
           </div>
@@ -426,7 +434,7 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
                 key={score}
                 type="button"
                 onClick={() => pick(phase.episode, score)}
-                aria-label={`Rate Episode ${phase.episode} a ${score}`}
+                aria-label={`Rate Episode ${disp(phase.episode)} a ${score}`}
                 className="h-11 rounded-control border border-hero-drops-edge bg-hero-drops-bg text-base font-medium tabular-nums text-hero-text-hi transition-colors hover:border-accent-500 hover:bg-accent-600 hover:text-fg-inverse focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {score}
@@ -456,13 +464,13 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-inner bg-accent-600 font-display text-xl font-bold text-fg-inverse">
               {phase.score === null ? <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" /> : phase.score}
             </span>
-            <span className="text-caption font-semibold text-accent-300">Episode {phase.episode} logged</span>
+            <span className="text-caption font-semibold text-accent-300">Episode {disp(phase.episode)} logged</span>
           </div>
           <p className="font-display text-base font-bold leading-snug text-hero-text-hi">Add {title} to Watching?</p>
           <p className="text-caption leading-relaxed text-hero-text-mid">
             {latestAired > phase.episode
-              ? `Episodes ${phase.episode + 1}–${latestAired} are already out. It moves up to Today's Drops.`
-              : `It drops in Today's Drops when Episode ${phase.episode + 1} airs ${whenPhrase(airingOf(entry, phase.episode + 1))}.`}
+              ? `Episodes ${disp(phase.episode + 1)}–${disp(latestAired)} are already out. It moves up to Today's Drops.`
+              : `It drops in Today's Drops when Episode ${disp(phase.episode + 1)} airs ${whenPhrase(airingOf(entry, phase.episode + 1))}.`}
           </p>
           <div className="flex gap-2">
             <button type="button" onClick={() => yes(phase.episode, phase.score)} className={BTN_SOLID}>
@@ -479,7 +487,7 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
         <RatedStamp
           size="sm"
           score={phase.score}
-          episode={phase.episode}
+          episode={disp(phase.episode)}
           onDone={() => setPhaseState({ kind: 'sendoff', episode: phase.episode, score: phase.score })}
         />
       )}
@@ -488,7 +496,7 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
         <SendOffBeat
           size="sm"
           heading="In Watching now"
-          body={`Episode ${phase.episode + 1} drops in Today's Drops ${whenPhrase(airingOf(entry, phase.episode + 1))}.`}
+          body={`Episode ${disp(phase.episode + 1)} drops in Today's Drops ${whenPhrase(airingOf(entry, phase.episode + 1))}.`}
           onDone={() => {
             finishAdopt();
             setPhaseState({ kind: 'idle' });
@@ -499,7 +507,7 @@ export const AlsoAiringCard = memo(function AlsoAiringCard({
   );
 });
 
-function PulseBox({ pulse, entry }: { pulse: Pulse; entry: AlsoAiringEntry }) {
+function PulseBox({ pulse, entry, epOffset }: { pulse: Pulse; entry: AlsoAiringEntry; epOffset: number }) {
   const genres = entry.anime.genres.slice(0, 3).join(', ');
   const box = 'flex flex-col gap-1.5 rounded-control border border-hero-drops-edge bg-hero-drops-well px-2.5 py-2';
 
@@ -531,7 +539,7 @@ function PulseBox({ pulse, entry }: { pulse: Pulse; entry: AlsoAiringEntry }) {
               pulse.trend.direction === 'rising' ? 'text-sent-positive-fg' : 'text-sent-mixed-fg',
             )}
           >
-            {pulse.trend.direction === 'rising' ? '↗ Rising' : '↘ Cooling'} since Ep {pulse.trend.sinceEpisode}
+            {pulse.trend.direction === 'rising' ? '↗ Rising' : '↘ Cooling'} since Ep {displayEpisode(pulse.trend.sinceEpisode, epOffset)}
           </span>
         ) : (
           <span className="text-hero-text-low">r/anime</span>
@@ -544,14 +552,14 @@ function PulseBox({ pulse, entry }: { pulse: Pulse; entry: AlsoAiringEntry }) {
         )}
       </div>
 
-      <div className="flex h-[46px] items-end gap-1" role="img" aria-label={barsLabel(pulse.bars)}>
+      <div className="flex h-[46px] items-end gap-1" role="img" aria-label={barsLabel(pulse.bars, epOffset)}>
         {pulse.bars.map((bar) => (
-          <Bar key={bar.episode} bar={bar} />
+          <Bar key={bar.episode} bar={bar} epOffset={epOffset} />
         ))}
         {upcomingBar && (
           <div className="flex min-w-0 flex-1 flex-col items-center gap-[3px]">
             <span className="block h-[30px] w-full rounded-xs border border-dashed border-warning-400/50" />
-            <span className="text-micro font-medium tabular-nums text-warning-400">{entry.episode}</span>
+            <span className="text-micro font-medium tabular-nums text-warning-400">{displayEpisode(entry.episode, epOffset)}</span>
           </div>
         )}
       </div>
@@ -572,25 +580,25 @@ function PulseBox({ pulse, entry }: { pulse: Pulse; entry: AlsoAiringEntry }) {
   );
 }
 
-function Bar({ bar }: { bar: PulseBar }) {
+function Bar({ bar, epOffset }: { bar: PulseBar; epOffset: number }) {
   const tone = bar.tone ? TONE[bar.tone] : null;
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-[3px]">
       <span className={cn('block w-full rounded-xs', tone ? cn(tone.bar, tone.height) : 'h-1 bg-hero-drops-edge')} />
-      <span className="text-micro font-medium tabular-nums text-hero-text-low">{bar.episode}</span>
+      <span className="text-micro font-medium tabular-nums text-hero-text-low">{displayEpisode(bar.episode, epOffset)}</span>
     </div>
   );
 }
 
-function barsLabel(bars: PulseBar[]): string {
+function barsLabel(bars: PulseBar[], epOffset: number): string {
   const read = bars
     .filter((b) => b.tone !== null)
-    .map((b) => `Episode ${b.episode} ${TONE[b.tone as Tone].label}`);
+    .map((b) => `Episode ${displayEpisode(b.episode, epOffset)} ${TONE[b.tone as Tone].label}`);
   return read.length > 0 ? `r/anime reception: ${read.join(', ')}` : 'No r/anime readings yet';
 }
 
 /** Where you are in the pile, not how it was received — a stacking show is spoiler-free. */
-function StackStrip({ entry, latestAired }: { entry: AlsoAiringEntry; latestAired: number }) {
+function StackStrip({ entry, latestAired, epOffset }: { entry: AlsoAiringEntry; latestAired: number; epOffset: number }) {
   const total = entry.anime.episodes;
   const end = Math.max(1, total ? Math.min(total, latestAired + 1) : latestAired + 1);
   const start = Math.max(1, end - STACK_PIPS + 1);
@@ -621,12 +629,12 @@ function StackStrip({ entry, latestAired }: { entry: AlsoAiringEntry; latestAire
                     : 'border border-dashed border-hero-text-low/50',
               )}
             />
-            <span className="text-micro font-medium tabular-nums text-hero-text-low">{ep}</span>
+            <span className="text-micro font-medium tabular-nums text-hero-text-low">{displayEpisode(ep, epOffset)}</span>
           </div>
         ))}
       </div>
       {total ? (
-        <p className="truncate text-caption text-hero-text-mid">Wakes at the finale · Ep {total}</p>
+        <p className="truncate text-caption text-hero-text-mid">Wakes at the finale · Ep {displayEpisode(total, epOffset)}</p>
       ) : (
         <p className="truncate text-caption text-hero-text-mid">{entry.stackWaiting} waiting</p>
       )}

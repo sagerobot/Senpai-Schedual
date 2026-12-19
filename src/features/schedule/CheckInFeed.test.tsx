@@ -403,7 +403,7 @@ describe('CheckInFeed rating celebration', () => {
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     resetAdmittedDrops();
-    useUserData.setState({ dropSkips: {}, library: {} });
+    useUserData.setState({ dropSkips: {}, library: {}, episodeOffsets: {} });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     vi.setSystemTime(NOW * 1000);
     container = document.createElement('div');
@@ -495,5 +495,54 @@ describe('CheckInFeed rating celebration', () => {
 
     expect(useUserData.getState().library[7].status).toBe('watching');
     expect(container.textContent).toContain('In Watching now');
+  });
+
+  it('renders continuous episode numbers for Black Clover S2 while logging internal indices', async () => {
+    const onLog = vi.fn();
+    const blackClover: AnimeMedia = {
+      ...episodeSixShow(195604, -300),
+      title: {
+        romaji: 'Black Clover 2nd Season',
+        english: 'Black Clover Season 2',
+        userPreferred: 'Black Clover 2nd Season',
+      },
+      episodes: null,
+      nextAiringEpisode: { airingAt: NOW - 300, timeUntilAiring: -300, episode: 8 },
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={client}>
+          <CheckInFeed
+            animeList={[blackClover]}
+            favorites={[195604]}
+            logs={logsThrough(7, 195604)}
+            onLog={onLog}
+          />
+        </QueryClientProvider>,
+      );
+    });
+
+    expect(container.textContent).toContain('Episode 178');
+    expect(container.textContent).toContain('Rate Episode 178');
+    expect(container.textContent).toContain('Ep. 177');
+    expect(container.textContent).toContain('Watch Episode 178');
+    // Season-scoped progress count stays 7/? watched
+    expect(container.textContent).toContain('7/? watched');
+
+    const rateButton = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Rate episode 178 a 9 and mark watched"]',
+    );
+    expect(rateButton).not.toBeNull();
+    await act(async () => rateButton!.click());
+    expect(onLog).toHaveBeenCalledWith(195604, 8, 9);
+
+    // Explicit override to 0 immediately repaints back to Episode 8.
+    await act(async () => {
+      useUserData.getState().setEpisodeOffset(195604, 0);
+    });
+    expect(container.textContent).toContain('Episode 8');
+    expect(container.textContent).toContain('Rate Episode 8');
   });
 });

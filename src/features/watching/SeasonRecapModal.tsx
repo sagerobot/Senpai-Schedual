@@ -5,6 +5,8 @@ import { Trophy, Clock, TrendingUp } from 'lucide-react';
 import { DialogShell } from '../../components/ui/DialogShell';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { displayTitle } from '../../lib/displayTitle';
+import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
+import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
 
 interface SeasonRecapModalProps {
   isOpen: boolean;
@@ -15,6 +17,7 @@ interface SeasonRecapModalProps {
 }
 
 export function SeasonRecapModal({ isOpen, onClose, logs, animeList, favorites }: SeasonRecapModalProps) {
+  const episodeOffsets = useEpisodeOffsets();
   const recapData = React.useMemo(() => {
     const watchedLogs = logs.filter(l => favorites.includes(l.showId));
     const totalWatched = watchedLogs.length;
@@ -108,7 +111,7 @@ export function SeasonRecapModal({ isOpen, onClose, logs, animeList, favorites }
                         {stat.scoredLogs.map(l => (
                           <Tooltip
                             key={l.episodeNumber}
-                            label={`Ep ${l.episodeNumber}: ${l.score}/10`}
+                            label={`Ep ${displayEpisode(l.episodeNumber, resolveEpisodeOffset(stat.anime.id, episodeOffsets))}: ${l.score}/10`}
                             className="h-full w-full items-end"
                           >
                             <div

@@ -5,6 +5,8 @@ import type { AnimeMedia } from '../../types';
 import type { SeriesEntry, SeriesGraph } from '../../series/labeling';
 import { StatusBadge } from '../../components/StatusBadge';
 import { SHOW_PARAM } from '../../routes/showParam';
+import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
+import { displayEpisode } from '../../lib/episodeNumber';
 import { cn } from '../../lib/utils';
 import { watchCta } from '../../lib/watchCta';
 import type { AtlasState } from './useAtlas';
@@ -56,11 +58,11 @@ function anySealed(atlas: AtlasState): boolean {
  * into a new season) — those are exactly when everything is sealed, so the
  * toggle must not vanish there.
  */
-function frontierLabel(atlas: AtlasState): string {
+function frontierLabel(atlas: AtlasState, targetOffset: number): string {
   if (atlas.target !== null) {
     const member = atlas.seasons.find((e: SeriesEntry) => e.id === atlas.target!.memberId);
     const seen = atlas.progress.get(atlas.target.memberId)?.maxWatched ?? 0;
-    if (member !== undefined && seen > 0) return `past ${member.seasonLabel} · E${seen}`;
+    if (member !== undefined && seen > 0) return `past ${member.seasonLabel} · E${displayEpisode(seen, targetOffset)}`;
   }
   return 'unwatched readings';
 }
@@ -71,10 +73,11 @@ export function SeriesShell({ graph, atlas, view, onViewChange, reveal, onToggle
   const art = pickArt(atlas, graph);
   const cover = atlas.mediaById.get(graph.seriesId)?.coverImage?.large ?? atlas.mediaById.get(atlas.seasons[0]?.id ?? 0)?.coverImage?.large;
   const targetMember = atlas.target !== null ? graph.entries.find((e) => e.id === atlas.target!.memberId) : undefined;
+  const targetOffset = useEpisodeOffset(atlas.target?.memberId ?? 0);
   const targetCta =
     atlas.target !== null && targetMember !== undefined
       ? watchCta({
-          episode: atlas.target.episode,
+          episode: displayEpisode(atlas.target.episode, targetOffset),
           started: (atlas.progress.get(atlas.target.memberId)?.watched.size ?? 0) > 0,
           seasonLabel: targetMember.seasonLabel,
         })
@@ -222,7 +225,7 @@ export function SeriesShell({ graph, atlas, view, onViewChange, reveal, onToggle
               )}
             >
               {reveal ? <LockOpen className="h-3.5 w-3.5" aria-hidden="true" /> : <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
-              {reveal ? 'Revealing everything' : `Hiding ${frontierLabel(atlas)}`}
+              {reveal ? 'Revealing everything' : `Hiding ${frontierLabel(atlas, targetOffset)}`}
             </button>
           )}
         </div>

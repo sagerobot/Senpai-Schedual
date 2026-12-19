@@ -6,6 +6,8 @@ import type { SeriesEntry, SeriesGraph } from '../../series/labeling';
 import type { VibesLookup } from '../../queries/vibes';
 import { useShowDetailsQuery } from '../../queries/hooks';
 import { SHOW_PARAM } from '../../routes/showParam';
+import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
+import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
 import { pickWatchLinkEntry } from '../../lib/watchLinks';
 import { cn } from '../../lib/utils';
 import { useUserData } from '../../stores/userData';
@@ -73,6 +75,7 @@ const RAIL_PIPS = 6;
 export function OverviewRoom({ graph, atlas, vibes, logs, library, reveal, onOpenRun }: OverviewRoomProps) {
   const now = useMemo(() => new Date(), []);
   const [searchParams] = useSearchParams();
+  const episodeOffsets = useEpisodeOffsets();
   const customSite = useUserData((s) => s.uiPrefs.customSource?.name);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   // A selection that no longer names a season (franchise re-resolved) falls through.
@@ -87,7 +90,7 @@ export function OverviewRoom({ graph, atlas, vibes, logs, library, reveal, onOpe
 
   // The teaser's headline: the loudest night you are allowed to know about.
   const teaser = useMemo(() => {
-    let loudest: { label: string; episode: number; comments: number } | null = null;
+    let loudest: { memberId: number; label: string; episode: number; comments: number } | null = null;
     const allScores: (number | null)[] = [];
     const allTones: ReturnType<typeof memberSignal>['tones'] = [];
     for (const entry of atlas.seasons) {
@@ -105,7 +108,7 @@ export function OverviewRoom({ graph, atlas, vibes, logs, library, reveal, onOpe
         if (!reveal && ep > frontier) continue;
         const comments = signal.comments[ep - 1];
         if (comments !== null && (loudest === null || comments > loudest.comments)) {
-          loudest = { label: entry.seasonLabel, episode: ep, comments };
+          loudest = { memberId: entry.id, label: entry.seasonLabel, episode: ep, comments };
         }
       }
     }
@@ -213,7 +216,7 @@ export function OverviewRoom({ graph, atlas, vibes, logs, library, reveal, onOpe
             <p className="mt-1 text-sm text-fg-secondary">
               {teaser.loudest !== null ? (
                 <>
-                  {teaser.loudest.label} E{teaser.loudest.episode} is still the loudest night —{' '}
+                  {teaser.loudest.label} E{displayEpisode(teaser.loudest.episode, resolveEpisodeOffset(teaser.loudest.memberId, episodeOffsets))} is still the loudest night —{' '}
                   {teaser.loudest.comments >= 1000 ? `${(teaser.loudest.comments / 1000).toFixed(1)}k` : teaser.loudest.comments} comments.
                 </>
               ) : (
