@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import type { AiEnvelope } from "./types";
 
 export function securityHeaders(_req: Request, res: Response, next: NextFunction): void {
@@ -21,16 +21,17 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
 }
 
 /**
- * How many proxies stand between the visitor and this process, for `req.ip`.
+ * The key a rate limit counts by: one visitor's address.
  *
- * Render puts two in front (Cloudflare, then its own load balancer). Trusting
- * only one makes `req.ip` a Cloudflare edge address: strangers share a rate
- * limit, and one visitor is spread over several. Render sets RENDER=true.
+ * On Render (it sets RENDER=true) `req.ip` is a proxy address that changes from
+ * request to request, so it neither groups a visitor's requests nor tells
+ * strangers apart. Cloudflare fronts every Render service and sets
+ * CF-Connecting-IP itself, overwriting whatever the client sent. Anywhere else
+ * that header can be forged, so it is ignored.
  */
-export function trustProxyHops(env: NodeJS.ProcessEnv): number {
-  const configured = Number(env.TRUST_PROXY_HOPS || NaN);
-  if (Number.isInteger(configured) && configured >= 0) return configured;
-  return env.RENDER ? 2 : 1;
+export function visitorKey(req: Request): string {
+  const ip = (process.env.RENDER && req.get("cf-connecting-ip")) || req.ip || "unknown";
+  return ip === "unknown" ? ip : ipKeyGenerator(ip);
 }
 
 /** Bodies express.json() refused (malformed, too large) answer in the envelope, not as HTML. */
@@ -57,7 +58,7 @@ export function apiNotFound(_req: Request, res: Response): void {
 }
 
 // ---------------------------------------------------------------------------
-// Rate limiting — all limits are per IP (trust proxy is set in index.ts)
+// Rate limiting — all limits are per visitor (visitorKey)
 // ---------------------------------------------------------------------------
 
 function rateLimited(_req: Request, res: Response): void {
@@ -75,6 +76,7 @@ export const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: rateLimited,
+  keyGenerator: visitorKey,
 });
 
 /** AI routes: additionally 15 req/min/IP. */
@@ -84,6 +86,7 @@ export const aiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: rateLimited,
+  keyGenerator: visitorKey,
 });
 
 /** /api/cache-export (a multi-megabyte dump meant to be read a few times a
@@ -94,6 +97,7 @@ export const cacheExportLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: rateLimited,
+  keyGenerator: visitorKey,
 });
 
 /** /api/vibe-flag: honest use is a couple of clicks, ever. 10 req/10min/IP. */
@@ -103,6 +107,7 @@ export const flagLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: rateLimited,
+  keyGenerator: visitorKey,
 });
 
 /** /api/recommendations (the Gemini fan-out route): 5 req/10min/IP. */
@@ -112,4 +117,5 @@ export const recommendationsLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: rateLimited,
+  keyGenerator: visitorKey,
 });

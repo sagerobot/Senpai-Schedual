@@ -10,7 +10,6 @@ import {
   bodyErrorHandler,
   requestLogger,
   securityHeaders,
-  trustProxyHops,
 } from "./middleware";
 import { aiRouter } from "./routes/ai";
 import { exportRouter } from "./routes/export";
@@ -26,7 +25,8 @@ async function startServer(): Promise<void> {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
-  app.set("trust proxy", trustProxyHops(process.env));
+  const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 1);
+  app.set("trust proxy", Number.isFinite(trustProxyHops) ? trustProxyHops : 1);
   app.disable("x-powered-by");
 
   app.use(securityHeaders);

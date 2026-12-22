@@ -2,7 +2,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bodyErrorHandler, trustProxyHops } from '../middleware';
+import { bodyErrorHandler, visitorKey } from '../middleware';
 import { aiRouter } from './ai';
 
 const generateContent = vi.hoisted(() => vi.fn());
@@ -82,9 +82,14 @@ it('answers a malformed body in the envelope, not as an HTML page', async () => 
   expect(await res.json()).toMatchObject({ status: 'error' });
 });
 
-it('trusts both of the proxies in front of a Render service', () => {
-  expect(trustProxyHops({ RENDER: 'true' })).toBe(2);
-  expect(trustProxyHops({})).toBe(1);
-  expect(trustProxyHops({ RENDER: 'true', TRUST_PROXY_HOPS: '0' })).toBe(0);
-  expect(trustProxyHops({ TRUST_PROXY_HOPS: 'junk' })).toBe(1);
+it('counts a visitor by the Cloudflare header on Render, and ignores it anywhere it can be forged', () => {
+  const from = (ip: string, cf?: string) =>
+    ({ ip, get: (name: string) => (name === 'cf-connecting-ip' ? cf : undefined) }) as unknown as express.Request;
+
+  vi.stubEnv('RENDER', '');
+  expect(visitorKey(from('198.51.100.7', '203.0.113.1'))).toBe('198.51.100.7');
+
+  vi.stubEnv('RENDER', 'true');
+  expect(visitorKey(from('172.68.0.1', '203.0.113.1'))).toBe(visitorKey(from('172.68.0.2', '203.0.113.1')));
+  expect(visitorKey(from('172.68.0.1', '203.0.113.1'))).not.toBe(visitorKey(from('172.68.0.1', '203.0.113.2')));
 });

@@ -79,7 +79,7 @@ All optional. [`.env.example`](.env.example) describes the rest.
 | `AI_GROUNDED_DAILY_BUDGET` | `100` | Community pulse lookups per day. These use Google Search and are the ones that can cost real money |
 | `AI_TEXT_DAILY_BUDGET` | `500` | Summary and recommendation calls per day |
 | `PORT` | `3000` | Port to listen on |
-| `TRUST_PROXY_HOPS` | `1`, or `2` on Render | How many proxies sit in front, so rate limits apply per visitor |
+| `TRUST_PROXY_HOPS` | `1` | How many proxies sit in front, so rate limits apply per visitor. Not needed on Render |
 
 AI answers are cached and shared between visitors, each visitor is rate limited, and the AI rests for the day once a budget is spent. The counters live in memory, so a restart resets them. The budgets cap calls, not dollars; set a billing alert on your Google Cloud project too.
 
