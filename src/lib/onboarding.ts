@@ -192,6 +192,9 @@ export interface OnboardingPick {
   through: number;
 }
 
+/** Two seasons of weekly episodes; past that, a show has been running for years. */
+const MAX_CURRENT_RUN = 26;
+
 export interface OnboardingPlan {
   entries: LibraryEntry[];
   logs: EpisodeLog[];
@@ -208,6 +211,8 @@ export interface OnboardingPlan {
  * - Backfilled logs carry `watchedAt: 0` — "watched, time unknown", the same
  *   value migrations fall back to. Stamping now would tell Up Next "7 episodes
  *   this week — you're on a run" about a show you watched a month ago.
+ * - A first run still on air was necessarily watched as it aired, so it's
+ *   marked that way and recaps count it. A long-runner's backlog says nothing.
  * - Anything already there is left alone: a show in the library keeps its
  *   status, an existing log keeps its rating.
  */
@@ -229,6 +234,8 @@ export function buildOnboardingPlan({
   for (const { showId, through } of picks) {
     if (library[showId]) continue;
     const anime = animeById.get(showId);
+    const aired = anime ? airedForPicker(anime, nowSec) : 0;
+    const last = Math.min(Math.max(Math.floor(through), 0), aired);
     entries.push({
       showId,
       idMal: anime?.idMal ?? null,
@@ -236,9 +243,8 @@ export function buildOnboardingPlan({
       showScore: null,
       source: 'manual',
       updatedAt: nowSec * 1000,
+      ...(last > 0 && aired <= MAX_CURRENT_RUN && { watchedAsAired: true }),
     });
-    const aired = anime ? airedForPicker(anime, nowSec) : 0;
-    const last = Math.min(Math.max(Math.floor(through), 0), aired);
     for (let episodeNumber = 1; episodeNumber <= last; episodeNumber++) {
       // logKey's format (stores/userData.ts); importing the store here would boot it.
       if (logs[`${showId}:${episodeNumber}`]) continue;

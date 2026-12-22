@@ -4,6 +4,7 @@ import { ErrorState } from '../../components/ErrorState';
 import { useEpisodeLog } from '../../hooks/useEpisodeLog';
 import { useLibrary } from '../../hooks/useLibrary';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { undatedShows } from '../../lib/asAired';
 import { buildRecap, defaultRecapSeason, groupBySeason, recapKey, type RecapGroup } from '../../lib/recap';
 import { useMediaByIds } from '../../queries/hooks';
 import { useScheduleContext } from '../../routes/scheduleContext';
@@ -26,13 +27,14 @@ export function RecapRoute() {
   // The route loader guarantees it parses.
   const { year, season } = parseSeasonParams(params.year, params.season) ?? defaultRecapSeason();
 
-  // Anything the schedule holds is free. Every logged show is needed, not just
-  // this season's: which season an undated episode belongs to is on its show.
+  // Anything the schedule holds is free. Every show with a place in some
+  // season is needed, not just this one's: the season list comes from them.
   const watchedIds = useMemo(() => {
-    const ids = new Set(logs.map((l) => l.showId));
-    for (const entry of library) if (entry.status === 'completed') ids.add(entry.showId);
+    const ids = new Set(logs.flatMap((l) => (l.watchedAt > 0 ? [l.showId] : [])));
+    for (const entry of library) if (entry.watchedAsAired) ids.add(entry.showId);
     return ids;
   }, [logs, library]);
+  const hasUndated = useMemo(() => undatedShows(library, logs).length > 0, [library, logs]);
   const scheduled = useMemo(() => animeList.filter((a) => watchedIds.has(a.id)), [animeList, watchedIds]);
   const missingIds = useMemo(() => {
     const have = new Set(scheduled.map((a) => a.id));
@@ -96,6 +98,7 @@ export function RecapRoute() {
       available={available}
       pendingCount={pendingCount}
       incomplete={isError}
+      hasUndated={hasUndated}
       isCurrent={compareSeasons({ year, season }, current) === 0}
       onSeasonChange={(next) => navigate(recapPath(next))}
       onAnimeSelect={openShow}

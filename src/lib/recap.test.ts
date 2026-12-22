@@ -63,9 +63,17 @@ describe('which season an episode belongs to', () => {
     expect(seasonsOf([log(1, 12, at(2027, 2, 6))], [show(1)])).toEqual({ '2027-winter': 1 });
   });
 
-  it('files undated episodes under the season the show aired, from its start date if need be', () => {
-    const old = show(1, { season: null, seasonYear: null, startDate: { year: 2020, month: 4, day: 3 } });
-    expect(seasonsOf([log(1, 1, 0), log(1, 2, 0)], [old])).toEqual({ '2020-spring': 2 });
+  it('leaves undated episodes out unless the show was watched as it aired', () => {
+    const old = show(1, { season: null, seasonYear: null, startDate: { year: 2020, month: 4, day: 3 }, episodes: 24 });
+    const undated = Array.from({ length: 24 }, (_, i) => log(1, i + 1, 0));
+    expect(groupBySeason([entry(1, { status: 'completed' })], undated, [old]).size).toBe(0);
+    expect(groupBySeason([entry(1, { watchedAsAired: false })], undated, [old]).size).toBe(0);
+
+    const seasons = groupBySeason([entry(1, { watchedAsAired: true })], undated, [old]);
+    expect([...seasons.keys()]).toEqual(['2020-spring', '2020-summer']);
+    const counts = [...seasons.values()].map((s) => buildRecap(s, 'aired', NOW)!);
+    expect(counts[0].episodes + counts[1].episodes).toBe(24);
+    expect(counts[0]).toMatchObject({ weeks: [], busiestDay: null, estimated: counts[0].episodes });
   });
 });
 
@@ -112,14 +120,14 @@ describe('aired that season, or only marked as watched in it', () => {
 describe('buildRecap', () => {
   it('counts finished shows, real runtimes and unlogged completions', () => {
     const recap = fall(
-      [entry(1, { status: 'completed' }), entry(2, { status: 'completed', showScore: 8 }), entry(3)],
+      [entry(1, { status: 'completed' }), entry(2, { status: 'completed', showScore: 8, watchedAsAired: true }), entry(3)],
       [...run(1, [9, 9]), ...run(3, [null])],
       [show(1), show(2, { episodes: 10, duration: 3 }), show(3, { duration: null })],
     );
     expect(recap.episodes).toBe(13);
     expect(recap.minutes).toBe(2 * 24 + 10 * 3 + 24);
     expect(recap.finished).toBe(2);
-    expect(recap.undated).toBe(10);
+    expect(recap.estimated).toBe(10);
   });
 
   it('does not crown a show on one perfect episode', () => {
@@ -156,6 +164,15 @@ describe('buildRecap', () => {
     expect(fall([], everyMinutes(0.1, 12), [show(1)])).toMatchObject({ busiestDay: null, episodes: 12 });
     expect(fall([], everyMinutes(24, 9), [show(1)]).busiestDay?.episodes).toBe(9);
     expect(fall([], everyMinutes(1, 2), [show(1)]).busiestDay?.episodes).toBe(2);
+  });
+
+  it('leaves many shows rated in one sitting out of the rhythm, but not a few', () => {
+    const sitting = (count: number) => {
+      const ids = Array.from({ length: count }, (_, i) => i + 1);
+      return fall([], ids.map((id) => log(id, 1, at(2026, 11, 1) + id * 5000, 8)), ids.map((id) => show(id)));
+    };
+    expect(sitting(12)).toMatchObject({ episodes: 12, busiestDay: null, weeks: [] });
+    expect(sitting(4).busiestDay?.episodes).toBe(4);
   });
 
   it('charts only the weeks that have happened', () => {

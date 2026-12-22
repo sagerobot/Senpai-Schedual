@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { StateStorage } from 'zustand/middleware';
 import { toast } from 'sonner';
 import { DEFAULT_EPISODE_OFFSETS } from '../lib/episodeNumber';
+import { clearImportDates } from '../lib/importDates';
 import type { PageTipId } from '../lib/onboarding';
 import type { CustomTheme, ThemeName } from '../lib/theme';
 import { DropSkip, EpisodeLog, LibraryEntry, LibraryStatus } from '../types';
@@ -55,6 +56,8 @@ export interface UiPrefs {
   onboarded?: boolean;
   /** Page tips dismissed with "Got it". Absent = none seen. */
   seenTips?: PageTipId[];
+  /** The shows an old MAL import misfiled under Planning have been gone through. */
+  malShelvesChecked?: boolean;
   /** Absent = the user never added one. */
   customSource?: CustomWatchSource;
   /** Absent = Midnight. Stamped pre-paint by index.html, kept by lib/theme.ts. */
@@ -103,6 +106,8 @@ export interface UserDataState {
   setLogsBulk: (logs: EpisodeLog[]) => void;
   /** Folds an import into what is here and returns its undo. */
   mergeImport: (entries: LibraryEntry[], logs: EpisodeLog[]) => () => void;
+  /** Changes many library entries in one write and returns its undo. */
+  patchEntries: (patches: ReadonlyMap<number, Partial<LibraryEntry>>) => () => void;
   setOffset: (showId: number, offsetMinutes?: number) => void;
   setEpisodeOffset: (showId: number, offset?: number) => void;
   skipDrop: (showId: number, episodeNumber: number) => void;
@@ -304,8 +309,12 @@ export const useUserData = create<UserDataState>()(
         set({ logs: nextLogs });
       },
 
-      mergeImport: (entries, logs) => {
+      mergeImport: (entries, incomingLogs) => {
         const before = get();
+        // An old backup may still hold import-day stamps, which would win as "newer".
+        const logs = Object.values(
+          clearImportDates(Object.fromEntries(incomingLogs.map((log) => [logKey(log.showId, log.episodeNumber), log]))),
+        );
         const library: Record<string, LibraryEntry> = { ...before.library };
         const writtenEntries = new Map<string, LibraryEntry>();
         for (const entry of entries) {
@@ -328,6 +337,19 @@ export const useUserData = create<UserDataState>()(
             library: revertRecords(s.library, before.library, writtenEntries),
             logs: revertRecords(s.logs, before.logs, writtenLogs),
           }));
+      },
+
+      patchEntries: (patches) => {
+        const before = get().library;
+        const library = { ...before };
+        const written = new Map<string, LibraryEntry>();
+        for (const [showId, patch] of patches) {
+          if (!before[showId]) continue;
+          library[showId] = { ...before[showId], ...patch };
+          written.set(String(showId), library[showId]);
+        }
+        set({ library });
+        return () => set((s) => ({ library: revertRecords(s.library, before, written) }));
       },
 
       setOffset: (showId, offsetMinutes) => {
@@ -401,6 +423,10 @@ export const useUserData = create<UserDataState>()(
       name: USER_DATA_KEY,
       version: 3,
       storage: createJSONStorage(() => guardedStorage),
+      merge: (persisted, current) => {
+        const merged = { ...current, ...(persisted as Partial<PersistedUserData> | undefined) };
+        return { ...merged, logs: clearImportDates(merged.logs) };
+      },
       partialize: (state): PersistedUserData => ({
         library: state.library,
         logs: state.logs,

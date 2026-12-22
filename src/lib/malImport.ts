@@ -1,10 +1,13 @@
 import { EpisodeLog, LibraryEntry, LibraryStatus } from '../types';
 import { fetchAnimeByMalIds } from '../api/anilist/queries';
+import type { WatchDates } from './asAired';
 import { MalEntry, parseMalXml } from './malParser';
 
 export interface MalImportResult {
   entries: LibraryEntry[];
   logs: EpisodeLog[];
+  /** When each show was watched, for those the export has dates for. */
+  dates: Map<number, WatchDates>;
   /** MAL entries that could not be matched to an AniList id. */
   failed: number;
 }
@@ -43,6 +46,7 @@ export function mapMalEntries(
 ): MalImportResult {
   const entries: LibraryEntry[] = [];
   const logs: EpisodeLog[] = [];
+  const dates = new Map<number, WatchDates>();
   let failed = 0;
 
   for (const entry of malEntries) {
@@ -61,12 +65,13 @@ export function mapMalEntries(
       updatedAt: now,
     });
 
+    if (entry.watched.start !== null || entry.watched.finish !== null) dates.set(showId, entry.watched);
     for (let episodeNumber = 1; episodeNumber <= entry.my_watched_episodes; episodeNumber++) {
       logs.push({ showId, episodeNumber, watchedAt: 0, score: null });
     }
   }
 
-  return { entries, logs, failed };
+  return { entries, logs, dates, failed };
 }
 
 async function readFileText(file: File): Promise<string> {

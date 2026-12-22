@@ -38,6 +38,8 @@ interface RecapViewProps {
   pendingCount: number;
   /** Some shows failed to load and are missing from the totals. */
   incomplete: boolean;
+  /** The library holds episodes with no watch date, which recaps leave out. */
+  hasUndated: boolean;
   isCurrent: boolean;
   onSeasonChange: (season: RecapSeason) => void;
   onAnimeSelect: SelectShow;
@@ -52,6 +54,7 @@ export function RecapView({
   available,
   pendingCount,
   incomplete,
+  hasUndated,
   isCurrent,
   onSeasonChange,
   onAnimeSelect,
@@ -171,6 +174,18 @@ export function RecapView({
         </div>
       )}
 
+      {hasUndated && pendingCount === 0 && (
+        <p className="text-sm text-fg-muted">
+          Shows with no watch dates, like an imported list, are left out.{' '}
+          <Link
+            to="/library?view=watched&sort=aired"
+            className="inline-flex min-h-11 items-center font-medium text-accent-300 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Choose which you watched as they aired
+          </Link>
+        </p>
+      )}
+
       {sharing && recap && <ShareRecapDialog recap={recap} onClose={() => setSharing(false)} />}
     </div>
   );
@@ -207,10 +222,10 @@ function RecapBody({ recap, previous, onAnimeSelect }: { recap: Recap; previous:
       <Reveal>
         <Lineup shows={recap.shows} onAnimeSelect={onAnimeSelect} />
       </Reveal>
-      {recap.undated > 0 && (
+      {recap.estimated > 0 && (
         <p className="text-sm text-fg-muted">
-          {recap.undated} of these episodes {recap.undated === 1 ? 'has' : 'have'} no watch date, so{' '}
-          {recap.undated === 1 ? 'it counts' : 'they count'} toward the season the show aired.
+          {recap.estimated} of these episodes {recap.estimated === 1 ? 'is' : 'are'} placed by air date, from shows
+          you watched as they aired.
         </p>
       )}
     </>

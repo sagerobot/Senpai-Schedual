@@ -51,6 +51,7 @@ export function normalizeLibraryEntry(raw: unknown): LibraryEntry | null {
   if (typeof e.updatedAt === 'number') entry.updatedAt = e.updatedAt;
   if (typeof e.simulcastOffset === 'number') entry.simulcastOffset = e.simulcastOffset;
   if (typeof e.stackWakeCount === 'number') entry.stackWakeCount = e.stackWakeCount;
+  if (typeof e.watchedAsAired === 'boolean') entry.watchedAsAired = e.watchedAsAired;
   return entry;
 }
 

@@ -1,5 +1,6 @@
-import { SEASON_SLUGS, currentSeason, isSeasonSlug, type SeasonSlug } from '../routes/season';
+import { SEASON_SLUGS, currentSeason, type SeasonSlug } from '../routes/season';
 import type { AnimeMedia, EpisodeLog, LibraryEntry } from '../types';
+import { episodeAirTime, showSeason } from './asAired';
 
 /**
  * The season recap, pure. `groupBySeason` decides which season every watched
@@ -36,6 +37,8 @@ const DEFAULT_EPISODE_MINUTES = 24;
  */
 const BULK_GAP_MS = 5 * 60 * 1000;
 const MIN_BULK_EPISODES = 3;
+/** The same across shows. Higher, since an evening's few shows may all be rated at bedtime. */
+const MIN_BULK_SITTING = 8;
 
 /** One perfect premiere must not outrank a season of nines. */
 const MIN_EPISODES_TO_RANK = 3;
@@ -58,13 +61,6 @@ export function defaultRecapSeason(date = new Date()): RecapSeason {
   return currentSeason(new Date(date.getTime() - GRACE_DAYS * DAY_MS));
 }
 
-function showSeason(anime: AnimeMedia): RecapSeason | null {
-  const slug = anime.season?.toLowerCase();
-  if (slug && isSeasonSlug(slug) && anime.seasonYear) return { year: anime.seasonYear, season: slug };
-  const { year, month } = anime.startDate ?? {};
-  return year && month ? currentSeason(new Date(year, month - 1, 1)) : null;
-}
-
 /** Was a show from an earlier season still on in this one? A finale just spilling over doesn't count. */
 function airedDuring(anime: AnimeMedia, { year, season }: RecapSeason): boolean {
   const start = anime.startDate;
@@ -82,9 +78,8 @@ function airedDuring(anime: AnimeMedia, { year, season }: RecapSeason): boolean 
   return endedAt >= new Date(year, seasonMonth, 1 + GRACE_DAYS).getTime();
 }
 
-/** Dated watches go by the calendar; undated ones (backfills, imports) by when the show aired. */
-function seasonOfWatch(watchedAt: number, own: RecapSeason | null): RecapSeason | null {
-  if (watchedAt <= 0) return own;
+/** The calendar decides, but a late finale or early premiere stays with its show. */
+function seasonOfWatch(watchedAt: number, own: RecapSeason | null): RecapSeason {
   if (own) {
     const nearby = [-GRACE_DAYS, GRACE_DAYS].map((days) => recapKey(currentSeason(new Date(watchedAt + days * DAY_MS))));
     if (nearby.includes(recapKey(own))) return own;
@@ -98,31 +93,34 @@ interface ShowShare {
   logs: EpisodeLog[];
   /** When its episodes were watched, leaving out any that were filled in later. */
   watchTimes: number[];
-  /** Marked Completed without a single episode logged: the whole run counts. */
-  completedUnlogged: boolean;
   /** Every episode logged, this season or before, or marked Completed. */
   finished: boolean;
 }
 
 export interface SeasonShare extends RecapSeason, Record<RecapGroup, Map<number, ShowShare>> {}
 
-/** The logs of one show that were filled in after the fact, in one go. */
-function bulkLogs(showLogs: EpisodeLog[]): Set<EpisodeLog> {
-  const sorted = showLogs.filter((l) => l.watchedAt > 0).sort((a, b) => a.watchedAt - b.watchedAt);
+/** The logs that were filled in after the fact: `minimum` or more in one go. */
+function bulkLogs(logs: EpisodeLog[], minimum: number): Set<EpisodeLog> {
+  const sorted = logs.filter((l) => l.watchedAt > 0).sort((a, b) => a.watchedAt - b.watchedAt);
   const bulk = new Set<EpisodeLog>();
   let start = 0;
   for (let i = 1; i <= sorted.length; i++) {
     if (i < sorted.length && sorted[i].watchedAt - sorted[i - 1].watchedAt < BULK_GAP_MS) continue;
-    if (i - start >= MIN_BULK_EPISODES) for (const log of sorted.slice(start, i)) bulk.add(log);
+    if (i - start >= minimum) for (const log of sorted.slice(start, i)) bulk.add(log);
     start = i;
   }
   return bulk;
 }
 
+/**
+ * Only episodes with a known time belong to a season. Undated ones (imports,
+ * backfills) count when the user said they watched the show as it aired.
+ */
 export function groupBySeason(
   library: LibraryEntry[],
   logs: EpisodeLog[],
   media: AnimeMedia[],
+  now = Date.now(),
 ): Map<string, SeasonShare> {
   const entries = new Map(library.map((entry) => [entry.showId, entry]));
   const logsByShow = new Map<number, EpisodeLog[]>();
@@ -132,6 +130,7 @@ export function groupBySeason(
     else logsByShow.set(log.showId, [log]);
   }
 
+  const sittings = bulkLogs(logs, MIN_BULK_SITTING);
   const seasons = new Map<string, SeasonShare>();
   const shareOf = (season: RecapSeason, group: RecapGroup, anime: AnimeMedia, finished: boolean) => {
     const key = recapKey(season);
@@ -139,7 +138,7 @@ export function groupBySeason(
     if (!seasonShare) seasons.set(key, (seasonShare = { ...season, aired: new Map(), older: new Map() }));
     let share = seasonShare[group].get(anime.id);
     if (!share) {
-      share = { anime, entry: entries.get(anime.id), logs: [], watchTimes: [], completedUnlogged: false, finished };
+      share = { anime, entry: entries.get(anime.id), logs: [], watchTimes: [], finished };
       seasonShare[group].set(anime.id, share);
     }
     return share;
@@ -147,23 +146,33 @@ export function groupBySeason(
 
   for (const anime of media) {
     const own = showSeason(anime);
-    const showLogs = logsByShow.get(anime.id) ?? [];
-    const completed = entries.get(anime.id)?.status === 'completed';
-    const finished = completed || (anime.episodes !== null && anime.episodes > 0 && showLogs.length >= anime.episodes);
-    if (showLogs.length === 0) {
-      if (completed && own) shareOf(own, 'aired', anime, true).completedUnlogged = true;
-      continue;
+    const entry = entries.get(anime.id);
+    const completed = entry?.status === 'completed';
+    let showLogs = logsByShow.get(anime.id) ?? [];
+    if (showLogs.length === 0 && completed) {
+      // Marked Completed without logging an episode: the whole run, undated.
+      showLogs = Array.from({ length: anime.episodes ?? 0 }, (_, i) => ({
+        showId: anime.id,
+        episodeNumber: i + 1,
+        watchedAt: 0,
+        score: null,
+      }));
     }
-    const bulk = bulkLogs(showLogs);
+    const finished = completed || (anime.episodes !== null && anime.episodes > 0 && showLogs.length >= anime.episodes);
+    const bulk = bulkLogs(showLogs, MIN_BULK_EPISODES);
     for (const log of showLogs) {
+      if (log.watchedAt <= 0) {
+        const airedAt = entry?.watchedAsAired ? episodeAirTime(anime, log.episodeNumber, now) : null;
+        if (airedAt !== null) shareOf(seasonOfWatch(airedAt, own), 'aired', anime, finished).logs.push(log);
+        continue;
+      }
       const season = seasonOfWatch(log.watchedAt, own);
-      if (!season) continue;
       // Catching up on the season's own show is watching it; on a show from before, it's backlog.
       const isOwn = own !== null && recapKey(own) === recapKey(season);
       const aired = isOwn || (!bulk.has(log) && airedDuring(anime, season));
       const share = shareOf(season, aired ? 'aired' : 'older', anime, finished);
       share.logs.push(log);
-      if (log.watchedAt > 0 && !bulk.has(log)) share.watchTimes.push(log.watchedAt);
+      if (!bulk.has(log) && !sittings.has(log)) share.watchTimes.push(log.watchedAt);
     }
   }
   return seasons;
@@ -207,8 +216,8 @@ export interface Recap extends RecapSeason {
   /** Episodes per week of the season; empty when nothing carries a real date. */
   weeks: number[];
   busiestDay: { date: Date; episodes: number } | null;
-  /** Episodes with no known watch date, counted by when their show aired. */
-  undated: number;
+  /** Episodes with no watch date, placed by when they aired. */
+  estimated: number;
   type: RecapType | null;
 }
 
@@ -218,10 +227,10 @@ const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / value
 export function buildRecap(share: SeasonShare, group: RecapGroup, now = new Date()): Recap | null {
   const shows: RecapShow[] = [];
   const watchTimes: number[] = [];
-  let undated = 0;
+  let estimated = 0;
 
-  for (const { anime, entry, logs, watchTimes: times, completedUnlogged, finished } of share[group].values()) {
-    const episodes = completedUnlogged ? (anime.episodes ?? 0) : logs.length;
+  for (const { anime, entry, logs, watchTimes: times, finished } of share[group].values()) {
+    const episodes = logs.length;
     const scored = logs
       .flatMap((l) => (l.score === null ? [] : [{ episode: l.episodeNumber, score: l.score }]))
       .sort((a, b) => a.episode - b.episode);
@@ -234,8 +243,7 @@ export function buildRecap(share: SeasonShare, group: RecapGroup, now = new Date
       scored,
     });
 
-    if (completedUnlogged) undated += episodes;
-    undated += logs.filter((l) => l.watchedAt <= 0).length;
+    estimated += logs.filter((l) => l.watchedAt <= 0).length;
     watchTimes.push(...times);
   }
   if (shows.length === 0) return null;
@@ -262,7 +270,7 @@ export function buildRecap(share: SeasonShare, group: RecapGroup, now = new Date
     genres: genreShares(shows, episodes),
     weeks,
     busiestDay,
-    undated,
+    estimated,
   };
   return { ...recap, type: watcherType(recap, allScores.length) };
 }

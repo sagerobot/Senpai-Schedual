@@ -36,4 +36,9 @@ export interface LibraryEntry {
    * flipping back to Stacking doesn't forget the choice.
    */
   stackWakeCount?: number;
+  /**
+   * The user's answer for episodes with no watch date: true places them when
+   * they aired, so recaps count them; false keeps them out. Absent = not asked.
+   */
+  watchedAsAired?: boolean;
 }

@@ -15,6 +15,7 @@ const malEntry = (overrides: Partial<MalEntry> = {}): MalEntry => ({
   my_status: 1,
   my_score: 0,
   my_watched_episodes: 0,
+  watched: { start: null, finish: null },
   ...overrides,
 });
 

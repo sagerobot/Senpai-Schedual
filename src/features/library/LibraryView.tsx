@@ -16,6 +16,10 @@ import { SeriesGraph } from '../../series/labeling';
 import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { useUserData } from '../../stores/userData';
+import { undatedShows, type WatchDates } from '../../lib/asAired';
+import { AsAiredDialog } from './AsAiredDialog';
+import { ShelvesDialog, type MisfiledShow } from './ShelvesDialog';
+import { WatchedList, type WatchedShow } from './WatchedList';
 
 interface LibraryViewProps {
   library: LibraryEntry[];
@@ -26,7 +30,13 @@ interface LibraryViewProps {
   retrySchedule: () => void;
 }
 
-type TabId = 'all' | LibraryStatus;
+type TabId = 'all' | 'watched' | LibraryStatus;
+
+/** The open "which did you watch as they aired" picker, and the import behind it, if any. */
+interface AsAiredPicker {
+  dates?: ReadonlyMap<number, WatchDates>;
+  onDone?: (undo: (() => void) | null) => void;
+}
 
 interface GroupedSeries {
   series: SeriesGraph;
@@ -37,12 +47,16 @@ interface GroupedSeries {
 }
 
 export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleError, retrySchedule }: LibraryViewProps) {
-  const [activeTab, setActiveTab] = useState<TabId>('all');
   const [sortOption, setSortOption] = useState<'my-score' | 'title' | 'recently-updated'>('recently-updated');
   // `?q=` seeds the box once so /library?q=... is linkable; typing after that is
   // local state and doesn't rewrite the URL.
+  // So do `?view=watched` and, with it, `?sort=aired` for the picker.
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
+  const [activeTab, setActiveTab] = useState<TabId>(() => (searchParams.get('view') === 'watched' ? 'watched' : 'all'));
+  const [asAired, setAsAired] = useState<AsAiredPicker | null>(() => (searchParams.get('sort') === 'aired' ? {} : null));
+  const [sortingShelves, setSortingShelves] = useState(false);
+  const malShelvesChecked = useUserData((s) => s.uiPrefs.malShelvesChecked);
 
   // Shared with the recommendation pipeline through the query cache, so the two
   // no longer resolve the same library independently.
@@ -68,8 +82,8 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
   // Ids AniList cannot resolve settle as `null` and stay settled.
   const scheduleIds = useMemo(() => new Set(animeList.map((a) => a.id)), [animeList]);
   const missingIds = useMemo(
-    () => library.map((l) => l.showId).filter((id) => !scheduleIds.has(id)),
-    [library, scheduleIds],
+    () => [...new Set([...library, ...logs].map((l) => l.showId))].filter((id) => !scheduleIds.has(id)),
+    [library, logs, scheduleIds],
   );
   const { media: resolvedMedia, pendingCount } = useMediaByIds(missingIds);
 
@@ -79,6 +93,64 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
     resolvedMedia.forEach(a => { dict[a.id] = a; });
     return dict;
   }, [resolvedMedia, animeList]);
+
+  const watchedShows = useMemo(() => {
+    const byShow = new Map<number, { episodes: number; scoreSum: number; scored: number; last: number }>();
+    for (const log of logs) {
+      let sum = byShow.get(log.showId);
+      if (!sum) byShow.set(log.showId, (sum = { episodes: 0, scoreSum: 0, scored: 0, last: 0 }));
+      sum.episodes++;
+      sum.last = Math.max(sum.last, log.watchedAt);
+      if (log.score !== null) {
+        sum.scoreSum += log.score;
+        sum.scored++;
+      }
+    }
+    const entries = new Map(library.map((e) => [e.showId, e]));
+    const ids = new Set(byShow.keys());
+    for (const entry of library) if (entry.status === 'completed') ids.add(entry.showId);
+    return [...ids].flatMap((id): WatchedShow[] => {
+      const anime = allAnimeDict[id];
+      if (!anime) return [];
+      const sum = byShow.get(id);
+      const entry = entries.get(id);
+      return [
+        {
+          anime,
+          episodes: sum?.episodes ?? anime.episodes ?? 0,
+          score: entry?.showScore ?? (sum && sum.scored > 0 ? sum.scoreSum / sum.scored : null),
+          updatedAt: Math.max(sum?.last ?? 0, entry?.updatedAt ?? 0),
+        },
+      ];
+    });
+  }, [library, logs, allAnimeDict]);
+
+  const displayWatched = useMemo(() => {
+    const term = search.toLowerCase();
+    return watchedShows
+      .filter((s) => displayTitle(s.anime).toLowerCase().includes(term))
+      .sort((a, b) =>
+        sortOption === 'my-score'
+          ? (b.score ?? 0) - (a.score ?? 0)
+          : sortOption === 'recently-updated'
+            ? b.updatedAt - a.updatedAt
+            : displayTitle(a.anime).localeCompare(displayTitle(b.anime)),
+      );
+  }, [watchedShows, search, sortOption]);
+
+  const undatedCount = useMemo(() => undatedShows(library, logs).length, [library, logs]);
+
+  const misfiled = useMemo(() => {
+    if (malShelvesChecked) return [];
+    const watched = new Map<number, number>();
+    for (const log of logs) watched.set(log.showId, (watched.get(log.showId) ?? 0) + 1);
+    return library.flatMap((entry): MisfiledShow[] => {
+      const count = watched.get(entry.showId) ?? 0;
+      if (count === 0 || entry.source !== 'mal_import' || entry.status !== 'plan_to_watch') return [];
+      const anime = allAnimeDict[entry.showId];
+      return [{ showId: entry.showId, anime, watched: count, finished: !!anime?.episodes && count >= anime.episodes }];
+    });
+  }, [library, logs, allAnimeDict, malShelvesChecked]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -105,15 +177,21 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
       );
       const undo = mergeImport(entries, result.logs);
       setImportResult({ imported: result.entries.length, failed: result.failed });
-      toast.success(`Imported ${result.entries.length} shows from MAL`, {
-        action: {
-          label: 'Undo',
-          onClick: () => {
-            undo();
-            setImportResult(null);
+      const announce = (undoPicks: (() => void) | null) =>
+        toast.success(`Imported ${result.entries.length} shows from MAL`, {
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              // Newest first: the import only takes back entries still as it wrote them.
+              undoPicks?.();
+              undo();
+              setImportResult(null);
+            },
           },
-        },
-      });
+        });
+      // The dialog blocks the toaster, so the Undo waits until it closes.
+      if (undatedShows(entries, result.logs).length > 0) setAsAired({ dates: result.dates, onDone: announce });
+      else announce(null);
     } catch (err) {
       console.error(err);
       setImportError(
@@ -211,6 +289,7 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
   const tabCounts = useMemo(() => {
     const counts: Record<TabId, number> = {
       all: groupedSeries.length,
+      watched: watchedShows.length,
       watching: 0,
       plan_to_watch: 0,
       stacking: 0,
@@ -220,7 +299,7 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
     };
     groupedSeries.forEach(g => { counts[g.derivedStatus]++; });
     return counts;
-  }, [groupedSeries]);
+  }, [groupedSeries, watchedShows]);
 
   const displaySeries = useMemo(() => {
     let result = groupedSeries;
@@ -240,6 +319,7 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
 
   const tabs: { id: TabId; label: string }[] = [
     { id: 'all', label: 'All' },
+    { id: 'watched', label: 'Everything watched' },
     ...LIBRARY_STATUS_ORDER.map((id) => ({ id, label: LIBRARY_STATUS_LABELS[id] })),
   ];
 
@@ -310,7 +390,19 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
         </div>
       )}
 
-      {/* All seven tabs plus search and sort only fit one row on a wide window. */}
+      {misfiled.length > 0 && !importing && (
+        <div className="flex flex-col gap-3 rounded-inner border border-warning-500/40 bg-warning-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-warning-300">
+            {misfiled.length} {misfiled.length === 1 ? "show you've watched is" : "shows you've watched are"} filed
+            under {LIBRARY_STATUS_LABELS.plan_to_watch}. An older import got that wrong.
+          </p>
+          <Button className="shrink-0" onClick={() => setSortingShelves(true)} disabled={pendingCount > 0}>
+            Sort them out
+          </Button>
+        </div>
+      )}
+
+      {/* All eight tabs plus search and sort only fit one row on a wide window. */}
       <div className="flex flex-col min-[1560px]:flex-row min-[1560px]:items-center justify-between gap-2 bg-surface-1 p-2 rounded-inner border border-edge">
         <div className="flex min-w-0 space-x-1 overflow-x-auto scrollbar-hide">
           {tabs.map(t => (
@@ -362,7 +454,25 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
         </div>
       )}
 
-      {displaySeries.length > 0 ? (
+      {activeTab === 'watched' && undatedCount > 0 && (
+        <div className="flex flex-col gap-3 rounded-inner border border-edge bg-surface-1 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-fg-muted">
+            {undatedCount} {undatedCount === 1 ? 'show has' : 'shows have'} no watch dates. Season recaps only count the
+            ones you watched as they aired.
+          </p>
+          <Button className="shrink-0" onClick={() => setAsAired({})}>
+            Choose shows
+          </Button>
+        </div>
+      )}
+
+      {activeTab === 'watched' && displayWatched.length > 0 ? (
+        <WatchedList shows={displayWatched} onSelect={handleAnimeSelect} />
+      ) : activeTab === 'watched' && watchedShows.length > 0 ? (
+        <div className="flex h-40 flex-col items-center justify-center rounded-inner border border-dashed border-edge bg-surface-1">
+          <p className="text-fg-muted">No shows match "{search}" here.</p>
+        </div>
+      ) : activeTab !== 'watched' && displaySeries.length > 0 ? (
         <div className="flex flex-col gap-3">
           {displaySeries.map(item => (
             <SeriesCard
@@ -402,6 +512,30 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
             Import from MAL
           </Button>
         </div>
+      )}
+
+      {asAired && (
+        <AsAiredDialog
+          library={library}
+          logs={logs}
+          media={allAnimeDict}
+          pendingCount={pendingCount}
+          dates={asAired.dates}
+          onClose={(undo) => {
+            setAsAired(null);
+            if (asAired.onDone) asAired.onDone(undo);
+            else if (undo) toast.success('Season recaps updated', { action: { label: 'Undo', onClick: undo } });
+          }}
+        />
+      )}
+      {sortingShelves && (
+        <ShelvesDialog
+          shows={misfiled}
+          onClose={(undo) => {
+            setSortingShelves(false);
+            if (undo) toast.success('Shows sorted', { action: { label: 'Undo', onClick: undo } });
+          }}
+        />
       )}
     </div>
   );

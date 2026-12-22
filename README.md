@@ -21,7 +21,7 @@ I made this for people who follow several shows a season and lose track of which
 - **Season and Search:** browse any season, past or announced, filter it by genre or streaming service, and search by title or genre.
 - **Season recap:** your top shows, hours watched, best episode and hot takes for any season you've logged, plus a picture to share. It's made on your device.
 - **Series pages:** seasons and films of a franchise in one place, with your episode ratings charted.
-- **Library:** everything you've watched, planned, shelved or dropped, grouped by series. "Stacking" is for shows you're saving to binge; you get told when they're ready.
+- **Library:** everything you've watched, planned, shelved or dropped, grouped by series. "Stacking" is for shows you're saving to binge; you get told when they're ready. "Everything watched" is one list of every show you've seen.
 - **Add to calendar:** open a show and download its remaining episodes as an `.ics` file for your calendar app. AniList only announces the next air time, so later episodes are weekly estimates.
 - Themes, a per-show delay for services that release late, and it can be installed as an app from browsers that support that.
 
@@ -29,7 +29,7 @@ I made this for people who follow several shows a season and lose track of which
 
 1. Open the site and pick the shows you're watching. It asks which episode you're up to.
 2. Tap a score when you finish an episode. That logs it.
-3. To bring a MyAnimeList history, export your anime list there as XML, then import the `.xml` or `.xml.gz` from the Library page.
+3. To bring a MyAnimeList history, export your anime list there as XML, then import the `.xml` or `.xml.gz` from the Library page. You're then asked which shows you watched as they aired; only those count in season recaps, since the list has no episode dates.
 
 ## Your data
 

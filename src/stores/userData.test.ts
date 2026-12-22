@@ -160,6 +160,17 @@ describe('mergeImport', () => {
   });
 });
 
+it('patchEntries undo hands the entries back to an import undo', () => {
+  const entry = { showId: 1, idMal: 1, status: 'completed' as const, showScore: null, source: 'mal_import' as const, updatedAt: 1 };
+  const undoImport = state().mergeImport([entry], []);
+  const undoPatch = state().patchEntries(new Map([[1, { watchedAsAired: true }], [99, { watchedAsAired: true }]]));
+  expect(state().library[1].watchedAsAired).toBe(true);
+  expect(state().library[99]).toBeUndefined();
+  undoPatch();
+  undoImport();
+  expect(state().library[1]).toBeUndefined();
+});
+
 describe('log actions', () => {
   it('setLogsBulk upserts by key so re-imports repair scores', () => {
     state().logEpisode(1, 1, null);

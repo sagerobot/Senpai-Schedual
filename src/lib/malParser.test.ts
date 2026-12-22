@@ -31,6 +31,8 @@ describe('parseMalXml', () => {
         <series_type>TV</series_type>
         <series_episodes>26</series_episodes>
         <my_watched_episodes>26</my_watched_episodes>
+        <my_start_date>2019-04-06</my_start_date>
+        <my_finish_date>0000-00-00</my_finish_date>
         <my_score>9</my_score>
         <my_status>Completed</my_status>
         <update_on_import>0</update_on_import>
@@ -38,7 +40,13 @@ describe('parseMalXml', () => {
     );
 
     expect(parseMalXml(xml)).toEqual([
-      { series_animedb_id: 1, my_status: 2, my_score: 9, my_watched_episodes: 26 },
+      {
+        series_animedb_id: 1,
+        my_status: 2,
+        my_score: 9,
+        my_watched_episodes: 26,
+        watched: { start: new Date(2019, 3, 6).getTime(), finish: null },
+      },
     ]);
   });
 
@@ -93,6 +101,7 @@ describe('parseMalXml', () => {
       my_status: 0,
       my_score: 0,
       my_watched_episodes: 0,
+      watched: { start: null, finish: null },
     });
   });
 
