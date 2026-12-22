@@ -380,12 +380,12 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
               ))}
             </div>
 
-            <div className="flex items-center gap-2 h-11">
+            <div className="@container flex items-center gap-2 h-11">
               <button
                 type="button"
                 onClick={() => onLog(item.anime.id, nextUnwatched, null)}
                 aria-label={`Mark episode ${disp(item.anime.id, nextUnwatched)} watched without a score`}
-                className="shrink-0 h-full px-2.5 flex items-center justify-center rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-caption font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover transition-colors"
+                className="shrink-0 h-full px-2 flex items-center justify-center rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-caption font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover transition-colors"
               >
                 Watched only
               </button>
@@ -395,9 +395,10 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                   href={watchLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="min-w-0 flex-1 h-full px-2 flex items-center justify-center gap-1.5 rounded-control text-label font-bold text-fg-inverse transition-all shadow-e2 bg-gradient-to-b from-hero-grad-from to-hero-grad-to hover:brightness-110"
+                  className="min-w-0 flex-1 h-full px-1 flex items-center justify-center gap-1 rounded-control text-label font-bold text-fg-inverse transition-all shadow-e2 bg-gradient-to-b from-hero-grad-from to-hero-grad-to hover:brightness-110"
                 >
-                  <Play className="w-4 h-4 shrink-0 fill-current" aria-hidden="true" />
+                  {/* The narrowest cards give the icon's room to a four-digit episode number. */}
+                  <Play className="hidden w-3.5 h-3.5 shrink-0 fill-current @min-[255px]:block" aria-hidden="true" />
                   <span className="truncate">
                     {watchCta({ episode: disp(item.anime.id, nextUnwatched), started: item.watched.length > 0 })}
                   </span>

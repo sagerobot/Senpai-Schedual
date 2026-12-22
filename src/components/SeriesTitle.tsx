@@ -20,7 +20,7 @@ export function SeriesTitle({ showId, fallbackTitle }: { showId: number; fallbac
   return (
     <span className="flex flex-col">
       <span className="line-clamp-2">{graph.title}</span>
-      <span className="mt-1 line-clamp-1 text-xs font-medium text-accent-400">{entry.seasonLabel}</span>
+      <span className="mt-1 line-clamp-1 text-xs font-medium text-fg-inverse/80">{entry.seasonLabel}</span>
     </span>
   );
 }
