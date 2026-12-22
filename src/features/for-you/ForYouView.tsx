@@ -4,7 +4,7 @@ import { AnimeMedia, LibraryEntry } from '../../types';
 import { useRecommendations } from '../../hooks/useRecommendations';
 import { AnimeCard } from '../../components/AnimeCard';
 import { motion, AnimatePresence } from 'motion/react';
-import { Loader2, Sparkles, X, Filter, Moon, PowerOff, AlertTriangle } from 'lucide-react';
+import { Loader2, Sparkles, X, Filter, AlertTriangle } from 'lucide-react';
 import { displayTitle } from '../../lib/displayTitle';
 import { cn } from '../../lib/utils';
 import { Button } from '../../components/ui/Button';
@@ -65,30 +65,6 @@ export function ForYouView({ library, onAnimeSelect }: ForYouViewProps) {
         >
           Go to your Library
         </Link>
-      </div>
-    );
-  }
-
-  if (recommendations.length === 0 && status === 'resting') {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-4 text-center">
-        <Moon className="h-12 w-12 text-accent-400/60" />
-        <h1 className="text-xl font-bold text-fg-secondary">AI recommendations are resting — back tomorrow</h1>
-        <p className="max-w-md text-sm text-fg-faint">
-          The daily AI budget is spent. Your recommendations will refresh when it resets.
-        </p>
-      </div>
-    );
-  }
-
-  if (recommendations.length === 0 && status === 'no_key') {
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-4 text-center">
-        <PowerOff className="h-12 w-12 text-fg-faint" />
-        <h1 className="text-xl font-bold text-fg-secondary">AI features are off in this deployment</h1>
-        <p className="max-w-md text-sm text-fg-faint">
-          This server is running without an AI key, so recommendations can't be generated.
-        </p>
       </div>
     );
   }

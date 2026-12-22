@@ -76,6 +76,56 @@ describe('POST /api/generate-summary', () => {
   });
 });
 
+describe('POST /api/recommendations', () => {
+  const rec = (id: number, rating: number) => ({
+    rating,
+    mediaRecommendation: { id, title: { english: `Pick ${id}`, userPreferred: null }, isAdult: false },
+  });
+  const source = (id: number, title: string, nodes: unknown[]) => ({
+    id,
+    title: { english: title, userPreferred: null },
+    recommendations: { nodes },
+  });
+
+  it('explains each pick from the ratings behind it, strongest first, without a key or Gemini', async () => {
+    vi.stubEnv('GEMINI_API_KEY', '');
+    anilist.mockReturnValue(
+      Response.json({
+        data: {
+          Page: {
+            media: [
+              source(1, 'Weak Link', [rec(10, 2)]),
+              source(2, 'Strong Link', [rec(10, 500), rec(99, 500)]),
+              source(3, 'Disliked', [rec(11, 5)]),
+            ],
+          },
+        },
+      }),
+    );
+
+    const res = await post(
+      'recommendations',
+      JSON.stringify({
+        libraryIds: [1, 2, 3, 99],
+        topEntries: [
+          { showId: 1, showScore: 9 },
+          { showId: 2, showScore: 25 / 3 },
+          { showId: 3, showScore: 4 },
+        ],
+        notInterestedIds: [],
+      }),
+    );
+    vi.stubEnv('GEMINI_API_KEY', 'test-key');
+
+    const { data } = await res.json();
+    expect(data.recommendations.map((r: { show: { id: number }; reason: string }) => [r.show.id, r.reason])).toEqual([
+      [10, 'Because you rated Strong Link 8.3 and Weak Link 9'],
+      [11, 'Fans of Disliked recommend this'],
+    ]);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+});
+
 it('answers a malformed body in the envelope, not as an HTML page', async () => {
   const res = await post('generate-summary', '{nope');
   expect(res.status).toBe(400);

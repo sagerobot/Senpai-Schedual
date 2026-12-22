@@ -1,7 +1,7 @@
 /**
  * In-memory daily AI-call budget. Two buckets:
  *  - "grounded": Google-Search-grounded Gemini calls (community vibe) — expensive.
- *  - "text": plain text Gemini calls (summaries + recommendation reasons) — cheap.
+ *  - "text": plain text Gemini calls (summaries) — cheap.
  *
  * Counters reset at UTC midnight. Reset-on-restart is acceptable: this is a
  * spend *bound*, not an accounting system; per-IP rate limits hold underneath.

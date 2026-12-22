@@ -21,7 +21,7 @@ interface RecState {
   notInterestedIds: number[];
 }
 
-export type RecommendationsStatus = 'idle' | 'loading' | 'ok' | 'no_key' | 'resting' | 'error';
+export type RecommendationsStatus = 'idle' | 'loading' | 'ok' | 'error';
 
 /**
  * The wire shape of a recommended show (the field set of the server's
@@ -187,7 +187,7 @@ export function useRecommendations(library: LibraryEntry[]) {
         setStatus('ok');
       } else {
         // Keep whatever is cached; only the status changes.
-        setStatus(result.kind);
+        setStatus('error');
         if (result.kind === 'error') setErrorMessage(result.message);
       }
     } finally {

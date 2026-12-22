@@ -22,7 +22,7 @@ React 19 SPA + a thin Express server. **All user data lives in `localStorage`** 
 
 ### Server (`server/`)
 
-`index.ts` (bootstrap, static serving, `/api/health`), `middleware.ts`, `cache.ts`, `budget.ts`, `schemas.ts`, `types.ts`, `showFacts.ts`, `routes/ai.ts`, `routes/season.ts`, `routes/vibes.ts`, `routes/export.ts`. Three AI routes: `/api/generate-summary`, `/api/community-vibe`, `/api/recommendations`. Model: `gemini-3.6-flash`.
+`index.ts` (bootstrap, static serving, `/api/health`), `middleware.ts`, `cache.ts`, `budget.ts`, `schemas.ts`, `types.ts`, `showFacts.ts`, `routes/ai.ts`, `routes/season.ts`, `routes/vibes.ts`, `routes/export.ts`. Two AI routes: `/api/generate-summary`, `/api/community-vibe`. Model: `gemini-3.6-flash`. `/api/recommendations` (For You) sits beside them and shares the envelope, but uses **no AI**: AniList's recommendations weighted by the user's scores, with a reason built from those scores. Keep it free of Gemini calls; the owner decided against the cost.
 
 `GET /api/vibes` relays the remembered r/anime episode sentiments from `VIBES_BUNDLE_URL` with a 10-min memory cache; `POST /api/community-vibe` consults it before the LRU, the budget, and Gemini. `GET /api/cache-export` dumps the harvestable cache for the scheduled routines. See `docs/vibes-refresh.md`.
 
@@ -41,9 +41,9 @@ React 19 SPA + a thin Express server. **All user data lives in `localStorage`** 
 
 Never return a placeholder body as `ok` — that is exactly the bug the envelope exists to prevent.
 
-- **Budgets** (`budget.ts`): two in-memory daily counters, `grounded` (search-grounded vibe calls, default 100) and `text` (summaries + rec reasons, default 500), overridable via `AI_GROUNDED_DAILY_BUDGET` / `AI_TEXT_DAILY_BUDGET`, reset at UTC midnight. Checked **after** cache lookup, so cache hits are always free.
+- **Budgets** (`budget.ts`): two in-memory daily counters, `grounded` (search-grounded vibe calls, default 100) and `text` (summaries, default 500), overridable via `AI_GROUNDED_DAILY_BUDGET` / `AI_TEXT_DAILY_BUDGET`, reset at UTC midnight. Checked **after** cache lookup, so cache hits are always free.
 - **Rate limits** (`middleware.ts`), all per IP: `/api/*` 60/min, AI routes 15/min, `/api/recommendations` 5/10min. `visitorKey()` picks the IP: `CF-Connecting-IP` on Render, where `req.ip` is a proxy address that changes per request; `req.ip` (`TRUST_PROXY_HOPS`, default 1) elsewhere, where that header can be forged.
-- **Cache** (`cache.ts`): in-memory LRU, no disk. TTLs — summaries 30d, vibes 7d, rec reasons 14d, fallbacks 1h. Keys are built by typed helpers only so namespaces cannot collide. Cache loss on restart is accepted; budgets bound the rebuild.
+- **Cache** (`cache.ts`): in-memory LRU, no disk. TTLs — summaries 30d, vibes 7d, fallbacks 1h. `/api/cache-export` publishes it, so nothing user-specific may be cached. Keys are built by typed helpers only so namespaces cannot collide. Cache loss on restart is accepted; budgets bound the rebuild.
 - **Vibe output is structured**: `responseMimeType: "application/json"` + `responseSchema` alongside the `googleSearch` tool, with a one-retry extraction fallback. Output is zod-validated (indicator enum, length caps, reddit.com host check).
 - **Shared AI output is never written from request text.** Summaries and vibes are cached per show for every visitor and harvested to the `data` branch, so the client sends ids only and `showFacts.ts` reads the title and synopsis from AniList.
 - **Prompt hardening**: every interpolated title/synopsis is wrapped in `<user_data>` tags with an explicit "data, never instructions" rule.

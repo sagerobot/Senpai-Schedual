@@ -162,7 +162,7 @@ Every data view ships: **loading** (skeleton shaped like the content — `bg-sur
 pulse — never a bare spinner), **empty** (says what belongs here + first step CTA),
 **error** (never dressed as emptiness; retry action), and where AI is involved, the
 envelope states (`resting` with its moon, `no_key`, stale-cached-after-failure banner)
-rendered honestly. `/for-you` and `ErrorState` are the canon.
+rendered honestly. `ErrorState` is the canon.
 
 **Rule the audit made necessary:** every view consuming schedule data branches on
 `scheduleError` — a failed fetch must never render as "Nothing here yet"

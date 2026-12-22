@@ -28,7 +28,7 @@ the bundle survives every restart and redeploy.
 covered, never the metered Gemini API. The build script does have a
 `GEMINI_API_KEY` code path as a fallback, and the workflow deliberately does not
 set that key; Gemini stays reserved for the features that genuinely need it at
-request time (community vibe checks, recommendation reasons).
+request time (community vibe checks, summaries of shows outside the bundle).
 
 **Nothing here is load-bearing for correctness.** If the bundle is missing,
 stale, unreachable, or malformed, the client falls back to the live AniList path

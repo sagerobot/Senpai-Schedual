@@ -14,7 +14,7 @@ import { StepDots, StepFooter } from './StepChrome';
 /**
  * Checked against the components they describe: the drop window is two days
  * (never "today" — design-language §16), and For You is "starts learning",
- * never a promise, because it needs scored episodes and the AI can be resting.
+ * never a promise, because it needs scored episodes.
  */
 const SLIDES = [
   {

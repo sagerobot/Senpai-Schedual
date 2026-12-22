@@ -43,7 +43,7 @@ Everything you track lives in your browser's local storage. There is no copy on 
 
 - Air times come from AniList. Breaks and delays show up when AniList knows about them.
 - There is no sync between devices, only export and import.
-- For You, AI summaries and the r/anime "community pulse" need a Gemini API key on the server. Everything else works without one.
+- AI summaries and the r/anime "community pulse" need a Gemini API key on the server. Everything else works without one.
 - AI text can be wrong. The community pulse is a machine summary of public r/anime threads.
 - Watch links are the ones AniList lists, and may not be available in your country.
 
@@ -77,7 +77,7 @@ All optional. [`.env.example`](.env.example) describes the rest.
 | --- | --- | --- |
 | `GEMINI_API_KEY` | none | Turns on the AI features. It stays on the server |
 | `AI_GROUNDED_DAILY_BUDGET` | `100` | Community pulse lookups per day. These use Google Search and are the ones that can cost real money |
-| `AI_TEXT_DAILY_BUDGET` | `500` | Summary and recommendation calls per day |
+| `AI_TEXT_DAILY_BUDGET` | `500` | Summary calls per day |
 | `PORT` | `3000` | Port to listen on |
 | `TRUST_PROXY_HOPS` | `1` | How many proxies sit in front, so rate limits apply per visitor. Not needed on Render |
 

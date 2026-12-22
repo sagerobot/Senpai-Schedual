@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { LRUCache } from "lru-cache";
 import type { VibeData } from "./schemas";
 
@@ -23,7 +22,6 @@ const DAY = 24 * HOUR;
 const TTL = {
   summary: 30 * DAY,
   vibe: 7 * DAY,
-  recReason: 14 * DAY,
   fallback: 1 * HOUR, // negative/fallback entries — retry-able soon, never hammered
 } as const;
 
@@ -43,11 +41,6 @@ function read(key: string): string | VibeData | undefined {
 
 function write(key: string, value: string | VibeData, ttl: number, fallback = false): void {
   cache.set(key, { value, storedAt: Date.now(), fallback }, { ttl });
-}
-
-/** Short stable hash of the joined basedOn titles. */
-function basedOnHash(basedOn: string[]): string {
-  return createHash("sha1").update(basedOn.join("|")).digest("hex").slice(0, 10);
 }
 
 // --- summaries -------------------------------------------------------------
@@ -76,26 +69,6 @@ export function setVibe(
   write(`vibe:${showId}:${episodeNumber}`, data, fallback ? TTL.fallback : TTL.vibe, fallback);
 }
 
-// --- recommendation reasons ------------------------------------------------
-
-export function getRecReason(showId: number, basedOn: string[]): string | undefined {
-  return read(`rec:${showId}:${basedOnHash(basedOn)}`) as string | undefined;
-}
-
-export function setRecReason(showId: number, basedOn: string[], reason: string): void {
-  write(`rec:${showId}:${basedOnHash(basedOn)}`, reason, TTL.recReason);
-}
-
-/** Fallback reasons (Gemini failed or budget exhausted) — cached briefly so
- * failures don't re-hit Gemini on every request, but recover within an hour. */
-export function getRecReasonFallback(showId: number, basedOn: string[]): string | undefined {
-  return read(`fallback:rec:${showId}:${basedOnHash(basedOn)}`) as string | undefined;
-}
-
-export function setRecReasonFallback(showId: number, basedOn: string[], reason: string): void {
-  write(`fallback:rec:${showId}:${basedOnHash(basedOn)}`, reason, TTL.fallback);
-}
-
 // --- harvest ---------------------------------------------------------------
 
 export interface ExportedEntry {
@@ -105,28 +78,21 @@ export interface ExportedEntry {
   storedAt: string;
 }
 
-/** Namespaces worth persisting to the `data` branch. */
-const EXPORTABLE_PREFIXES = ["summary:", "vibe:"] as const;
-
 /**
  * Everything a visitor's live request paid for that is worth keeping forever.
  *
- * Two exclusions, both deliberate:
+ * **Fallback entries are skipped**, which for vibes means "no discussion thread
+ * found". The routine folds harvested vibes in as *settled*, and a just-aired
+ * episode whose thread does not exist yet would then be frozen as permanently
+ * thread-less. Not-found is only ever established by the hourly routine, which
+ * knows when the episode aired.
  *
- * - **Recommendation reasons are skipped.** They are keyed by a hash of one
- *   user's top-rated titles, so they are neither shared nor reusable, and they
- *   are the one namespace shaped by private data.
- * - **Fallback entries are skipped**, which for vibes means "no discussion
- *   thread found". The routine folds harvested vibes in as *settled*, and a
- *   just-aired episode whose thread does not exist yet would then be frozen as
- *   permanently thread-less. Not-found is only ever established by the hourly
- *   routine, which knows when the episode aired.
+ * Nothing user-specific may enter this cache: the export is public.
  */
 export function exportableEntries(): ExportedEntry[] {
   const out: ExportedEntry[] = [];
   for (const [key, entry] of cache.entries()) {
     if (entry.fallback) continue;
-    if (!EXPORTABLE_PREFIXES.some((prefix) => key.startsWith(prefix))) continue;
     out.push({ key, value: entry.value, storedAt: new Date(entry.storedAt).toISOString() });
   }
   return out;

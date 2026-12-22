@@ -110,7 +110,7 @@ export const flagLimiter = rateLimit({
   keyGenerator: visitorKey,
 });
 
-/** /api/recommendations (the Gemini fan-out route): 5 req/10min/IP. */
+/** /api/recommendations (an uncached AniList query from the server's own address): 5 req/10min/IP. */
 export const recommendationsLimiter = rateLimit({
   windowMs: 600_000,
   limit: 5,

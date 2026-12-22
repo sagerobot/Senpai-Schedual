@@ -361,9 +361,7 @@ summary — lands in the server's in-memory cache and would die with the process
 the `data` branch (see docs/season-refresh.md). Anything ever paid for is paid
 for once.
 
-The export deliberately omits two things: recommendation reasons, which are
-keyed off one user's library and are the only namespace shaped by private data;
-and negative/fallback entries, because "no thread found" for an episode that
+The export deliberately omits negative/fallback entries, because "no thread found" for an episode that
 aired an hour ago would otherwise be harvested, settled, and frozen as
 permanently thread-less. Not-found is established by the hourly pipeline alone,
 which knows when the episode aired.

@@ -2,16 +2,7 @@ import { ApiError, GoogleGenAI, Type } from "@google/genai";
 import { Router, type Response } from "express";
 import { isRedditUrl, isVibeServable, redditSearchUrl, vibePayload } from "../../src/lib/vibesFile";
 import { isExhausted, secondsToUtcMidnight, tryConsume } from "../budget";
-import {
-  getRecReason,
-  getRecReasonFallback,
-  getSummary,
-  getVibe,
-  setRecReason,
-  setRecReasonFallback,
-  setSummary,
-  setVibe,
-} from "../cache";
+import { getSummary, getVibe, setSummary, setVibe } from "../cache";
 import { aiLimiter, recommendationsLimiter } from "../middleware";
 import {
   firstIssueMessage,
@@ -67,12 +58,6 @@ function makeGemini(apiKey: string): GoogleGenAI {
 
 function isClientError(err: unknown): boolean {
   return err instanceof ApiError && err.status >= 400 && err.status < 500;
-}
-
-function chunk<T>(items: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
-  return out;
 }
 
 /** `null` when AniList can't answer; the caller reports it and spends no budget. */
@@ -284,7 +269,8 @@ Return the result STRICTLY as a JSON object matching this schema, DO NOT wrap it
 });
 
 // ---------------------------------------------------------------------------
-// POST /api/recommendations
+// POST /api/recommendations — no AI: AniList's own recommendations, weighted
+// by the visitor's scores. Needs no key and spends no budget.
 // ---------------------------------------------------------------------------
 
 const RECOMMENDATIONS_QUERY = `
@@ -341,14 +327,28 @@ interface AniListRecResponse {
   } | null;
 }
 
+interface RecSource {
+  title: string;
+  /** The visitor's 0-10 score; an average when they rated by episode or season. */
+  score: number;
+  /** How much this show contributed to the candidate's rank. */
+  weight: number;
+}
+
+/** Below this, "because you rated it" is no argument for watching something. */
+const LIKED_SCORE = 7;
+
+function recReason(sources: RecSource[]): string {
+  const liked = sources.filter((s) => s.score >= LIKED_SCORE).slice(0, 2);
+  if (liked.length === 0) return `Fans of ${sources[0].title} recommend this`;
+  return `Because you rated ${liked.map((s) => `${s.title} ${Number(s.score.toFixed(1))}`).join(" and ")}`;
+}
+
 aiRouter.post("/recommendations", aiLimiter, recommendationsLimiter, async (req, res) => {
   try {
     const parsed = recommendationsInputSchema.safeParse(req.body);
     if (!parsed.success) return badRequest(res, firstIssueMessage(parsed.error));
     const { libraryIds, topEntries, notInterestedIds } = parsed.data;
-
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) return noKey(res);
 
     // Step 1: Fetch recommendations from AniList for the top entries
     let anilistData: AniListRecResponse;
@@ -378,7 +378,7 @@ aiRouter.post("/recommendations", aiLimiter, recommendationsLimiter, async (req,
     // candidate_score = sum over sources of (my_score_for_source / 10) * Math.log(1 + rec_vote_count)
     const librarySet = new Set(libraryIds);
     const notInterestedSet = new Set(notInterestedIds);
-    const candidates = new Map<number, { score: number; show: RecShow; basedOn: string[] }>();
+    const candidates = new Map<number, { score: number; show: RecShow; sources: RecSource[] }>();
 
     for (const media of mediaList) {
       const sourceEntry = topEntries.find((e) => e.showId === media.id);
@@ -400,77 +400,24 @@ aiRouter.post("/recommendations", aiLimiter, recommendationsLimiter, async (req,
 
         let cand = candidates.get(recMedia.id);
         if (!cand) {
-          cand = { score: 0, show: recMedia, basedOn: [] };
+          cand = { score: 0, show: recMedia, sources: [] };
           candidates.set(recMedia.id, cand);
         }
         cand.score += candidateScore;
-        if (!cand.basedOn.includes(sourceTitle)) {
-          cand.basedOn.push(sourceTitle);
-        }
+        cand.sources.push({ title: sourceTitle, score: sourceScore, weight: candidateScore });
       }
     }
 
-    // Step 3: Take top 12
-    const sortedCandidates = [...candidates.values()]
+    // Step 3: Take top 12, each explained by the shows that counted most
+    const recommendations = [...candidates.values()]
       .sort((a, b) => b.score - a.score)
-      .slice(0, 12);
+      .slice(0, 12)
+      .map(({ show, score, sources }) => {
+        sources.sort((a, b) => b.weight - a.weight);
+        return { show, score, reason: recReason(sources), basedOn: sources.map((s) => s.title) };
+      });
 
-    // Step 4: Generate reasons with Gemini — cache-first, budget-checked, in
-    // sequential chunks of 4 (never a 12-way parallel fan-out).
-    const needsGeneration = sortedCandidates.some(
-      (cand) =>
-        getRecReason(cand.show.id, cand.basedOn) === undefined &&
-        getRecReasonFallback(cand.show.id, cand.basedOn) === undefined,
-    );
-    if (needsGeneration && isExhausted("text")) return resting(res);
-
-    const ai = makeGemini(apiKey);
-    let usedGemini = false;
-    const finalRecs: { show: RecShow; score: number; reason: string; basedOn: string[] }[] = [];
-
-    for (const group of chunk(sortedCandidates, 4)) {
-      const results = await Promise.all(
-        group.map(async (cand) => {
-          const showId = cand.show.id;
-          const cachedReason =
-            getRecReason(showId, cand.basedOn) ?? getRecReasonFallback(showId, cand.basedOn);
-          if (cachedReason !== undefined) {
-            return { show: cand.show, score: cand.score, reason: cachedReason, basedOn: cand.basedOn };
-          }
-
-          const fallbackReason = `Because you enjoyed ${cand.basedOn[0] ?? "your top-rated shows"}`;
-          if (!tryConsume("text")) {
-            setRecReasonFallback(showId, cand.basedOn, fallbackReason);
-            return { show: cand.show, score: cand.score, reason: fallbackReason, basedOn: cand.basedOn };
-          }
-
-          usedGemini = true;
-          try {
-            const prompt = `You are an anime recommendation engine. Show titles below appear between <user_data> tags. ${USER_DATA_RULE} A user is being recommended <user_data>${displayTitle(cand.show.title, showId)}</user_data>. They are recommended this because they highly rated these shows: <user_data>${cand.basedOn.join(", ")}</user_data>.
-Write EXACTLY ONE short sentence explaining why they would like this new show based on what those source shows have in common with it. Keep it spoiler-free, simple, and direct. Example: "Because you rated Frieren 9 — shares its quiet, melancholic adventure pacing."
-Do not use quotes. Make it conversational.`;
-
-            const response = await ai.models.generateContent({
-              model: GEMINI_MODEL,
-              contents: prompt,
-            });
-            const reason = response.text?.trim();
-            if (!reason) throw new Error("Empty reason from Gemini");
-
-            setRecReason(showId, cand.basedOn, reason);
-            return { show: cand.show, score: cand.score, reason, basedOn: cand.basedOn };
-          } catch (err) {
-            console.error(`Rec reason generation failed for show ${showId}:`, err);
-            // Cache the fallback briefly so failures don't re-hit Gemini every request.
-            setRecReasonFallback(showId, cand.basedOn, fallbackReason);
-            return { show: cand.show, score: cand.score, reason: fallbackReason, basedOn: cand.basedOn };
-          }
-        }),
-      );
-      finalRecs.push(...results);
-    }
-
-    ok(res, !usedGemini, { recommendations: finalRecs });
+    ok(res, false, { recommendations });
   } catch (err) {
     console.error("Recommendations failed:", err);
     upstreamError(res, "Recommendation generation failed");

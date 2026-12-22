@@ -14,9 +14,7 @@ import { exportableFlags } from "./flags";
  *
  * No auth. Everything here is machine-generated commentary on public catalogue
  * data — AI summaries of public synopses, and sentiment readings of public
- * reddit threads. Nothing is user-specific, and `exportableEntries` is where
- * that is enforced rather than assumed: recommendation reasons, the one
- * namespace keyed off a private library, never leave this process.
+ * reddit threads. Nothing user-specific is ever cached (server/cache.ts).
  *
  * The dedicated limiter is about cost, not secrecy: this response can be a few
  * megabytes, and it exists to be read a few times a day.
