@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { memo, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import {
   ALSO_AIRING_CARD_HEIGHT,
   ALSO_AIRING_CARD_WIDTH,
@@ -8,6 +8,7 @@ import {
   AlsoAiringCard,
   type AlsoAiringCardProps,
 } from '../../components/AlsoAiringCard';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { computePulse, type AlsoAiringEntry, type AlsoAiringRow } from '../../lib/alsoAiring';
 import { DUR, EASE_SWAP } from '../../lib/motion';
 import { cn } from '../../lib/utils';
@@ -69,25 +70,10 @@ function AlsoAiringSection({ row, onOpen, onLog, onAdopt, onPlan }: AlsoAiringPr
   );
 }
 
-function useCardWidth(): number {
-  const query = () =>
-    typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? true : window.matchMedia(SM_QUERY).matches;
-  const [wide, setWide] = useState(query);
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia(SM_QUERY);
-    const sync = () => setWide(mq.matches);
-    sync();
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
-  }, []);
-  return wide ? ALSO_AIRING_CARD_WIDTH : ALSO_AIRING_CARD_WIDTH_NARROW;
-}
-
 function Pager({ row, handlers }: { row: AlsoAiringRow; handlers: Handlers }) {
   const { entries, nowIndex } = row;
   const reduceMotion = useReducedMotion();
-  const cardWidth = useCardWidth();
+  const cardWidth = useMediaQuery(SM_QUERY) ? ALSO_AIRING_CARD_WIDTH : ALSO_AIRING_CARD_WIDTH_NARROW;
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(0);
   // null until the user pages: before that the row follows the NOW line.

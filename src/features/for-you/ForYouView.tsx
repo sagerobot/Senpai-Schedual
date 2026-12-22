@@ -12,7 +12,8 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { PageTip } from '../../components/PageTip';
 import { Tooltip } from '../../components/ui/Tooltip';
 
-const REC_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6';
+/** 210px is what a title and its reason need; a laptop fits four. */
+const REC_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]';
 
 interface ForYouViewProps {
   library: LibraryEntry[];

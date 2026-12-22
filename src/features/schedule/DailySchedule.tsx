@@ -5,8 +5,9 @@ import { SeriesTitle } from '../../components/SeriesTitle';
 import { UpNextDeck } from '../../components/UpNextDeck';
 import { PageTip } from '../../components/PageTip';
 import { WelcomeHero, useWelcomeHeroVisible } from '../../components/WelcomeHero';
-import { Search, SearchX, Film, Loader2, X } from 'lucide-react';
+import { ChevronDown, Search, SearchX, Film, Loader2, X } from 'lucide-react';
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import { airsThisWeek } from '../../lib/airDate';
@@ -22,6 +23,7 @@ import { WeekRuler } from './WeekRuler';
 import { summarizeWeek } from './weekSummary';
 import { STREAMING_SITES } from '../../lib/watchLinks';
 import { useGuestPremieres } from '../../hooks/useGuestPremieres';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useUpNext } from '../../hooks/useUpNext';
 import { useUserData } from '../../stores/userData';
 import { Button } from '../../components/ui/Button';
@@ -39,6 +41,11 @@ interface DailyScheduleProps {
   /** More schedule pages are still streaming in behind the first paint. */
   isStreaming?: boolean;
 }
+
+/** Below Tailwind's `sm`: a week of posters is some twenty screens tall there. */
+const PHONE_QUERY = '(max-width: 639px)';
+/** Days with shows that a phone always lays out; the rest fold to their heading. */
+const OPEN_DAYS_ON_PHONE = 2;
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -297,7 +304,20 @@ export function DailySchedule({
     [schedule, orderedDays, favorites, stacking, logs],
   );
 
+  // A search or Mine is already a short list, and folding would hide its hits.
+  const foldDays = useMediaQuery(PHONE_QUERY) && term === '' && !mineOnly;
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set());
+  const alwaysOpen = orderedDays.filter((day) => schedule[day].length > 0).slice(0, OPEN_DAYS_ON_PHONE);
+  const toggleDay = (day: string) =>
+    setUnfolded((current) => {
+      const next = new Set(current);
+      if (!next.delete(day)) next.add(day);
+      return next;
+    });
+
   const jumpToDay = useCallback((day: string) => {
+    // Opened before the scroll, so there is a section to land on.
+    flushSync(() => setUnfolded((current) => new Set(current).add(day)));
     const target = document.getElementById(`schedule-day-${day}`);
     if (!target || typeof target.scrollIntoView !== 'function') return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -556,10 +576,13 @@ export function DailySchedule({
         </div>
       )}
 
-      <div className="space-y-12">
+      <div className={foldDays ? 'space-y-4' : 'space-y-12'}>
         {orderedDays.map(day => {
           const shows = schedule[day];
           if (shows.length === 0) return null;
+          const foldable = foldDays && !alwaysOpen.includes(day);
+          const open = !foldable || unfolded.has(day);
+          const label = day === DAYS[todayIndex] ? 'Today' : day;
 
           return (
             // scroll-mt clears the sticky mobile header the ruler's jump would
@@ -569,23 +592,43 @@ export function DailySchedule({
               id={`schedule-day-${day}`}
               className="scroll-mt-20 space-y-4 md:scroll-mt-6"
             >
-              <div className="flex items-center space-x-3">
-                <h3 className="text-xl font-bold text-fg">
-                  {day === DAYS[todayIndex] ? 'Today' : day}
+              {foldable ? (
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggleDay(day)}
+                    className="flex min-h-14 w-full items-center gap-3 rounded-inner border border-edge bg-surface-1 px-4 text-left transition-colors hover:border-edge-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="text-lg font-bold text-fg">{label}</span>
+                    <span className="ml-auto font-sans text-sm font-normal text-fg-muted">
+                      {shows.length} show{shows.length === 1 ? '' : 's'}
+                    </span>
+                    <ChevronDown
+                      className={cn('h-5 w-5 text-fg-muted transition-transform motion-reduce:transition-none', open && 'rotate-180')}
+                      aria-hidden="true"
+                    />
+                  </button>
                 </h3>
-                <div className="h-px flex-1 bg-edge" />
-              </div>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 sm:gap-6">
-                {shows.map(anime => (
-                  <AnimeCard
-                    key={anime.id}
-                    anime={anime}
-                    titleOverride={<SeriesTitle showId={anime.id} fallbackTitle={displayTitle(anime)} />}
-                    onClick={onAnimeSelect}
-                    showCountdown={false}
-                  />
-                ))}
-              </div>
+              ) : (
+                <div className="flex items-center space-x-3">
+                  <h3 className="text-xl font-bold text-fg">{label}</h3>
+                  <div className="h-px flex-1 bg-edge" />
+                </div>
+              )}
+              {open && (
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 sm:gap-6">
+                  {shows.map(anime => (
+                    <AnimeCard
+                      key={anime.id}
+                      anime={anime}
+                      titleOverride={<SeriesTitle showId={anime.id} fallbackTitle={displayTitle(anime)} />}
+                      onClick={onAnimeSelect}
+                      showCountdown={false}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}

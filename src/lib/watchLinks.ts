@@ -28,6 +28,11 @@ function matches(link: ExternalLink, site: string): boolean {
   return link.site.toLowerCase().includes(site.toLowerCase());
 }
 
+/** Can this be watched on `site`? */
+export function hasWatchSite(links: readonly ExternalLink[] | null | undefined, site: string): boolean {
+  return links?.some((link) => matches(link, site)) ?? false;
+}
+
 /**
  * The one watch-link picker. This replaces the divergent inline copies that
  * used to live in every card component — same site list, but matched in

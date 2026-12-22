@@ -18,7 +18,7 @@ I made this for people who follow several shows a season and lose track of which
 
 - **Schedule:** the coming week by day, in local time, with countdowns. Episodes of your shows stay at the top for two days after they air.
 - **Watching:** how far behind you are on each show, and which one to pick up tonight.
-- **Season and Search:** browse any season, past or announced, and search by title or genre.
+- **Season and Search:** browse any season, past or announced, filter it by genre or streaming service, and search by title or genre.
 - **Series pages:** seasons and films of a franchise in one place, with your episode ratings charted.
 - **Library:** everything you've watched, planned, shelved or dropped, grouped by series. "Stacking" is for shows you're saving to binge; you get told when they're ready.
 - **Add to calendar:** open a show and download its remaining episodes as an `.ics` file for your calendar app. AniList only announces the next air time, so later episodes are weekly estimates.

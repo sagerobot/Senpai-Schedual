@@ -5,13 +5,15 @@ import { SeriesTitle } from '../../components/SeriesTitle';
 import { ErrorState, errorDetail } from '../../components/ErrorState';
 import { PageTip } from '../../components/PageTip';
 import { Button } from '../../components/ui/Button';
+import { Select } from '../../components/ui/Select';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { Search, CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useSeasonQuery } from '../../queries/hooks';
 import { displayTitle } from '../../lib/displayTitle';
+import { SEASON_SORTS, filterSeason, parseSeasonSort } from '../../lib/seasonFilter';
 import { SEASONS, compareSeasons, currentSeason, maxSeasonYear, parseSeasonParams, seasonPath } from '../../routes/season';
 
 /**
@@ -44,6 +46,12 @@ interface SeasonViewProps {
 
 export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
   const [search, setSearch] = useState('');
+  // Filters live in the URL, so a filtered season can be shared and survives
+  // opening a show and coming back.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const genre = searchParams.get('genre') ?? '';
+  const site = searchParams.get('site') ?? '';
+  const sort = parseSeasonSort(searchParams.get('sort'));
   const navigate = useNavigate();
   const params = useParams();
 
@@ -59,17 +67,36 @@ export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
   const displayList = useMemo(() => query.data ?? [], [query.data]);
   const loading = query.isPending;
 
-  const filtered = useMemo(() => {
-    if (!search) return displayList;
-    return displayList.filter(a =>
-      a.title.userPreferred?.toLowerCase().includes(search.toLowerCase()) ||
-      a.title.english?.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [displayList, search]);
+  const { shows: filtered, genres, sites } = useMemo(
+    () => filterSeason(displayList, { search, genre, site, sort }),
+    [displayList, search, genre, site, sort],
+  );
+  const isFiltered = search.trim() !== '' || genre !== '' || site !== '';
 
+  /** An empty value drops the param, so an unfiltered season keeps its plain URL. */
+  const setFilters = (values: Record<string, string>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [key, value] of Object.entries(values)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setFilters({ genre: '', site: '' });
+  };
+
+  // A title search is about this season; the filters are about your taste, so they come along.
   const goToSeason = (year: number, season: string) => {
     setSearch('');
-    navigate(seasonPath(year, season));
+    navigate({ pathname: seasonPath(year, season), search: searchParams.toString() });
   };
 
   const handlePrevSeason = () => {
@@ -172,6 +199,41 @@ export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
         </div>
       ) : (
         <>
+          <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+            <Select aria-label="Genre" value={genre} onChange={(e) => setFilters({ genre: e.target.value })}>
+              <option value="">All genres</option>
+              {genres.map(({ value, count }) => (
+                <option key={value} value={value}>{value} ({count})</option>
+              ))}
+            </Select>
+            <Select aria-label="Streaming service" value={site} onChange={(e) => setFilters({ site: e.target.value })}>
+              <option value="">All services</option>
+              {sites.map(({ value, count }) => (
+                <option key={value} value={value}>{value} ({count})</option>
+              ))}
+            </Select>
+            <Select
+              aria-label="Sort by"
+              value={sort}
+              onChange={(e) => setFilters({ sort: e.target.value === 'popular' ? '' : e.target.value })}
+            >
+              {SEASON_SORTS.map(({ id, label }) => (
+                <option key={id} value={id}>{label}</option>
+              ))}
+            </Select>
+            <div className="flex items-center justify-between gap-2 sm:ml-2">
+              <p role="status" className="text-sm tabular-nums text-fg-muted">
+                {isFiltered && `${filtered.length} of `}
+                {displayList.length} show{displayList.length === 1 ? '' : 's'}
+              </p>
+              {isFiltered && (
+                <Button variant="ghost" size="lg" className="px-3" onClick={clearFilters}>
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 sm:gap-6">
             {filtered.map(anime => (
               <AnimeCard
@@ -184,16 +246,17 @@ export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
           </div>
 
           {filtered.length === 0 && (
-            // A search miss, not an empty season — same card language as the
+            // A miss, not an empty season — same card language as the
             // season-empty state above, with a way back out.
             <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-edge bg-surface-0 px-6 py-24 text-center">
               <Search className="mb-4 h-8 w-8 text-fg-faint" aria-hidden="true" />
-              <p className="text-lg text-fg-secondary">No shows found matching "{search}"</p>
+              <p className="text-lg text-fg-secondary">No shows match</p>
               <p className="mt-1 text-fg-muted">
-                Nothing in {selectedSeason.toLowerCase()} {selectedYear} matches — try another title.
+                Nothing in {selectedSeason.toLowerCase()} {selectedYear} fits{' '}
+                {[search.trim() && `"${search.trim()}"`, genre, site].filter(Boolean).join(' + ')}.
               </p>
-              <Button variant="secondary" size="lg" className="mt-6" onClick={() => setSearch('')}>
-                Clear search
+              <Button variant="secondary" size="lg" className="mt-6" onClick={clearFilters}>
+                Clear filters
               </Button>
             </div>
           )}
