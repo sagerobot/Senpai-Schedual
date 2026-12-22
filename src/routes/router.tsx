@@ -4,7 +4,8 @@ import { HydrateFallback } from './HydrateFallback';
 import { NotFound } from './NotFound';
 import { RootLayout } from './RootLayout';
 import { RouteError } from './RouteError';
-import { currentSeasonPath, parseSeasonParams, seasonPath } from './season';
+import { defaultRecapSeason } from '../lib/recap';
+import { compareSeasons, currentSeason, currentSeasonPath, parseSeasonParams, recapPath, seasonPath } from './season';
 import { SHOW_PARAM, parseShowId } from './showParam';
 
 /** `/season` alone means "the season we're in right now". */
@@ -21,6 +22,14 @@ function seasonLoader({ params }: LoaderFunctionArgs) {
   const parsed = parseSeasonParams(params.year, params.season);
   if (parsed === null) return redirect(currentSeasonPath());
   if (params.season !== parsed.season) return redirect(seasonPath(parsed.year, parsed.season));
+  return null;
+}
+
+/** Like seasonLoader, but a season that hasn't started has nothing to recap. */
+function recapLoader({ params }: LoaderFunctionArgs) {
+  const parsed = parseSeasonParams(params.year, params.season);
+  if (parsed === null || compareSeasons(parsed, currentSeason()) > 0) return redirect(recapPath(defaultRecapSeason()));
+  if (params.season !== parsed.season) return redirect(recapPath(parsed));
   return null;
 }
 
@@ -71,6 +80,12 @@ export const router = createBrowserRouter([
       {
         path: 'for-you',
         lazy: async () => ({ Component: (await import('../features/for-you/route')).ForYouRoute }),
+      },
+      { path: 'recap', loader: () => redirect(recapPath(defaultRecapSeason())) },
+      {
+        path: 'recap/:year/:season',
+        loader: recapLoader,
+        lazy: async () => ({ Component: (await import('../features/recap/route')).RecapRoute }),
       },
       { path: 'show/:id', loader: showRedirectLoader },
       {

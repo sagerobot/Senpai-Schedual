@@ -15,6 +15,9 @@ export const MEDIA_FIELDS = `
   trailer { id site thumbnail }
   studios(isMain: true) { nodes { name } }
   coverImage { extraLarge large color }
+  season
+  seasonYear
+  duration
   startDate { year month day }
   nextAiringEpisode { airingAt timeUntilAiring episode }
   status

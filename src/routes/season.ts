@@ -31,6 +31,15 @@ export function nextSeason(date = new Date()): { year: number; season: SeasonSlu
   return i === SEASON_SLUGS.length - 1 ? { year: year + 1, season: 'winter' } : { year, season: SEASON_SLUGS[i + 1] };
 }
 
+/** The season before the given one; winter rolls back into last year's fall. */
+export function previousSeason({ year, season }: { year: number; season: SeasonSlug }): {
+  year: number;
+  season: SeasonSlug;
+} {
+  const i = SEASON_SLUGS.indexOf(season);
+  return i === 0 ? { year: year - 1, season: 'fall' } : { year, season: SEASON_SLUGS[i - 1] };
+}
+
 /**
  * Whole days (rounded up) until the next season's first day, local time — the
  * same month-based boundary currentSeason uses, so the two never disagree.
@@ -58,6 +67,10 @@ export function seasonLabel({ year, season }: { year: number; season: SeasonSlug
 
 export function seasonPath(year: number, season: string): string {
   return `/season/${year}/${season.toLowerCase()}`;
+}
+
+export function recapPath({ year, season }: { year: number; season: SeasonSlug }): string {
+  return `/recap/${year}/${season}`;
 }
 
 export function currentSeasonPath(date = new Date()): string {

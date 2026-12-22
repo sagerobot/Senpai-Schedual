@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import type { AnimeMedia, EpisodeLog, LibraryEntry } from '../types';
+import { buildRecap, defaultRecapSeason, groupBySeason } from './recap';
+
+const at = (y: number, m: number, d: number, h = 20) => new Date(y, m - 1, d, h).getTime();
+const NOW = new Date(2026, 11, 22, 12);
+
+const show = (id: number, over: Partial<AnimeMedia> = {}) =>
+  ({
+    id,
+    title: { english: `Show ${id}`, romaji: null, userPreferred: null },
+    season: 'FALL',
+    seasonYear: 2026,
+    startDate: null,
+    episodes: 12,
+    duration: 24,
+    averageScore: 75,
+    genres: ['Action'],
+    ...over,
+  }) as unknown as AnimeMedia;
+
+const log = (showId: number, episodeNumber: number, watchedAt: number, score: number | null = null): EpisodeLog => ({
+  showId,
+  episodeNumber,
+  watchedAt,
+  score,
+});
+
+/** One log a week from Oct 5, scored in order. */
+const run = (showId: number, scores: (number | null)[]) =>
+  scores.map((score, i) => log(showId, i + 1, at(2026, 10, 5 + i * 7), score));
+
+const entry = (showId: number, over: Partial<LibraryEntry> = {}): LibraryEntry => ({
+  showId,
+  idMal: null,
+  status: 'watching',
+  showScore: null,
+  source: 'manual',
+  ...over,
+});
+
+const fall = (library: LibraryEntry[], logs: EpisodeLog[], media: AnimeMedia[]) =>
+  buildRecap(groupBySeason(library, logs, media).get('2026-fall')!, NOW);
+
+describe('which season an episode belongs to', () => {
+  const seasonsOf = (logs: EpisodeLog[], media: AnimeMedia[]) =>
+    Object.fromEntries([...groupBySeason([], logs, media)].map(([k, s]) => [k, [...s.shows.values()].flatMap((x) => x.logs).length]));
+
+  it('goes by the watch date, and splits a long-runner between seasons', () => {
+    const longRunner = show(1, { season: 'FALL', seasonYear: 1999, episodes: null });
+    expect(seasonsOf([log(1, 1, at(2026, 8, 1)), log(1, 2, at(2026, 11, 1))], [longRunner])).toEqual({
+      '2026-summer': 1,
+      '2026-fall': 1,
+    });
+  });
+
+  it("keeps a late finale and an early premiere with their show's season", () => {
+    const winter = show(2, { season: 'WINTER', seasonYear: 2027 });
+    expect(seasonsOf([log(1, 12, at(2027, 1, 6)), log(2, 1, at(2026, 12, 29))], [show(1), winter])).toEqual({
+      '2026-fall': 1,
+      '2027-winter': 1,
+    });
+    expect(seasonsOf([log(1, 12, at(2027, 2, 6))], [show(1)])).toEqual({ '2027-winter': 1 });
+  });
+
+  it('files undated episodes under the season the show aired, from its start date if need be', () => {
+    const old = show(1, { season: null, seasonYear: null, startDate: { year: 2020, month: 4, day: 3 } });
+    expect(seasonsOf([log(1, 1, 0), log(1, 2, 0)], [old])).toEqual({ '2020-spring': 2 });
+  });
+});
+
+describe('buildRecap', () => {
+  it('counts finished shows, real runtimes and unlogged completions', () => {
+    const recap = fall(
+      [entry(1, { status: 'completed' }), entry(2, { status: 'completed', showScore: 8 }), entry(3)],
+      [...run(1, [9, 9]), ...run(3, [null])],
+      [show(1), show(2, { episodes: 10, duration: 3 }), show(3, { duration: null })],
+    );
+    expect(recap.episodes).toBe(13);
+    expect(recap.minutes).toBe(2 * 24 + 10 * 3 + 24);
+    expect(recap.finished).toBe(2);
+    expect(recap.undated).toBe(10);
+  });
+
+  it('does not crown a show on one perfect episode', () => {
+    const recap = fall([], [...run(1, [10]), ...run(2, [9, 9, 9])], [show(1), show(2)]);
+    expect(recap.ranking.map((s) => s.anime.id)).toEqual([2]);
+    expect(fall([], run(1, [10]), [show(1)]).ranking).toHaveLength(1);
+  });
+
+  it('finds the standout episode, the hot takes and the trends', () => {
+    const recap = fall(
+      [],
+      [...run(1, [10, 10, 10, 10]), ...run(2, [5, 5, 9, 10]), ...run(3, [7, 7, 5, 5])],
+      [show(1, { averageScore: 95 }), show(2, { averageScore: 60 }), show(3, { averageScore: 80 })],
+    );
+    expect(recap.bestEpisode).toMatchObject({ episode: 4, score: 10, perfectCount: 5 });
+    expect(recap.bestEpisode?.show.anime.id).toBe(2);
+    expect(recap.likedMore?.show.anime.id).toBe(2);
+    expect(recap.likedLess?.show.anime.id).toBe(3);
+    expect(recap.climbed).toMatchObject({ change: 4.5 });
+    expect(recap.slipped).toMatchObject({ change: -2 });
+  });
+
+  it('leaves "watched up to here" out of the rhythm', () => {
+    const bulk = Array.from({ length: 12 }, (_, i) => log(1, i + 1, at(2026, 11, 1) + (i > 5 ? 1 : 0)));
+    const recap = fall([], bulk, [show(1)]);
+    expect(recap.episodes).toBe(12);
+    expect(recap.weeks).toEqual([]);
+    expect(recap.busiestDay).toBeNull();
+  });
+
+  it('charts only the weeks that have happened', () => {
+    const recap = fall([], run(1, [8, 8]), [show(1)]);
+    expect(recap.weeks).toHaveLength(12);
+    expect(recap.weeks.slice(0, 2)).toEqual([1, 1]);
+  });
+});
+
+it('recaps the old season until the new one has got going', () => {
+  expect(defaultRecapSeason(new Date(2027, 0, 5))).toEqual({ year: 2026, season: 'fall' });
+  expect(defaultRecapSeason(new Date(2027, 0, 20))).toEqual({ year: 2027, season: 'winter' });
+});

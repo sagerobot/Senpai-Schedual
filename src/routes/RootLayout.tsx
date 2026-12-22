@@ -137,8 +137,8 @@ export function RootLayout() {
     return fetchedShow?.id === showId ? fetchedShow : null;
   }, [showId, fromList, fetchedShow]);
 
-  // The series page names its own tab, once its franchise resolves.
-  const viewTitle = location.pathname.startsWith('/series/')
+  // The series page names its own tab, once its franchise resolves; so does a recap.
+  const viewTitle = ['/series/', '/recap/'].some((path) => location.pathname.startsWith(path))
     ? null
     : (NAV_ITEMS.find((item) => item.to !== '/schedule' && location.pathname.startsWith(item.to))?.label ?? '');
   usePageTitle(modalShow ? displayTitle(modalShow) : viewTitle);

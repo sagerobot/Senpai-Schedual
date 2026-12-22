@@ -2,17 +2,18 @@ import { AnimeMedia, EpisodeLog, LibraryEntry } from '../../types';
 import { AnimeCard, StatusPillType } from '../../components/AnimeCard';
 import { PageTip } from '../../components/PageTip';
 import { UpNextDeck } from '../../components/UpNextDeck';
-import { BookmarkIcon, TrendingUp, Loader2 } from 'lucide-react';
+import { BookmarkIcon, Loader2, Trophy } from 'lucide-react';
 import { CatchUpQueue } from './CatchUpQueue';
 import { useMemo, useState } from 'react';
 import { useMediaByIds } from '../../queries/hooks';
 import { useUpNext } from '../../hooks/useUpNext';
-import { SeasonRecapModal } from './SeasonRecapModal';
+import { Link } from 'react-router';
+import { defaultRecapSeason } from '../../lib/recap';
+import { recapPath, seasonLabel } from '../../routes/season';
 import { cn } from '../../lib/utils';
 import { getAiredEpisodesCount } from '../../lib/aired';
 import { displayTitle } from '../../lib/displayTitle';
 import { Select } from '../../components/ui/Select';
-import { Button } from '../../components/ui/Button';
 
 interface WatchingViewProps {
   animeList: AnimeMedia[];
@@ -32,7 +33,7 @@ type SortOption = 'next-airing' | 'most-behind' | 'highest-score' | 'a-z';
 export function WatchingView({ animeList, library, logs, onLog, onAnimeSelect }: WatchingViewProps) {
   const [filter, setFilter] = useState<FilterTab>('all');
   const [sort, setSort] = useState<SortOption>('next-airing');
-  const [showRecap, setShowRecap] = useState(false);
+  const recapSeason = defaultRecapSeason();
 
   const watchingIds = useMemo(
     () => library.filter((l) => l.status === 'watching').map((l) => l.showId),
@@ -122,24 +123,19 @@ export function WatchingView({ animeList, library, logs, onLog, onAnimeSelect }:
 
   return (
     <div className="space-y-8 pb-12">
-      <SeasonRecapModal
-        isOpen={showRecap}
-        onClose={() => setShowRecap(false)}
-        logs={logs}
-        animeList={fullAnimeList}
-        favorites={watchingIds}
-      />
-
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-fg">Watching</h1>
           <p className="text-fg-muted">What's airing for you right now</p>
         </div>
         {logs.length > 0 && (
-          <Button variant="primary" size="lg" onClick={() => setShowRecap(true)}>
-            <TrendingUp className="h-4 w-4" />
-            <span>Season Recap</span>
-          </Button>
+          <Link
+            to={recapPath(recapSeason)}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent-600 px-4 text-sm font-semibold text-fg-inverse transition-colors hover:bg-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Trophy className="h-4 w-4" aria-hidden="true" />
+            Your {seasonLabel(recapSeason)} recap
+          </Link>
         )}
       </div>
 
