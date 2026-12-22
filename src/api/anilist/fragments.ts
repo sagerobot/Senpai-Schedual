@@ -19,6 +19,7 @@ export const MEDIA_FIELDS = `
   seasonYear
   duration
   startDate { year month day }
+  endDate { year month day }
   nextAiringEpisode { airingAt timeUntilAiring episode }
   status
   format

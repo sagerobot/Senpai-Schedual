@@ -4,16 +4,19 @@ import { ErrorState } from '../../components/ErrorState';
 import { useEpisodeLog } from '../../hooks/useEpisodeLog';
 import { useLibrary } from '../../hooks/useLibrary';
 import { usePageTitle } from '../../hooks/usePageTitle';
-import { buildRecap, defaultRecapSeason, groupBySeason, recapKey } from '../../lib/recap';
+import { buildRecap, defaultRecapSeason, groupBySeason, recapKey, type RecapGroup } from '../../lib/recap';
 import { useMediaByIds } from '../../queries/hooks';
 import { useScheduleContext } from '../../routes/scheduleContext';
 import { compareSeasons, currentSeason, parseSeasonParams, previousSeason, recapPath, seasonLabel } from '../../routes/season';
 import { SHOW_PARAM, useOpenShow } from '../../routes/showParam';
 import { RecapView } from './RecapView';
 
+/** `?shows=older` opens the second tab; without it, the shows that aired. */
+const GROUP_PARAM = 'shows';
+
 export function RecapRoute() {
   const params = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const openShow = useOpenShow();
   const { animeList } = useScheduleContext();
@@ -47,10 +50,28 @@ export function RecapRoute() {
     .filter((s) => compareSeasons(s, current) <= 0)
     .sort((a, b) => compareSeasons(b, a));
   const share = seasons.get(recapKey({ year, season }));
-  const recap = useMemo(() => (share ? buildRecap(share) : null), [share]);
+  const recaps = useMemo(
+    () => ({ aired: share ? buildRecap(share, 'aired') : null, older: share ? buildRecap(share, 'older') : null }),
+    [share],
+  );
+  // A season with only one kind of show opens on that one, whatever the URL says.
+  const wanted: RecapGroup = searchParams.get(GROUP_PARAM) === 'older' ? 'older' : 'aired';
+  const recap = recaps[wanted] ?? recaps.aired ?? recaps.older;
+  const group = recap?.group ?? wanted;
   // Only the season right before: an import can put decades between two recaps.
   const earlier = seasons.get(recapKey(previousSeason({ year, season })));
-  const previous = useMemo(() => (earlier ? buildRecap(earlier) : null), [earlier]);
+  const previous = useMemo(() => (earlier ? buildRecap(earlier, group) : null), [earlier, group]);
+
+  const setGroup = (next: RecapGroup) =>
+    setSearchParams(
+      (prev) => {
+        const nextParams = new URLSearchParams(prev);
+        if (next === 'older') nextParams.set(GROUP_PARAM, next);
+        else nextParams.delete(GROUP_PARAM);
+        return nextParams;
+      },
+      { replace: true, preventScrollReset: true },
+    );
 
   // RootLayout names the tab after a show while one is open.
   usePageTitle(searchParams.has(SHOW_PARAM) ? null : `${seasonLabel({ year, season })} recap`);
@@ -69,6 +90,8 @@ export function RecapRoute() {
     <RecapView
       season={{ year, season }}
       recap={recap}
+      counts={{ aired: recaps.aired?.shows.length ?? 0, older: recaps.older?.shows.length ?? 0 }}
+      onGroupChange={setGroup}
       previous={previous}
       available={available}
       pendingCount={pendingCount}

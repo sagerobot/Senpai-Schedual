@@ -40,11 +40,11 @@ const entry = (showId: number, over: Partial<LibraryEntry> = {}): LibraryEntry =
 });
 
 const fall = (library: LibraryEntry[], logs: EpisodeLog[], media: AnimeMedia[]) =>
-  buildRecap(groupBySeason(library, logs, media).get('2026-fall')!, NOW);
+  buildRecap(groupBySeason(library, logs, media).get('2026-fall')!, 'aired', NOW)!;
 
 describe('which season an episode belongs to', () => {
   const seasonsOf = (logs: EpisodeLog[], media: AnimeMedia[]) =>
-    Object.fromEntries([...groupBySeason([], logs, media)].map(([k, s]) => [k, [...s.shows.values()].flatMap((x) => x.logs).length]));
+    Object.fromEntries([...groupBySeason([], logs, media)].map(([k, s]) => [k, [...s.aired.values(), ...s.older.values()].flatMap((x) => x.logs).length]));
 
   it('goes by the watch date, and splits a long-runner between seasons', () => {
     const longRunner = show(1, { season: 'FALL', seasonYear: 1999, episodes: null });
@@ -66,6 +66,46 @@ describe('which season an episode belongs to', () => {
   it('files undated episodes under the season the show aired, from its start date if need be', () => {
     const old = show(1, { season: null, seasonYear: null, startDate: { year: 2020, month: 4, day: 3 } });
     expect(seasonsOf([log(1, 1, 0), log(1, 2, 0)], [old])).toEqual({ '2020-spring': 2 });
+  });
+});
+
+describe('aired that season, or only marked as watched in it', () => {
+  const groupOf = (over: Partial<AnimeMedia>) => {
+    const media = show(1, { season: 'SPRING', seasonYear: 2026, status: 'FINISHED', startDate: { year: 2026, month: 4, day: 5 }, ...over });
+    return groupBySeason([], [log(1, 1, at(2026, 11, 1))], [media]).get('2026-fall')!.aired.has(1) ? 'aired' : 'older';
+  };
+
+  it('splits a backlog from what was on', () => {
+    expect(groupOf({ season: 'FALL' })).toBe('aired');
+    expect(groupOf({ endDate: { year: 2026, month: 6, day: 28 } })).toBe('older');
+    expect(groupOf({ endDate: { year: 2026, month: 11, day: 20 }, episodes: 24 })).toBe('aired');
+    expect(groupOf({ status: 'RELEASING', episodes: null })).toBe('aired');
+  });
+
+  it('does not count a run whose finale only just spilled over', () => {
+    expect(groupOf({ season: 'SUMMER', endDate: { year: 2026, month: 10, day: 4 } })).toBe('older');
+  });
+
+  it('estimates the end of a run when none is known', () => {
+    expect(groupOf({ episodes: 12 })).toBe('older');
+    expect(groupOf({ episodes: 36 })).toBe('aired');
+  });
+
+  it("splits a long-runner's weekly episodes from a backlog filled in at once", () => {
+    const longRunner = show(1, { season: 'FALL', seasonYear: 1999, status: 'RELEASING', episodes: null, startDate: { year: 1999, month: 10, day: 20 } });
+    const backlog = Array.from({ length: 300 }, (_, i) => log(1, i + 1, at(2026, 11, 2) + i, 9));
+    const weekly = [0, 7, 14].map((d, i) => log(1, 1140 + i, at(2026, 11, 8 + d), 8));
+    const share = groupBySeason([], [...backlog, ...weekly], [longRunner]).get('2026-fall')!;
+    expect(buildRecap(share, 'aired', NOW)).toMatchObject({ episodes: 3, averageScore: 8 });
+    expect(buildRecap(share, 'older', NOW)).toMatchObject({ episodes: 300, weeks: [] });
+  });
+
+  it('keeps the totals apart', () => {
+    const old = show(2, { season: 'SPRING', seasonYear: 2013, startDate: { year: 2013, month: 4, day: 7 } });
+    const share = groupBySeason([], [...run(1, [8, 8]), ...run(2, [10, 10, 10])], [show(1), old]).get('2026-fall')!;
+    expect(buildRecap(share, 'aired', NOW)).toMatchObject({ episodes: 2, averageScore: 8 });
+    expect(buildRecap(share, 'older', NOW)).toMatchObject({ episodes: 3, averageScore: 10 });
+    expect(buildRecap(groupBySeason([], run(1, [8]), [show(1)]).get('2026-fall')!, 'older', NOW)).toBeNull();
   });
 });
 
@@ -108,6 +148,14 @@ describe('buildRecap', () => {
     expect(recap.episodes).toBe(12);
     expect(recap.weeks).toEqual([]);
     expect(recap.busiestDay).toBeNull();
+  });
+
+  it('tells rating a backlog one by one from an evening of watching', () => {
+    const everyMinutes = (gap: number, count: number) =>
+      Array.from({ length: count }, (_, i) => log(1, i + 1, at(2026, 11, 1, 14) + i * gap * 60_000, 8));
+    expect(fall([], everyMinutes(0.1, 12), [show(1)])).toMatchObject({ busiestDay: null, episodes: 12 });
+    expect(fall([], everyMinutes(24, 9), [show(1)]).busiestDay?.episodes).toBe(9);
+    expect(fall([], everyMinutes(1, 2), [show(1)]).busiestDay?.episodes).toBe(2);
   });
 
   it('charts only the weeks that have happened', () => {

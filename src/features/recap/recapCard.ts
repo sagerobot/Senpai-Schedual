@@ -108,14 +108,16 @@ export async function drawRecapCard(recap: Recap): Promise<Blob> {
     ctx.globalAlpha = 1;
   };
 
-  text(`My ${seasonLabel(recap)} in anime`, MARGIN, 112, `700 48px ${display}`);
+  const aired = recap.group === 'aired';
+  text(aired ? `My ${seasonLabel(recap)} in anime` : `Older anime I logged in ${seasonLabel(recap)}`, MARGIN, 112, `700 48px ${display}`);
 
   const top = featured[0];
   if (top) {
     ctx.font = `700 68px ${display}`;
     const lines = wrap(ctx, displayTitle(top.anime), INNER, 2);
     const firstLine = 660 - (lines.length - 1) * 76;
-    text(recap.ranking.length > 0 ? 'Show of the season' : 'Most watched', MARGIN, firstLine - 84, `600 30px ${sans}`, 0.85);
+    const label = recap.ranking.length === 0 ? 'Most watched' : aired ? 'Show of the season' : 'My favorite';
+    text(label, MARGIN, firstLine - 84, `600 30px ${sans}`, 0.85);
     lines.forEach((line, i) => text(line, MARGIN, firstLine + i * 76, `700 68px ${display}`));
   }
 

@@ -31,7 +31,7 @@ export function ShareRecapDialog({ recap, onClose }: { recap: Recap; onClose: ()
       (blob) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
-        setPicture({ file: new File([blob], `anime-recap-${recapKey(recap)}.png`, { type: blob.type }), url });
+        setPicture({ file: new File([blob], `anime-recap-${recapKey(recap)}${recap.group === 'older' ? '-older-shows' : ''}.png`, { type: blob.type }), url });
       },
       (err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : 'The image could not be created.');

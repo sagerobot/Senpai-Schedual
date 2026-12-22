@@ -9,7 +9,7 @@ import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
 import { displayTitle } from '../../lib/displayTitle';
 import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
 import { DUR, EASE_STANDARD } from '../../lib/motion';
-import { recapKey, type Recap, type RecapSeason, type RecapShow } from '../../lib/recap';
+import { recapKey, type Recap, type RecapGroup, type RecapSeason, type RecapShow } from '../../lib/recap';
 import { cn } from '../../lib/utils';
 import { daysUntilNextSeason, recapPath, seasonLabel } from '../../routes/season';
 import { ShareRecapDialog } from './ShareRecapDialog';
@@ -27,7 +27,10 @@ interface RecapViewProps {
   season: RecapSeason;
   /** Null when nothing was watched that season. */
   recap: Recap | null;
-  /** The season right before, when anything was watched in it. */
+  /** Shows in each half of the season; the tabs need both. */
+  counts: Record<RecapGroup, number>;
+  onGroupChange: (group: RecapGroup) => void;
+  /** The same half of the season right before, when it holds anything. */
   previous: Recap | null;
   /** Every season with something to recap, newest first. */
   available: RecapSeason[];
@@ -43,6 +46,8 @@ interface RecapViewProps {
 export function RecapView({
   season,
   recap,
+  counts,
+  onGroupChange,
   previous,
   available,
   pendingCount,
@@ -72,7 +77,7 @@ export function RecapView({
             <p className="mt-1 text-fg-muted">
               {isCurrent
                 ? `Your season so far, with ${daysLeft} day${daysLeft === 1 ? '' : 's'} to go`
-                : 'Everything you watched that season'}
+                : 'How your season went'}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -105,6 +110,35 @@ export function RecapView({
         </div>
       </div>
 
+      {recap && counts.older > 0 && (
+        <div>
+          {counts.aired > 0 && (
+            <div role="group" aria-label="Which shows" className="flex rounded-inner border border-edge bg-surface-1 p-1 sm:inline-flex">
+              {(['aired', 'older'] as const).map((group) => (
+                <button
+                  key={group}
+                  type="button"
+                  aria-pressed={recap.group === group}
+                  onClick={() => onGroupChange(group)}
+                  className={cn(
+                    'h-11 flex-1 whitespace-nowrap rounded-field px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4',
+                    recap.group === group ? 'bg-surface-3 text-fg shadow-e1' : 'text-fg-muted hover:text-fg-secondary',
+                  )}
+                >
+                  {group === 'aired' ? 'Aired this season' : 'Older shows'}{' '}
+                  <span className="tabular-nums text-fg-muted">{counts[group]}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {recap.group === 'older' && (
+            <p className="mt-3 text-sm text-fg-muted">
+              Shows and episodes from before {label} that you marked as watched during it.
+            </p>
+          )}
+        </div>
+      )}
+
       {pendingCount > 0 && recap && (
         <p role="status" className="flex items-center gap-2 text-sm text-fg-muted">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -118,7 +152,7 @@ export function RecapView({
       )}
 
       {recap ? (
-        <RecapBody key={key} recap={recap} previous={previous} onAnimeSelect={onAnimeSelect} />
+        <RecapBody key={`${key}-${recap.group}`} recap={recap} previous={previous} onAnimeSelect={onAnimeSelect} />
       ) : pendingCount > 0 ? (
         <RecapSkeleton />
       ) : (
@@ -147,7 +181,11 @@ function RecapBody({ recap, previous, onAnimeSelect }: { recap: Recap; previous:
   return (
     <>
       <Reveal>
-        <Headline show={headline} ranked={recap.ranking.length > 0} onAnimeSelect={onAnimeSelect} />
+        <Headline
+          show={headline}
+          label={recap.ranking.length === 0 ? 'Your most watched' : recap.group === 'aired' ? 'Your show of the season' : 'Your favorite older show'}
+          onAnimeSelect={onAnimeSelect}
+        />
       </Reveal>
       <Reveal>
         <Stats recap={recap} previous={previous} />
@@ -194,7 +232,7 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
   );
 }
 
-function Headline({ show, ranked, onAnimeSelect }: { show: RecapShow; ranked: boolean; onAnimeSelect: SelectShow }) {
+function Headline({ show, label, onAnimeSelect }: { show: RecapShow; label: string; onAnimeSelect: SelectShow }) {
   const { anime } = show;
   const cover = anime.coverImage.extraLarge ?? anime.coverImage.large;
   return (
@@ -212,7 +250,7 @@ function Headline({ show, ranked, onAnimeSelect }: { show: RecapShow; ranked: bo
       <span className="relative flex items-end gap-4 p-5 pt-24 sm:gap-8 sm:p-8">
         <img src={cover} alt="" className="aspect-[2/3] w-28 shrink-0 rounded-inner object-cover shadow-e3 sm:w-44" />
         <span className="min-w-0 pb-1 text-fg-inverse">
-          <span className="block text-sm font-semibold">{ranked ? 'Your show of the season' : 'Your most watched'}</span>
+          <span className="block text-sm font-semibold">{label}</span>
           <span className="mt-1 block font-display text-2xl font-bold leading-tight sm:text-4xl">{displayTitle(anime)}</span>
           <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             {show.score !== null && (

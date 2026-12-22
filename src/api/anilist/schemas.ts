@@ -101,6 +101,7 @@ export const MediaSchema = z.object({
   seasonYear: z.number().nullable().optional(),
   /** Minutes per episode. */
   duration: z.number().nullable().optional(),
+  endDate: FuzzyDateSchema.nullable().optional(),
   startDate: FuzzyDateSchema.nullable(),
   nextAiringEpisode: NextAiringEpisodeSchema.nullable(),
   status: z.string().nullable(),
