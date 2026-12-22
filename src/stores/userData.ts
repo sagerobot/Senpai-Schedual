@@ -99,8 +99,10 @@ export interface UserDataState {
   logEpisode: (showId: number, episodeNumber: number, score?: number | null) => void;
   unlogEpisode: (showId: number, episodeNumber: number) => void;
   logEpisodesThrough: (showId: number, n: number) => void;
+  /** Writes logs exactly as given, replacing what is there. Imports use mergeImport. */
   setLogsBulk: (logs: EpisodeLog[]) => void;
-  setLibraryBulk: (entries: LibraryEntry[]) => void;
+  /** Folds an import into what is here and returns its undo. */
+  mergeImport: (entries: LibraryEntry[], logs: EpisodeLog[]) => () => void;
   setOffset: (showId: number, offsetMinutes?: number) => void;
   setEpisodeOffset: (showId: number, offset?: number) => void;
   skipDrop: (showId: number, episodeNumber: number) => void;
@@ -127,17 +129,51 @@ const emptyData = (): PersistedUserData => ({
   dropSkips: {},
 });
 
-/** One toast per quota streak; re-arms after the next successful write. */
-let quotaToastShown = false;
+/**
+ * Import merge rule, one record: the more recently touched side wins, a tie
+ * keeps what is already here, and a score is never lost to a side without one.
+ */
+function mergeEntry(existing: LibraryEntry, incoming: LibraryEntry): LibraryEntry {
+  const incomingWins = (incoming.updatedAt ?? 0) > (existing.updatedAt ?? 0);
+  const [winner, loser] = incomingWins ? [incoming, existing] : [existing, incoming];
+  return {
+    ...loser,
+    ...winner,
+    idMal: winner.idMal ?? loser.idMal,
+    showScore: winner.showScore ?? loser.showScore,
+  };
+}
+
+function mergeLog(existing: EpisodeLog, incoming: EpisodeLog): EpisodeLog {
+  const [winner, loser] = incoming.watchedAt > existing.watchedAt ? [incoming, existing] : [existing, incoming];
+  return { ...winner, score: winner.score ?? loser.score };
+}
+
+/** Put back every record that is still the one the import wrote; later edits stay. */
+function revertRecords<T>(current: Record<string, T>, before: Record<string, T>, written: Map<string, T>): Record<string, T> {
+  const next = { ...current };
+  for (const [key, value] of written) {
+    if (next[key] !== value) continue;
+    if (before[key] === undefined) delete next[key];
+    else next[key] = before[key];
+  }
+  return next;
+}
+
+/** One toast per failure streak; re-arms after the next successful write. */
+let failureToastShown = false;
 function reportWrite(result: WriteResult): void {
   if (result.ok) {
-    quotaToastShown = false;
+    failureToastShown = false;
     return;
   }
-  if (result.reason === 'quota' && !quotaToastShown) {
-    quotaToastShown = true;
-    toast.error('Storage full — change not saved. Export your data from Data & Settings.');
-  }
+  if (failureToastShown) return;
+  failureToastShown = true;
+  toast.error(
+    result.reason === 'quota'
+      ? 'Storage full — change not saved. Export your data from Data & Settings.'
+      : 'This browser is blocking site storage, so changes will be lost when you close the tab.',
+  );
 }
 
 const guardedStorage: StateStorage = {
@@ -268,13 +304,30 @@ export const useUserData = create<UserDataState>()(
         set({ logs: nextLogs });
       },
 
-      setLibraryBulk: (entries) => {
-        const nextLibrary = { ...get().library };
+      mergeImport: (entries, logs) => {
+        const before = get();
+        const library: Record<string, LibraryEntry> = { ...before.library };
+        const writtenEntries = new Map<string, LibraryEntry>();
         for (const entry of entries) {
-          const existing = nextLibrary[entry.showId];
-          nextLibrary[entry.showId] = existing ? { ...existing, ...entry } : entry;
+          const key = String(entry.showId);
+          const merged = library[key] ? mergeEntry(library[key], entry) : entry;
+          library[key] = merged;
+          writtenEntries.set(key, merged);
         }
-        set({ library: nextLibrary });
+        const nextLogs = { ...before.logs };
+        const writtenLogs = new Map<string, EpisodeLog>();
+        for (const log of logs) {
+          const key = logKey(log.showId, log.episodeNumber);
+          const merged = nextLogs[key] ? mergeLog(nextLogs[key], log) : log;
+          nextLogs[key] = merged;
+          writtenLogs.set(key, merged);
+        }
+        set({ library, logs: nextLogs });
+        return () =>
+          set((s) => ({
+            library: revertRecords(s.library, before.library, writtenEntries),
+            logs: revertRecords(s.logs, before.logs, writtenLogs),
+          }));
       },
 
       setOffset: (showId, offsetMinutes) => {
@@ -360,6 +413,19 @@ export const useUserData = create<UserDataState>()(
     },
   ),
 );
+
+/**
+ * Every write persists the whole blob, so a second tab still holding the old
+ * state would erase this tab's changes with its next one. `storage` fires only
+ * in the tabs that did not write, and re-reading does not write back.
+ */
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== USER_DATA_KEY) return;
+    if (event.newValue === null) useUserData.setState(emptyData());
+    else void useUserData.persist.rehydrate();
+  });
+}
 
 // Components expect arrays; memoize per record identity so selector results
 // are referentially stable between renders.

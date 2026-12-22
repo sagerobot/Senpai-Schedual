@@ -20,6 +20,37 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
   next();
 }
 
+/**
+ * How many proxies stand between the visitor and this process, for `req.ip`.
+ *
+ * Render puts two in front (Cloudflare, then its own load balancer). Trusting
+ * only one makes `req.ip` a Cloudflare edge address: strangers share a rate
+ * limit, and one visitor is spread over several. Render sets RENDER=true.
+ */
+export function trustProxyHops(env: NodeJS.ProcessEnv): number {
+  const configured = Number(env.TRUST_PROXY_HOPS || NaN);
+  if (Number.isInteger(configured) && configured >= 0) return configured;
+  return env.RENDER ? 2 : 1;
+}
+
+/** Bodies express.json() refused (malformed, too large) answer in the envelope, not as HTML. */
+export function bodyErrorHandler(
+  err: Error & { status?: number },
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  if (err.status === undefined || err.status < 400 || err.status >= 500) {
+    next(err);
+    return;
+  }
+  const body: AiEnvelope<never> = {
+    status: "error",
+    message: err.status === 413 ? "Request body is too large" : "Request body is not valid JSON",
+  };
+  res.status(err.status).json(body);
+}
+
 /** Registered after all API routes: unknown /api/* paths get JSON, not the SPA. */
 export function apiNotFound(_req: Request, res: Response): void {
   res.status(404).json({ status: "error", message: "Unknown API route" });

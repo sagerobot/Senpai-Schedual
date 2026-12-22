@@ -54,20 +54,23 @@ export function EpisodeView({ seriesTitle, member, media, episode, sealed = fals
   const epOffset = useEpisodeOffset(member.id);
   const vibes = useVibesIndex();
   const stored = vibes.get(member.id, episode);
-  const { pulse, state, load, remembered, quiet } = useCommunityPulse(member.title, episode, member.id, stored);
+  const { pulse, state, load, remembered, quiet } = useCommunityPulse(episode, member.id, stored);
   const asOfLine = remembered !== null ? asOfLabel(remembered) : null;
   const aspects = stored?.status === 'found' ? stored.aspects : undefined;
 
-  const isWatched = useUserData((s) => s.logs[logKey(member.id, episode)] !== undefined);
-  const score = useUserData((s) => s.logs[logKey(member.id, episode)]?.score ?? null);
+  const log = useUserData((s) => s.logs[logKey(member.id, episode)]);
+  const isWatched = log !== undefined;
+  const score = log?.score ?? null;
   const logEpisode = useUserData((s) => s.logEpisode);
   const unlogEpisode = useUserData((s) => s.unlogEpisode);
+  const setLogsBulk = useUserData((s) => s.setLogsBulk);
 
   const toggleWatched = () => {
-    if (isWatched) {
+    if (log) {
       unlogEpisode(member.id, episode);
       toast('Episode unlogged', {
-        action: { label: 'Undo', onClick: () => useUserData.getState().logEpisode(member.id, episode, score) },
+        // The exact log, watch date included.
+        action: { label: 'Undo', onClick: () => setLogsBulk([log]) },
       });
     } else {
       logEpisode(member.id, episode);
@@ -78,11 +81,15 @@ export function EpisodeView({ seriesTitle, member, media, episode, sealed = fals
   };
 
   const rate = (value: number) => {
-    const previous = score;
-    const next = previous === value ? null : value;
-    logEpisode(member.id, episode, next);
+    const next = score === value ? null : value;
+    // Re-rating is not re-watching: an episode already logged keeps its date.
+    if (log) setLogsBulk([{ ...log, score: next }]);
+    else logEpisode(member.id, episode, next);
     toast(next === null ? 'Rating cleared' : `Rated ${next}/10`, {
-      action: { label: 'Undo', onClick: () => useUserData.getState().logEpisode(member.id, episode, previous) },
+      action: {
+        label: 'Undo',
+        onClick: () => (log ? setLogsBulk([log]) : unlogEpisode(member.id, episode)),
+      },
     });
   };
 

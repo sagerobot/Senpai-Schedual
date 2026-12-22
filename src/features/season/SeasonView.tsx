@@ -12,7 +12,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useSeasonQuery } from '../../queries/hooks';
 import { displayTitle } from '../../lib/displayTitle';
-import { SEASONS, currentSeason, maxSeasonYear, parseSeasonParams, seasonPath } from '../../routes/season';
+import { SEASONS, compareSeasons, currentSeason, maxSeasonYear, parseSeasonParams, seasonPath } from '../../routes/season';
 
 /**
  * Loading is shaped like the content it becomes (docs/design-language.md §8):
@@ -133,7 +133,9 @@ export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
             </Tooltip>
           </div>
           <p className="text-fg-muted mt-1">
-            {isCurrentSeason ? "All anime airing this season" : `Archive for ${selectedSeason.toLowerCase()} ${selectedYear}`}
+            {isCurrentSeason
+              ? 'All anime airing this season'
+              : `${compareSeasons(parsed, now) > 0 ? 'Announced so far' : 'Archive'} for ${selectedSeason.toLowerCase()} ${selectedYear}`}
           </p>
         </div>
         
@@ -142,6 +144,7 @@ export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
           <input 
             type="text"
             placeholder="Search season..."
+            aria-label="Search this season"
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-full rounded-full border border-edge bg-surface-1/50 py-2 pl-10 pr-4 text-fg placeholder-fg-faint focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-ring/40 sm:w-64"

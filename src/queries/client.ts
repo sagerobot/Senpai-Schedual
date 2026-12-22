@@ -20,8 +20,17 @@ export const queryClient = new QueryClient({
   },
 });
 
+/** With site data blocked, merely reading `window.localStorage` throws, and this runs before first paint. */
+function browserStorage(): Storage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 const persister = createSyncStoragePersister({
-  storage: typeof window === 'undefined' ? undefined : window.localStorage,
+  storage: browserStorage(),
   key: QUERY_CACHE_KEY,
   // Under quota pressure, drop the oldest query and retry rather than losing
   // the whole cache — this blob is the first thing storage.ts evicts anyway.

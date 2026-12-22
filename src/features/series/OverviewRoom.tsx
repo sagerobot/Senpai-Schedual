@@ -8,6 +8,7 @@ import { useShowDetailsQuery } from '../../queries/hooks';
 import { SHOW_PARAM } from '../../routes/showParam';
 import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
 import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
+import { synopsisText } from '../../lib/synopsis';
 import { pickWatchLinkEntry } from '../../lib/watchLinks';
 import { cn } from '../../lib/utils';
 import { useUserData } from '../../stores/userData';
@@ -46,7 +47,7 @@ function SeasonSynopsis({ media }: { media: AnimeMedia }) {
     details.data?.full?.description ??
     null;
   if (raw === null || raw.trim() === '') return null;
-  const text = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = synopsisText(raw).replace(/\s+/g, ' ');
   return <p className="mt-4 text-sm leading-relaxed text-fg-secondary line-clamp-4">{text}</p>;
 }
 

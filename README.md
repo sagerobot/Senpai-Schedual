@@ -1,86 +1,107 @@
 # Senpai Schedule
 
-Track upcoming anime releases, see a daily airing schedule with countdowns in your local timezone, log the episodes you watch, and let the catch-up queue tell you what to watch next. AI-assisted extras (spoiler-free show summaries, community vibe checks from r/anime, personalized recommendations) are powered by Gemini and are strictly optional — the app works fully without an API key.
+A website that shows when this season's anime airs in your own timezone, keeps track of the episodes you've watched, and tells you what to watch next.
 
-**Try it: [senpai-schedual.onrender.com](https://senpai-schedual.onrender.com)** (it sleeps when nobody's using it, so the first load can take a few seconds).
+**Use it now: [senpai-schedual.onrender.com](https://senpai-schedual.onrender.com)**. There is no account to make and nothing to install. It runs on a free host that sleeps when nobody is using it, so the first load can take a while.
 
-![Tonight's schedule: the "Up next for you" deck of shows you're behind on](docs/images/schedule.webp)
+![The "Up next for you" deck: shows with episodes waiting, each with score buttons and a Continue button](docs/images/schedule.webp)
 
 | Catch-up queue | Library |
 | --- | --- |
 | ![Catch-up queue with countdowns to the next episodes](docs/images/catch-up-queue.webp) | ![Library grouped by series, with per-season status and score](docs/images/library.webp) |
 
+## Who it's for
+
+I made this for people who follow several shows a season and lose track of which episode is out, which one they're on, and what time a Japanese broadcast lands where they live. If you already keep a list on MyAnimeList, you can bring it with you.
+
+## What it does
+
+- **Schedule:** the coming week by day, in local time, with countdowns. Episodes of your shows stay at the top for two days after they air.
+- **Watching:** how far behind you are on each show, and which one to pick up tonight.
+- **Season and Search:** browse any season, past or announced, and search by title or genre.
+- **Series pages:** seasons and films of a franchise in one place, with your episode ratings charted.
+- **Library:** everything you've watched, planned, shelved or dropped, grouped by series. "Stacking" is for shows you're saving to binge; you get told when they're ready.
+- **Add to calendar:** open a show and download its remaining episodes as an `.ics` file for your calendar app. AniList only announces the next air time, so later episodes are weekly estimates.
+- Themes, a per-show delay for services that release late, and it can be installed as an app from browsers that support that.
+
+## Getting started
+
+1. Open the site and pick the shows you're watching. It asks which episode you're up to.
+2. Tap a score when you finish an episode. That logs it.
+3. To bring a MyAnimeList history, export your anime list there as XML, then import the `.xml` or `.xml.gz` from the Library page.
+
 ## Your data
 
-**Everything you track lives in your browser's localStorage.** There are no accounts and no server-side user data. That means:
+Everything you track lives in your browser's local storage. There is no copy on the server. For You does send your show ids and top scores to the server to find recommendations.
 
-- Each browser/device keeps its own library. Use **Data & Settings → Export** to back up a JSON file (`{ version: 2, timestamp, library, logs }`) and **Import** to load it on another device. Import **merges** rather than replaces, so it is safe to run against a device that already has data.
-- Clearing site data clears your library — export first.
-- You can import your MyAnimeList history (XML export, `.gz` supported) from the Library view; watched episodes are reconstructed so catch-up and recap features work on imported history.
+- Each browser has its own library. To move it, use **Data & Settings → Export**, then **Import** on the other device.
+- Importing merges. Where both sides have the same show or episode, the more recently changed one is kept, and you can undo the import.
+- Backups hold your library and episode logs, not your themes, delays or series edits.
+- Clearing site data deletes your library, so export first.
 
-## Quickstart (local)
+## Limits
 
-Requires Node.js ≥ 20.
+- Air times come from AniList. Breaks and delays show up when AniList knows about them.
+- There is no sync between devices, only export and import.
+- For You, AI summaries and the r/anime "community pulse" need a Gemini API key on the server. Everything else works without one.
+- AI text can be wrong. The community pulse is a machine summary of public r/anime threads.
+- Watch links are the ones AniList lists, and may not be available in your country.
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
+git clone https://github.com/sagerobot/Senpai-Schedual.git
+cd Senpai-Schedual
 npm install
-cp .env.example .env   # optional — only needed for AI features
-npm run dev            # Express + Vite middleware on http://localhost:3000
+npm run dev
 ```
 
-**Do not run `vite` directly** — the Express server mounts Vite as middleware so the frontend and `/api/*` share one origin. Running Vite standalone makes every AI call 404.
+Then open http://localhost:3000. Use `npm run dev`, not `vite`: the Express server serves the page and `/api` together.
 
-Other scripts:
+For the AI features, copy `.env.example` to `.env` and put your key in `GEMINI_API_KEY`.
 
 ```bash
-npm run lint   # strict TypeScript check
-npm test       # vitest
-npm run build  # client -> dist/client, server bundle -> dist/server.cjs
-npm start      # serve the production build (no env vars needed)
+npm run lint    # type check
+npm test
+npm run build   # client to dist/client, server to dist/server.cjs
+npm start       # serve the build
 ```
 
-## AI features and cost
+### Settings
 
-All AI routes live on the server so the Gemini key never reaches the browser. Without `GEMINI_API_KEY` the routes respond with an explicit "AI off" status and the UI degrades gracefully.
+All optional. [`.env.example`](.env.example) describes the rest.
 
-Cost is bounded by design:
-
-- Responses are cached server-side (summaries 30 days, vibe checks 7 days, recommendation reasons 14 days) and shared across all visitors.
-- Community vibe checks are **click-to-load** — nothing fires automatically.
-- Per-IP rate limits: 60 req/min general, 15 req/min on AI routes, 5 req/10 min on recommendations.
-- Daily call budgets with a graceful "AI is resting" state:
-
-| Env var | Default | Meaning |
+| Variable | Default | Meaning |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | — | Enables AI features (set it in the Render dashboard; AI Studio injects it automatically) |
-| `AI_GROUNDED_DAILY_BUDGET` | `100` | Max Google-Search-grounded calls/day (vibe checks — the only line item that really costs money) |
-| `AI_TEXT_DAILY_BUDGET` | `500` | Max plain text-generation calls/day (summaries, rec reasons) |
-| `PORT` | `3000` | Server port (PaaS platforms inject this) |
-| `TRUST_PROXY_HOPS` | `1` | Express trust-proxy setting for correct per-IP limits behind a proxy |
+| `GEMINI_API_KEY` | none | Turns on the AI features. It stays on the server |
+| `AI_GROUNDED_DAILY_BUDGET` | `100` | Community pulse lookups per day. These use Google Search and are the ones that can cost real money |
+| `AI_TEXT_DAILY_BUDGET` | `500` | Summary and recommendation calls per day |
+| `PORT` | `3000` | Port to listen on |
+| `TRUST_PROXY_HOPS` | `1`, or `2` on Render | How many proxies sit in front, so rate limits apply per visitor |
 
-Realistic cost for a small friend group: **$0–5/month** (grounded search has a free tier; everything else is fractions of a cent). The budgets cap worst-case abuse at roughly $45/month. Code caps *calls* — set a billing alert on the Google Cloud project backing your key to cap *dollars*.
+AI answers are cached and shared between visitors, each visitor is rate limited, and the AI rests for the day once a budget is spent. The counters live in memory, so a restart resets them. The budgets cap calls, not dollars; set a billing alert on your Google Cloud project too.
 
-## Deploying
+### Deploying
 
-**Render (current path):** the live copy at [senpai-schedual.onrender.com](https://senpai-schedual.onrender.com) runs from the [`render.yaml`](render.yaml) blueprint: a Docker web service on the free plan that auto-deploys on every push to `main`. On render.com, **New + → Blueprint**, connect this repo, and enter `GEMINI_API_KEY` when prompted (optional). The blueprint points the server at the precomputed season and vibes bundles on the repo's `data` branch. On the free plan the service sleeps when idle, so the first request after a while takes a few seconds.
+**Render:** choose **New + → Blueprint** and connect your copy of this repo. [`render.yaml`](render.yaml) sets up a free Docker service that redeploys on every push to `main`. Enter `GEMINI_API_KEY` when asked, or leave it blank.
 
-**Google AI Studio:** the repo is also an AI Studio applet (`metadata.json`); AI Studio injects `GEMINI_API_KEY` and deploys to Cloud Run.
-
-**Any other Docker host (Fly, Railway, …):**
+**Any other Docker host:**
 
 ```bash
 docker build -t senpai-schedule .
 docker run -p 8080:8080 -e GEMINI_API_KEY=your-key senpai-schedule
 ```
 
-Health check endpoint: `GET /api/health` → `{ ok: true, ai: "ready" | "no_key" | "resting" }`.
+`GET /api/health` is the health check. The repo also still deploys as a Google AI Studio applet (`metadata.json`).
 
-## Data sources & disclaimers
+## Credits
 
-- Schedule/show data comes from [AniList](https://anilist.co); ratings and synopses are enriched from MyAnimeList (via Jikan) and Kitsu. This is an unofficial fan project, unaffiliated with any of them.
-- AI summaries and vibe checks are machine-generated and can be wrong; vibe checks summarize public r/anime discussion sentiment.
-- Watch links point to the streaming platforms AniList lists for each show.
+Schedule and show data come from [AniList](https://anilist.co). Extra scores and synopses come from MyAnimeList (through Jikan) and Kitsu. This is an unofficial fan project and isn't affiliated with any of them.
 
-## Contributing
+Notes for contributors and coding agents are in [`CLAUDE.md`](CLAUDE.md).
 
-CI runs `npm run lint` (strict tsc), `npm test`, and `npm run build` on every PR. Architecture notes for coding agents live in `CLAUDE.md`.
+## License: MIT
+
+See [LICENSE](LICENSE).

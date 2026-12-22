@@ -37,8 +37,10 @@ export function nextSeason(date = new Date()): { year: number; season: SeasonSlu
  */
 export function daysUntilNextSeason(date = new Date()): number {
   const next = nextSeason(date);
-  const start = new Date(next.year, SEASON_SLUGS.indexOf(next.season) * 3, 1);
-  return Math.ceil((start.getTime() - date.getTime()) / (24 * 3600 * 1000));
+  // Calendar dates compared in UTC: a local span is an hour off across a DST change.
+  const start = Date.UTC(next.year, SEASON_SLUGS.indexOf(next.season) * 3, 1);
+  const today = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return (start - today) / (24 * 3600 * 1000);
 }
 
 /** Orders seasons: negative when `a` comes before `b`. */

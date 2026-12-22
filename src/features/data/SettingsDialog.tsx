@@ -7,8 +7,9 @@ import { Button } from '../../components/ui/Button';
 import { DialogShell } from '../../components/ui/DialogShell';
 import { openOnboarding } from '../onboarding/onboardingStore';
 import { queryClient } from '../../queries/client';
+import { downloadFile } from '../../lib/download';
 import { isInjectableTemplate } from '../../queries/offsets';
-import { QUERY_CACHE_KEY, removeKey } from '../../stores/storage';
+import { QUERY_CACHE_KEY, RECOMMENDATIONS_KEY, removeKey } from '../../stores/storage';
 import { selectLibraryArray, selectLogsArray, useUserData } from '../../stores/userData';
 import { buildExport, exportFileName, parseBackup, type ParsedBackup } from './backup';
 import { BuildSection } from './BuildSection';
@@ -23,15 +24,6 @@ type Banner = { kind: 'success' | 'error'; message: string } | null;
 type Pending = ParsedBackup & { fileName: string };
 
 const CLEAR_PHRASE = 'DELETE';
-
-function download(contents: string, fileName: string) {
-  const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 /**
  * Data & Settings. Radix Dialog gives the focus trap, Esc, and focus restore
@@ -94,7 +86,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
   };
 
   const handleExport = () => {
-    download(JSON.stringify(buildExport(library, logs), null, 2), exportFileName());
+    downloadFile(JSON.stringify(buildExport(library, logs), null, 2), exportFileName(), 'application/json');
     toast.success('Backup downloaded');
   };
 
@@ -123,14 +115,20 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
   // Nothing is written until this point — the preview above it is the consent step.
   const confirmImport = () => {
     if (!pending) return;
-    const { setLibraryBulk, setLogsBulk } = useUserData.getState();
-    setLibraryBulk(pending.library);
-    setLogsBulk(pending.logs);
+    const undo = useUserData.getState().mergeImport(pending.library, pending.logs);
     setBanner({
       kind: 'success',
       message: `Merged ${pending.library.length} ${pending.library.length === 1 ? 'show' : 'shows'} and ${pending.logs.length} episode ${pending.logs.length === 1 ? 'log' : 'logs'} into your data.`,
     });
-    toast.success('Backup imported');
+    toast.success('Backup imported', {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          undo();
+          setBanner(null);
+        },
+      },
+    });
     setPending(null);
   };
 
@@ -138,8 +136,10 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
     if (confirmText !== CLEAR_PHRASE) return;
     useUserData.getState().clearAll();
     // The persisted query cache is separate storage; leaving it behind would
-    // repopulate views with the shows that were just deleted.
+    // repopulate views with the shows that were just deleted. So are the For
+    // You picks, which name the shows they were based on.
     removeKey(QUERY_CACHE_KEY);
+    removeKey(RECOMMENDATIONS_KEY);
     queryClient.clear();
     setDangerOpen(false);
     setConfirmText('');
@@ -247,7 +247,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
               {/* Import */}
               <section className="rounded-inner border border-edge bg-surface-0 p-4">
                 <h3 className="text-sm font-semibold text-fg-secondary">Import a backup</h3>
-                <p className="mt-0.5 text-caption text-fg-muted">Merges with what you already have — nothing is replaced.</p>
+                <p className="mt-0.5 text-caption text-fg-muted">Merges with what you already have. Where both have an entry, the newer one is kept.</p>
 
                 <input
                   ref={fileInputRef}

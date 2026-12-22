@@ -8,7 +8,6 @@ import { selectLibraryArray, useUserData } from '../stores/userData';
 export function useLibrary() {
   const library = useUserData(selectLibraryArray);
   const updateEntry = useUserData((s) => s.upsertEntry);
-  const setLibraryBulk = useUserData((s) => s.setLibraryBulk);
 
-  return { library, updateEntry, setLibraryBulk };
+  return { library, updateEntry };
 }

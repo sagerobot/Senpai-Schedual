@@ -1,5 +1,6 @@
 import { AnimeMedia } from '../types';
 import { formatTimeUntil, cn } from '../lib/utils';
+import { airedEarlierToday, formatAirDate } from '../lib/airDate';
 import { displayTitle } from '../lib/displayTitle';
 import { displayEpisode } from '../lib/episodeNumber';
 import { useEpisodeOffset } from '../hooks/useEpisodeOffset';
@@ -50,29 +51,15 @@ export function AnimeCard({
   const nextEp = anime.nextAiringEpisode;
   const timeUntil = nextEp ? nextEp.airingAt - now : null;
 
-  const currentDay = new Date().getDay();
-  const airingDay = nextEp ? new Date(nextEp.airingAt * 1000).getDay() : -1;
-  
-  // If the next episode is airing on the same day of the week as today, 
-  // but it's more than a day away, it means the episode for *today* already aired.
-  const alreadyAiredToday = currentDay === airingDay && timeUntil !== null && timeUntil > 24 * 60 * 60;
+  const alreadyAiredToday = nextEp ? airedEarlierToday(nextEp, now) : false;
 
   // Stale schedule data leaves airingAt in the past; that episode has aired
   // (and the countdown would otherwise render negative).
   const airedPerStaleData = timeUntil !== null && timeUntil <= 0;
 
   const epOffset = useEpisodeOffset(anime.id);
-  const rawEpisode = nextEp ? (alreadyAiredToday ? Math.max(1, nextEp.episode - 1) : nextEp.episode) : null;
+  const rawEpisode = nextEp ? (alreadyAiredToday ? nextEp.episode - 1 : nextEp.episode) : null;
   const shownEpisode = rawEpisode !== null ? displayEpisode(rawEpisode, epOffset) : null;
-
-  // Format local airing time
-  const localAiringTime = nextEp 
-    ? new Intl.DateTimeFormat('en-US', {
-        weekday: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
-      }).format(new Date(nextEp.airingAt * 1000))
-    : 'Finished or Unknown';
 
   const customSite = useUserData((state) => state.uiPrefs.customSource?.name);
   const streamingLinks = filterWatchLinks(anime.externalLinks, customSite);
@@ -125,7 +112,7 @@ export function AnimeCard({
           renderTrigger={({ inLibrary }) => (
             <button
               className={cn(
-                "absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors",
+                "absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-md transition-colors",
                 inLibrary
                   ? "bg-accent-600 text-fg-inverse"
                   : "bg-scrim/50 text-fg-inverse hover:bg-scrim/80"
@@ -183,7 +170,7 @@ export function AnimeCard({
 
         {nextEp && !progress && (
           <div className="mb-3 sm:mb-4 flex items-center text-xs sm:text-sm text-fg-muted">
-            <span className="rounded-xs bg-surface-3 px-2 py-1 text-micro sm:text-xs text-fg-secondary">{localAiringTime}</span>
+            <span className="rounded-xs bg-surface-3 px-2 py-1 text-micro sm:text-xs text-fg-secondary">{formatAirDate(nextEp.airingAt, now)}</span>
           </div>
         )}
         

@@ -100,23 +100,63 @@ describe('library actions', () => {
 
     state().setShowScore(7, null);
     expect(state().library[7].showScore).toBeNull();
+  });
+});
 
-    state().setLibraryBulk([
-      { showId: 8, idMal: 0, status: 'completed', showScore: 0, source: 'mal_import' },
-    ]);
-    expect(state().library[8].showScore).toBe(0);
-    expect(state().library[8].idMal).toBe(0);
+describe('mergeImport', () => {
+  const entry = (overrides: Partial<LibraryEntry>): LibraryEntry => ({
+    showId: 1, idMal: null, status: 'watching', showScore: null, source: 'manual', ...overrides,
   });
 
-  it('setLibraryBulk merges over existing entries by showId', () => {
-    state().upsertEntry(1, { status: 'watching', showScore: 6 });
-    state().setLibraryBulk([
-      { showId: 1, idMal: 111, status: 'completed', showScore: 9, source: 'mal_import' },
-      { showId: 2, idMal: null, status: 'plan_to_watch', showScore: null, source: 'manual' },
-    ]);
-    expect(state().library[1].status).toBe('completed');
-    expect(state().library[1].showScore).toBe(9);
-    expect(state().library[2].status).toBe('plan_to_watch');
+  it('keeps the newer side, and fills a missing score from the older one', () => {
+    state().mergeImport(
+      [
+        entry({ showId: 1, status: 'completed', showScore: 6, updatedAt: 200 }),
+        entry({ showId: 2, status: 'watching', showScore: 8, updatedAt: 100 }),
+      ],
+      [{ showId: 1, episodeNumber: 1, watchedAt: 200, score: 9 }],
+    );
+
+    // An older backup for show 1, a newer MAL import (no score) for show 2.
+    state().mergeImport(
+      [
+        entry({ showId: 1, status: 'dropped', showScore: 2, updatedAt: 100 }),
+        entry({ showId: 2, status: 'completed', idMal: 5, updatedAt: 300 }),
+        entry({ showId: 3, status: 'plan_to_watch' }),
+      ],
+      [
+        { showId: 1, episodeNumber: 1, watchedAt: 0, score: null },
+        { showId: 1, episodeNumber: 2, watchedAt: 0, score: null },
+      ],
+    );
+
+    expect(state().library[1]).toMatchObject({ status: 'completed', showScore: 6 });
+    expect(state().library[2]).toMatchObject({ status: 'completed', showScore: 8, idMal: 5 });
+    expect(state().library[3].status).toBe('plan_to_watch');
+    expect(state().logs['1:1']).toMatchObject({ watchedAt: 200, score: 9 });
+    expect(state().logs['1:2']).toBeDefined();
+  });
+
+  it('undo restores what was there but leaves edits made since', () => {
+    state().addToLibrary(1);
+    const before = state().library[1];
+    const undo = state().mergeImport(
+      [
+        entry({ showId: 1, status: 'dropped', updatedAt: Date.now() + 1000 }),
+        entry({ showId: 2 }),
+        entry({ showId: 3 }),
+      ],
+      [{ showId: 2, episodeNumber: 1, watchedAt: 5, score: null }],
+    );
+    expect(state().library[1].status).toBe('dropped');
+    state().setShowScore(3, 7);
+
+    undo();
+
+    expect(state().library[1]).toEqual(before);
+    expect(state().library[2]).toBeUndefined();
+    expect(state().library[3].showScore).toBe(7);
+    expect(state().logs).toEqual({});
   });
 });
 

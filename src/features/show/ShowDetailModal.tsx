@@ -1,11 +1,15 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { ExternalLink, Bookmark, Layers, MessageCircle, Loader2, Sparkles } from 'lucide-react';
+import { CalendarPlus, ExternalLink, Bookmark, Layers, MessageCircle, Loader2, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { AnimeMedia, LibraryEntry, LibraryStatus } from '../../types';
 import { useShowDetailsQuery } from '../../queries/hooks';
 import { useVibesIndex } from '../../queries/vibes';
+import { formatAirDate } from '../../lib/airDate';
 import { latestAiredEpisode } from '../../lib/aired';
+import { buildCalendar } from '../../lib/calendar';
+import { downloadFile } from '../../lib/download';
+import { synopsisText } from '../../lib/synopsis';
 import { displayTitle } from '../../lib/displayTitle';
 import { displayEpisode } from '../../lib/episodeNumber';
 import { useEpisodeOffset } from '../../hooks/useEpisodeOffset';
@@ -66,6 +70,9 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
       action: { label: 'Undo', onClick: () => useUserData.getState().setShowScore(anime.id, previous) },
     });
   };
+
+  // Null once the next episode has aired and nothing newer is announced.
+  const calendar = buildCalendar(anime, epOffset, Math.floor(Date.now() / 1000));
 
   const handleRemoveFromLibrary = () => {
     const snapshot = useUserData.getState().removeFromLibrary(anime.id);
@@ -128,6 +135,9 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
   return (
     <Dialog.Root open={true} onOpenChange={(open) => !open && onClose()}>
       <DialogShell maxWidth="max-w-2xl">
+        {/* Header and footer stay pinned only where there is room for them. On a
+            phone the two alone fill the panel, so there everything scrolls as one. */}
+        <div className="custom-scrollbar min-h-0 overflow-y-auto [@media(min-width:768px)_and_(min-height:700px)]:contents">
 
             {/* Header */}
             <div className="flex gap-4 p-5 md:p-6 pb-2">
@@ -146,12 +156,17 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
                 <div className="flex flex-wrap gap-2 text-xs font-medium">
                   {anime.nextAiringEpisode && (
                     <div className="rounded-full bg-accent-500/20 border border-accent-500/30 px-3 py-1.5 text-accent-300">
-                      Ep {displayEpisode(anime.nextAiringEpisode.episode, epOffset)} · {new Intl.DateTimeFormat('en-US', {
-                        weekday: 'short',
-                        hour: 'numeric',
-                        minute: '2-digit',
-                      }).format(new Date(anime.nextAiringEpisode.airingAt * 1000))}
+                      Ep {displayEpisode(anime.nextAiringEpisode.episode, epOffset)} · {formatAirDate(anime.nextAiringEpisode.airingAt, Math.floor(Date.now() / 1000))}
                     </div>
+                  )}
+                  {calendar !== null && (
+                    <button
+                      onClick={() => downloadFile(calendar, `senpai-${anime.id}.ics`, 'text/calendar')}
+                      className="relative flex items-center gap-1.5 rounded-full border border-edge-strong px-3 py-1.5 text-fg-secondary transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-surface-3 hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Add to calendar
+                    </button>
                   )}
                   {watchEntry && (
                     <div className="rounded-full bg-surface-3 px-3 py-1.5 text-fg-secondary">
@@ -168,7 +183,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
             </div>
 
             {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-5 md:p-6 pt-2 space-y-6 custom-scrollbar">
+            <div className="p-5 md:p-6 pt-2 space-y-6 custom-scrollbar [@media(min-width:768px)_and_(min-height:700px)]:flex-1 [@media(min-width:768px)_and_(min-height:700px)]:overflow-y-auto">
 
               {/* The destination, up front. No onClose: navigating away drops
                   ?show=, which is what closes the modal — onClose too would
@@ -312,7 +327,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-inner bg-surface-2 p-4 text-sm leading-relaxed text-fg-secondary prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: activeContent }} />
+                  <div className="rounded-inner bg-surface-2 p-4 text-sm leading-relaxed text-fg-secondary whitespace-pre-line">{synopsisText(activeContent)}</div>
                 </div>
               )}
 
@@ -455,6 +470,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
               )}
             </div>
 
+        </div>
       </DialogShell>
     </Dialog.Root>
   );

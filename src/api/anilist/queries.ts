@@ -160,14 +160,23 @@ export async function fetchCurrentSeasonAnime(onPage?: (partial: AnimeMedia[]) =
   return Array.from(allMediaMap.values());
 }
 
-export async function searchAnime(search: string): Promise<AnimeMedia[]> {
+/** AniList's genre names. A search that is exactly one of these means the genre. */
+const GENRES = [
+  'Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror', 'Mahou Shoujo', 'Mecha',
+  'Music', 'Mystery', 'Psychological', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural', 'Thriller',
+];
+
+/** By title, or by genre when the text is a genre name. */
+export async function searchAnime(text: string): Promise<AnimeMedia[]> {
+  const genre = GENRES.find((g) => g.toLowerCase() === text.toLowerCase());
   const query = `
     query ($search: String) {
       Page(page: 1, perPage: 50) {
-        media(search: $search, type: ANIME, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} }
+        media(${genre ? 'genre' : 'search'}: $search, type: ANIME, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} }
       }
     }
   `;
+  const search = genre ?? text;
   const data = await anilistRequest(query, { search }, MediaPageSchema);
   return data.Page.media;
 }

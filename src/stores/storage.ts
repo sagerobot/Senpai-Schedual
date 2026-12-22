@@ -12,6 +12,9 @@ import type { ZodType } from 'zod';
 /** The TanStack Query persister blob — pure re-fetchable cache, evicted first on quota pressure. */
 export const QUERY_CACHE_KEY = 'senpai.queryCache.v1';
 
+/** The last For You results and dismissals (hooks/useRecommendations.ts). */
+export const RECOMMENDATIONS_KEY = 'senpai_recommendations';
+
 export type WriteResult = { ok: true } | { ok: false; reason: 'quota' | 'error' };
 
 function isQuotaExceeded(err: unknown): boolean {

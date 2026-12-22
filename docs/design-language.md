@@ -300,7 +300,7 @@ Amber here means *imminent*, never *wrong*. Status still spells itself out — `
 Amber runs in both directions on the clock. Anticipation is one end; **expiry** is the
 other. A Today's Drops card carries a freshness rail (`src/lib/freshness.ts`) that drains
 across the 48-hour drop window: accent while the episode is under a day old, amber once it
-is `Yesterday`, amber and pulsing for the last eight hours as `Leaves in Nh`. Same ramp,
+is `1 day ago`, amber and pulsing for the last eight hours as `Leaves in Nh`. Same ramp,
 same meaning — this surface is on a clock — so a card about to age out and a show about to
 land read as the same kind of fact.
 

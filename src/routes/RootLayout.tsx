@@ -7,6 +7,8 @@ import { openOnboarding, useOnboarding } from '../features/onboarding/onboarding
 import { ShowDetailModal } from '../features/show/ShowDetailModal';
 import { WakeStrip } from '../components/WakeStrip';
 import { useLibrary } from '../hooks/useLibrary';
+import { usePageTitle } from '../hooks/usePageTitle';
+import { displayTitle } from '../lib/displayTitle';
 import { shouldAutoOpen } from '../lib/onboarding';
 import { useCurrentSchedule, useMediaById } from '../queries/hooks';
 import { retryWake, reloadNow, startWake, useWakeState } from '../queries/serverWake';
@@ -134,6 +136,12 @@ export function RootLayout() {
     // Guard against one frame of the previous show under a new `key`.
     return fetchedShow?.id === showId ? fetchedShow : null;
   }, [showId, fromList, fetchedShow]);
+
+  // The series page names its own tab, once its franchise resolves.
+  const viewTitle = location.pathname.startsWith('/series/')
+    ? null
+    : (NAV_ITEMS.find((item) => item.to !== '/schedule' && location.pathname.startsWith(item.to))?.label ?? '');
+  usePageTitle(modalShow ? displayTitle(modalShow) : viewTitle);
 
   const closeShow = useCallback(() => {
     // Back is the natural close when the previous entry is ours: it also steps

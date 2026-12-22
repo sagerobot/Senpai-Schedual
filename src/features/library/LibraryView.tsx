@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { AnimeMedia, LibraryEntry, EpisodeLog, LibraryStatus } from '../../types';
 import { useMediaByIds } from '../../queries/hooks';
-import { importMalFile } from '../../lib/malImport';
+import { importMalFile, MalFileError } from '../../lib/malImport';
 import { displayTitle } from '../../lib/displayTitle';
 import { Loader2, Upload, BookmarkIcon, AlertCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -15,14 +15,13 @@ import { SeriesCard } from './SeriesCard';
 import { SeriesGraph } from '../../series/labeling';
 import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
+import { useUserData } from '../../stores/userData';
 
 interface LibraryViewProps {
   library: LibraryEntry[];
   logs: EpisodeLog[];
   animeList: AnimeMedia[];
   onAnimeSelect: (show: { id: number }) => void;
-  setLibraryBulk: (entries: LibraryEntry[]) => void;
-  setLogsBulk: (logs: EpisodeLog[]) => void;
   scheduleError: string | null;
   retrySchedule: () => void;
 }
@@ -37,7 +36,7 @@ interface GroupedSeries {
   lastUpdated: number;
 }
 
-export function LibraryView({ library, logs, animeList, onAnimeSelect, setLibraryBulk, setLogsBulk, scheduleError, retrySchedule }: LibraryViewProps) {
+export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleError, retrySchedule }: LibraryViewProps) {
   const [activeTab, setActiveTab] = useState<TabId>('all');
   const [sortOption, setSortOption] = useState<'my-score' | 'title' | 'recently-updated'>('recently-updated');
   // `?q=` seeds the box once so /library?q=... is linkable; typing after that is
@@ -96,13 +95,32 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, setLibrar
         setImportProgress({ current, total });
       });
 
-      setLibraryBulk(result.entries);
-      setLogsBulk(result.logs);
+      // MyAnimeList has no Stacking shelf: a show you moved there exports as
+      // "watching", and importing that must not take it off the shelf.
+      const { library: current, mergeImport } = useUserData.getState();
+      const entries = result.entries.map((entry) =>
+        entry.status === 'watching' && current[entry.showId]?.status === 'stacking'
+          ? { ...entry, status: 'stacking' as const }
+          : entry,
+      );
+      const undo = mergeImport(entries, result.logs);
       setImportResult({ imported: result.entries.length, failed: result.failed });
-      toast.success(`Imported ${result.entries.length} shows from MAL`);
+      toast.success(`Imported ${result.entries.length} shows from MAL`, {
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            undo();
+            setImportResult(null);
+          },
+        },
+      });
     } catch (err) {
       console.error(err);
-      setImportError('Could not read that file. Export your list from MyAnimeList as XML (or .xml.gz) and try again.');
+      setImportError(
+        err instanceof MalFileError
+          ? err.message
+          : "Your file is fine, but AniList couldn't match it just now, so nothing was imported. It limits requests per minute; wait a minute and try again.",
+      );
       toast.error('MAL import failed');
     } finally {
       setImporting(false);
@@ -133,7 +151,7 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, setLibrar
               id: entry.showId,
               title: displayTitle(anime),
               seasonLabel: 'Season 1',
-              format: anime.status ?? '',
+              format: anime.format ?? '',
               isAttachment: false,
               startDate: anime.startDate,
               episodes: anime.episodes ?? undefined

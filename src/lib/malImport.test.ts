@@ -1,7 +1,7 @@
 /** @vitest-environment happy-dom */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MalEntry } from './malParser';
-import { importMalFile, mapMalEntries } from './malImport';
+import { importMalFile, MalFileError, mapMalEntries } from './malImport';
 import { fetchAnimeByMalIds } from '../api/anilist/queries';
 
 vi.mock('../api/anilist/queries', () => ({
@@ -58,16 +58,16 @@ describe('mapMalEntries', () => {
     expect(entries[1].showScore).toBe(8);
   });
 
-  it('synthesizes one unscored log per watched episode', () => {
+  it('synthesizes one unscored log per watched episode, at an unknown time', () => {
     const { logs } = mapMalEntries(
       [malEntry({ series_animedb_id: 100, my_watched_episodes: 3 })],
       { 100: 900 },
       NOW,
     );
     expect(logs).toEqual([
-      { showId: 900, episodeNumber: 1, watchedAt: NOW, score: null },
-      { showId: 900, episodeNumber: 2, watchedAt: NOW, score: null },
-      { showId: 900, episodeNumber: 3, watchedAt: NOW, score: null },
+      { showId: 900, episodeNumber: 1, watchedAt: 0, score: null },
+      { showId: 900, episodeNumber: 2, watchedAt: 0, score: null },
+      { showId: 900, episodeNumber: 3, watchedAt: 0, score: null },
     ]);
   });
 
@@ -140,6 +140,13 @@ describe('importMalFile', () => {
       source: 'mal_import',
     });
     expect(result.logs.map((l) => l.episodeNumber)).toEqual([1, 2]);
+  });
+
+  it('blames the file, not AniList, when it holds no anime (a manga export, say)', async () => {
+    const manga = '<myanimelist><manga><manga_mangadb_id>2</manga_mangadb_id></manga></myanimelist>';
+    await expect(importMalFile(new File([manga], 'mangalist.xml'))).rejects.toBeInstanceOf(MalFileError);
+    await expect(importMalFile(new File(['not gzip'], 'animelist.xml.gz'))).rejects.toBeInstanceOf(MalFileError);
+    expect(mockedFetch).not.toHaveBeenCalled();
   });
 
   it('propagates AniList resolution failures to the caller', async () => {

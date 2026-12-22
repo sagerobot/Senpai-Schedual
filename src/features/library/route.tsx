@@ -6,8 +6,8 @@ import { LibraryView } from './LibraryView';
 
 export function LibraryRoute() {
   const { animeList, scheduleError, retrySchedule } = useScheduleContext();
-  const { library, setLibraryBulk } = useLibrary();
-  const { logs, setLogsBulk } = useEpisodeLog();
+  const { library } = useLibrary();
+  const { logs } = useEpisodeLog();
   const openShow = useOpenShow();
 
   return (
@@ -16,8 +16,6 @@ export function LibraryRoute() {
       logs={logs}
       animeList={animeList}
       onAnimeSelect={openShow}
-      setLibraryBulk={setLibraryBulk}
-      setLogsBulk={setLogsBulk}
       scheduleError={scheduleError}
       retrySchedule={retrySchedule}
     />

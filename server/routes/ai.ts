@@ -22,12 +22,12 @@ import {
   vibeOutputSchema,
   type VibeData,
 } from "../schemas";
+import { ANILIST_TIMEOUT_MS, displayTitle, fetchShowFacts, type ShowFacts } from "../showFacts";
 import type { AiEnvelope } from "../types";
 import { getStoredVibe } from "./vibes";
 
 const GEMINI_MODEL = "gemini-3.6-flash";
 const GEMINI_TIMEOUT_MS = 30_000;
-const ANILIST_TIMEOUT_MS = 15_000;
 
 export const aiRouter = Router();
 
@@ -75,6 +75,16 @@ function chunk<T>(items: T[], size: number): T[][] {
   return out;
 }
 
+/** `null` when AniList can't answer; the caller reports it and spends no budget. */
+async function showFactsOrNull(showId: number): Promise<ShowFacts | null> {
+  try {
+    return await fetchShowFacts(showId);
+  } catch (err) {
+    console.error("AniList show lookup failed:", err);
+    return null;
+  }
+}
+
 /** Prompt-injection blast-radius control: interpolated third-party/client text
  * is delimited, and every prompt carries the instruction-hierarchy sentence. */
 const USER_DATA_RULE =
@@ -88,21 +98,26 @@ aiRouter.post("/generate-summary", aiLimiter, async (req, res) => {
   try {
     const parsed = summaryInputSchema.safeParse(req.body);
     if (!parsed.success) return badRequest(res, firstIssueMessage(parsed.error));
-    const { showId, synopses } = parsed.data;
+    const { showId } = parsed.data;
 
     const cached = getSummary(showId);
     if (cached !== undefined) return ok(res, true, { summary: cached });
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return noKey(res);
+    if (isExhausted("text")) return resting(res);
+
+    const facts = await showFactsOrNull(showId);
+    if (facts === null) return upstreamError(res, "Could not look the show up on AniList");
+    if (facts.synopsis === "") return upstreamError(res, "AniList has no synopsis for this show");
     if (!tryConsume("text")) return resting(res);
 
-    const prompt = `You are a concise anime summarizer. Given the following premise synopses from different sources for a show, write a spoiler-free summary describing the setup, tone, and appeal in 2-3 sentences. NEVER reveal plot developments, twists, deaths, or major reveals.
-The synopses appear between <user_data> tags. ${USER_DATA_RULE}
+    const prompt = `You are a concise anime summarizer. Given the following premise synopsis for a show, write a spoiler-free summary describing the setup, tone, and appeal in 2-3 sentences. NEVER reveal plot developments, twists, deaths, or major reveals.
+The synopsis appears between <user_data> tags. ${USER_DATA_RULE}
 
-Synopses:
+Synopsis:
 <user_data>
-${synopses}
+${facts.synopsis}
 </user_data>
 `;
 
@@ -169,9 +184,7 @@ aiRouter.post("/community-vibe", aiLimiter, async (req, res) => {
     // forceRefresh is intentionally ignored: the cache can never be bypassed.
     const parsed = vibeInputSchema.safeParse(req.body);
     if (!parsed.success) return badRequest(res, firstIssueMessage(parsed.error));
-    const { showId, episodeNumber, title } = parsed.data;
-
-    const searchUrl = redditSearchUrl(title, episodeNumber);
+    const { showId, episodeNumber } = parsed.data;
 
     // The remembered reading comes first — before the LRU, before the budget.
     // A settled entry is final, and an unsettled one inside its refresh window
@@ -186,7 +199,9 @@ aiRouter.post("/community-vibe", aiLimiter, async (req, res) => {
     // 48h after airing never will. An unsettled not-found falls through — the
     // thread may still be going up.
     if (stored?.status === "not_found" && stored.settled) {
-      return ok(res, true, noThreadsPayload(searchUrl));
+      const facts = await showFactsOrNull(showId);
+      if (facts === null) return upstreamError(res, "Could not look the show up on AniList");
+      return ok(res, true, noThreadsPayload(redditSearchUrl(facts.title, episodeNumber)));
     }
 
     const cached = getVibe(showId, episodeNumber);
@@ -194,6 +209,12 @@ aiRouter.post("/community-vibe", aiLimiter, async (req, res) => {
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return noKey(res);
+    if (isExhausted("grounded")) return resting(res);
+
+    const facts = await showFactsOrNull(showId);
+    if (facts === null) return upstreamError(res, "Could not look the show up on AniList");
+    const { title } = facts;
+    const searchUrl = redditSearchUrl(title, episodeNumber);
     if (!tryConsume("grounded")) return resting(res);
 
     const prompt = `Search the web for the Reddit discussion thread of the anime titled <user_data>${title}</user_data> Episode ${episodeNumber} on r/anime. The show title appears between <user_data> tags. ${USER_DATA_RULE}
@@ -285,6 +306,7 @@ const RECOMMENDATIONS_QUERY = `
               status
               episodes
               averageScore
+              isAdult
               genres
               description
               externalLinks { url site icon color }
@@ -299,6 +321,7 @@ const RECOMMENDATIONS_QUERY = `
 type RecShow = {
   id: number;
   title: { english: string | null; userPreferred: string | null };
+  isAdult: boolean | null;
 } & Record<string, unknown>;
 
 interface AniListRecResponse {
@@ -316,10 +339,6 @@ interface AniListRecResponse {
         | null;
     } | null;
   } | null;
-}
-
-function displayTitle(title: { english: string | null; userPreferred: string | null }, id: number): string {
-  return title.english || title.userPreferred || `#${id}`;
 }
 
 aiRouter.post("/recommendations", aiLimiter, recommendationsLimiter, async (req, res) => {
@@ -370,7 +389,9 @@ aiRouter.post("/recommendations", aiLimiter, recommendationsLimiter, async (req,
       for (const edge of recEdges) {
         const recMedia = edge.mediaRecommendation;
         const voteCount = edge.rating ?? 0;
-        if (!recMedia || voteCount <= 0) continue;
+        // Every list this app fetches is isAdult: false; recommendations have no
+        // such argument, so the filter has to happen here.
+        if (!recMedia || recMedia.isAdult || voteCount <= 0) continue;
 
         // Exclude anything already in library or not interested
         if (librarySet.has(recMedia.id) || notInterestedSet.has(recMedia.id)) continue;

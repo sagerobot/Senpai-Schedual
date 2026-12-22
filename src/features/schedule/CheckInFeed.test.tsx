@@ -137,7 +137,7 @@ describe('CheckInFeed drop admission', () => {
     );
 
     expect(container.textContent).toContain("Today's Drops");
-    expect(container.textContent).toContain('Yesterday');
+    expect(container.textContent).toContain('1 day ago');
     expect(container.textContent).not.toContain('aired today');
   });
 

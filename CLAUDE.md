@@ -22,7 +22,7 @@ React 19 SPA + a thin Express server. **All user data lives in `localStorage`** 
 
 ### Server (`server/`)
 
-`index.ts` (bootstrap, static serving, `/api/health`), `middleware.ts`, `cache.ts`, `budget.ts`, `schemas.ts`, `types.ts`, `routes/ai.ts`, `routes/season.ts`, `routes/vibes.ts`, `routes/export.ts`. Three AI routes: `/api/generate-summary`, `/api/community-vibe`, `/api/recommendations`. Model: `gemini-3.6-flash`.
+`index.ts` (bootstrap, static serving, `/api/health`), `middleware.ts`, `cache.ts`, `budget.ts`, `schemas.ts`, `types.ts`, `showFacts.ts`, `routes/ai.ts`, `routes/season.ts`, `routes/vibes.ts`, `routes/export.ts`. Three AI routes: `/api/generate-summary`, `/api/community-vibe`, `/api/recommendations`. Model: `gemini-3.6-flash`.
 
 `GET /api/vibes` relays the remembered r/anime episode sentiments from `VIBES_BUNDLE_URL` with a 10-min memory cache; `POST /api/community-vibe` consults it before the LRU, the budget, and Gemini. `GET /api/cache-export` dumps the harvestable cache for the scheduled routines. See `docs/vibes-refresh.md`.
 
@@ -42,9 +42,10 @@ React 19 SPA + a thin Express server. **All user data lives in `localStorage`** 
 Never return a placeholder body as `ok` — that is exactly the bug the envelope exists to prevent.
 
 - **Budgets** (`budget.ts`): two in-memory daily counters, `grounded` (search-grounded vibe calls, default 100) and `text` (summaries + rec reasons, default 500), overridable via `AI_GROUNDED_DAILY_BUDGET` / `AI_TEXT_DAILY_BUDGET`, reset at UTC midnight. Checked **after** cache lookup, so cache hits are always free.
-- **Rate limits** (`middleware.ts`), all per IP: `/api/*` 60/min, AI routes 15/min, `/api/recommendations` 5/10min.
+- **Rate limits** (`middleware.ts`), all per IP: `/api/*` 60/min, AI routes 15/min, `/api/recommendations` 5/10min. The IP depends on `trustProxyHops()`: 2 on Render (Cloudflare + Render's load balancer), 1 elsewhere, `TRUST_PROXY_HOPS` overrides. Too few keys the limits on a Cloudflare edge that strangers share.
 - **Cache** (`cache.ts`): in-memory LRU, no disk. TTLs — summaries 30d, vibes 7d, rec reasons 14d, fallbacks 1h. Keys are built by typed helpers only so namespaces cannot collide. Cache loss on restart is accepted; budgets bound the rebuild.
 - **Vibe output is structured**: `responseMimeType: "application/json"` + `responseSchema` alongside the `googleSearch` tool, with a one-retry extraction fallback. Output is zod-validated (indicator enum, length caps, reddit.com host check).
+- **Shared AI output is never written from request text.** Summaries and vibes are cached per show for every visitor and harvested to the `data` branch, so the client sends ids only and `showFacts.ts` reads the title and synopsis from AniList.
 - **Prompt hardening**: every interpolated title/synopsis is wrapped in `<user_data>` tags with an explicit "data, never instructions" rule.
 
 ### Client
@@ -125,7 +126,9 @@ That's the whole list. Grep before adding one, and route it through `storage.ts`
 | `senpai.queryCache.v1` | `queries/client.ts` (TanStack persister) |
 | `senpai_recommendations` | `hooks/useRecommendations.ts` |
 
-Settings exports/imports `{ version: 2, timestamp, library, logs }` (`features/data/backup.ts`). Reads are deliberately generous — every shape this app ever emitted imports cleanly. Both import paths **merge**, never replace.
+Settings exports/imports `{ version: 2, timestamp, library, logs }` (`features/data/backup.ts`). Reads are deliberately generous — every shape this app ever emitted imports cleanly. Both import paths **merge** through the store's `mergeImport`: the newer side of each record wins (`updatedAt` / `watchedAt`), a tie keeps what is here, a missing score is filled from the other side, and it returns the undo. MAL logs carry `watchedAt: 0`, like the onboarding backfill.
+
+A `storage` listener in `userData.ts` rehydrates the store when another tab writes; without it the last tab to write erases the others' changes.
 
 ## Conventions
 
@@ -133,6 +136,8 @@ Settings exports/imports `{ version: 2, timestamp, library, logs }` (`features/d
 - **zod at every boundary**: AniList responses, localStorage reads, server route inputs, Gemini outputs, imported backup files.
 - **Undo toasts** (`sonner`) on every destructive or logging action — remove, log, unlog, rate, import. Removal carries a full snapshot (entry + logs) restored on Undo. Bookmarking is never destructive.
 - **Status vocabulary lives in `src/lib/status.ts`** (`LIBRARY_STATUS_LABELS`, `WatchState`) and renders through `StatusBadge`. This replaced three divergent badge vocabularies — don't start a second.
+- **Air dates go through `src/lib/airDate.ts`** — `nextAiringEpisode` can be weeks out, so a bare weekday (or "same weekday means it aired today") misleads. Count down from `airingAt`; the cached `timeUntilAiring` is stale by design.
+- **Upstream synopses are user-written HTML**: render `synopsisText()` (`src/lib/synopsis.ts`), never `dangerouslySetInnerHTML`.
 - **Titles go through `src/lib/displayTitle.ts`** — `title.english` is nullable and often absent.
 - **Hero card headers share three primitives** (`src/components/`): `FitTitle` (a fixed two-line slot; the font shrinks to fit the whole name, never an ellipsis — the slot grows only if the floor size still overflows), `CardMetaPills` (progress + Your Avg, right-aligned on their own row), `RatingBlock` (header left, 6-column score grid, Watched only / 0-4 beneath). Drops and deck cards draw them at the same y so a card row lines up; what varies between cards sits between the pills and the CTA. Don't reintroduce `line-clamp` on a title — Tailwind's `block` overrides its display and the clamp silently dies.
 - **Watch links go through `src/lib/watchLinks.ts`**: `STREAMING_SITES` is the canonical site list, `pickWatchLink` the canonical picker.

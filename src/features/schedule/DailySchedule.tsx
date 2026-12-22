@@ -9,6 +9,7 @@ import { Search, SearchX, Film, Loader2, X } from 'lucide-react';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
+import { airsThisWeek } from '../../lib/airDate';
 import { displayTitle } from '../../lib/displayTitle';
 import { displayEpisode } from '../../lib/episodeNumber';
 import { getEpisodeOffset } from '../../hooks/useEpisodeOffset';
@@ -206,13 +207,15 @@ export function DailySchedule({
   const mineIds = useMemo(() => new Set([...favorites, ...stacking]), [favorites, stacking]);
 
   /**
-   * Everything the schedule *could* show. Movies shape this baseline rather
+   * Everything the schedule *could* show: one week from today, since the grid
+   * is seven weekday columns. Movies shape this baseline rather
    * than filtering it — the toggle decides what counts as being on your
    * schedule at all, which is what keeps the Mine/Everything tallies beside it
    * comparable.
    */
   const baseList = useMemo(() => {
-    const airing = animeList.filter(a => a.nextAiringEpisode);
+    const now = Math.floor(Date.now() / 1000);
+    const airing = animeList.filter(a => airsThisWeek(a, now));
     return includeMovies ? airing : airing.filter(a => a.format !== 'MOVIE');
   }, [animeList, includeMovies]);
 

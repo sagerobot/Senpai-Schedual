@@ -5,7 +5,7 @@ import { postEnvelope } from '../api/aiEnvelope';
 import { collapseLibraryToSeries } from '../features/for-you/scoring';
 import { getEffectiveScore } from '../lib/scoring';
 import { useSeriesGraphs } from '../series/useSeriesGraphs';
-import { readJSON, writeJSON } from '../stores/storage';
+import { readJSON, RECOMMENDATIONS_KEY, writeJSON } from '../stores/storage';
 import { selectLogsArray, useUserData } from '../stores/userData';
 
 interface RecommendedShow {
@@ -115,7 +115,7 @@ const DEFAULT_STATE: RecState = { lastComputedScoreCount: 0, items: [], notInter
 
 export function useRecommendations(library: LibraryEntry[]) {
   const [state, setState] = useState<RecState>(() =>
-    readJSON('senpai_recommendations', RecStateSchema, DEFAULT_STATE),
+    readJSON(RECOMMENDATIONS_KEY, RecStateSchema, DEFAULT_STATE),
   );
 
   const [status, setStatus] = useState<RecommendationsStatus>('idle');
@@ -139,7 +139,7 @@ export function useRecommendations(library: LibraryEntry[]) {
   const inFlightRef = useRef(false);
 
   useEffect(() => {
-    writeJSON('senpai_recommendations', state);
+    writeJSON(RECOMMENDATIONS_KEY, state);
   }, [state]);
 
   const removeRecommendation = useCallback((id: number) => {

@@ -3,9 +3,10 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import type { AnimeMedia, EpisodeLog, LibraryEntry } from '../../types';
 import type { SeriesGraph } from '../../series/labeling';
 import type { VibesLookup } from '../../queries/vibes';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { useMediaByIds } from '../../queries/hooks';
 import { useVibesIndex } from '../../queries/vibes';
-import { parseShowId } from '../../routes/showParam';
+import { parseShowId, SHOW_PARAM } from '../../routes/showParam';
 import { useSeriesGraph } from '../../series/useSeriesGraphs';
 import { selectLibraryArray, selectLogsArray, useUserData } from '../../stores/userData';
 import { EpisodeView } from './EpisodeView';
@@ -59,6 +60,8 @@ export function SeriesRoute() {
   const library = useUserData(selectLibraryArray);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  // While the quick view is open over this page, its show names the tab.
+  usePageTitle(searchParams.has(SHOW_PARAM) ? null : (graph.data?.title ?? 'Series'));
   const view = parseRoom(searchParams.get(VIEW_PARAM));
   const epTarget = parseEpParam(searchParams.get(EP_PARAM));
 

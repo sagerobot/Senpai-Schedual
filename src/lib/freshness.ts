@@ -37,7 +37,7 @@ export interface Freshness {
   tier: FreshnessTier;
   /** 0 the moment it airs, 1 at the end of the window. Clamped both ends. */
   spent: number;
-  /** What the card says: "Just aired", "6h ago", "Yesterday", "Leaves in 3h". */
+  /** What the card says: "Just aired", "6h ago", "1 day ago", "Leaves in 3h". */
   label: string;
 }
 
@@ -56,7 +56,8 @@ export function dropFreshness(airedAt: number, nowSec: number, windowSec = DROP_
     };
   }
 
-  if (elapsed >= 24 * 3600) return { tier: 'aging', spent, label: 'Yesterday' };
+  // Not "yesterday": Monday 10pm read on Wednesday morning is a day old, two calendar days back.
+  if (elapsed >= 24 * 3600) return { tier: 'aging', spent, label: '1 day ago' };
   if (elapsed < JUST_AIRED_SEC) return { tier: 'fresh', spent, label: 'Just aired' };
   return { tier: 'fresh', spent, label: `${Math.round(elapsed / 3600)}h ago` };
 }

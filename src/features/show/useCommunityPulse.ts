@@ -65,7 +65,6 @@ export function asOfLabel(entry: VibeEntry, now = Date.now()): string | null {
  * guarantees a stale in-flight response can never overwrite a newer one.
  */
 export function useCommunityPulse(
-  title: string,
   episodeNumber: number,
   showId: number,
   stored?: VibeEntry,
@@ -80,7 +79,7 @@ export function useCommunityPulse(
     setPulse(null);
     setState('idle');
     setRetryAfterSeconds(undefined);
-  }, [title, episodeNumber, showId]);
+  }, [episodeNumber, showId]);
 
   const load = useCallback(() => {
     const seq = ++seqRef.current;
@@ -88,7 +87,7 @@ export function useCommunityPulse(
     setState('loading');
     setRetryAfterSeconds(undefined);
 
-    void postEnvelope('/api/community-vibe', { showId, episodeNumber, title }, VibeCheckSchema).then(
+    void postEnvelope('/api/community-vibe', { showId, episodeNumber }, VibeCheckSchema).then(
       (result) => {
         if (seq !== seqRef.current) return; // a newer load or target change superseded this one
 
@@ -103,7 +102,7 @@ export function useCommunityPulse(
         }
       },
     );
-  }, [title, episodeNumber, showId]);
+  }, [episodeNumber, showId]);
 
   // The remembered reading is derived, not state: the vibes file usually lands
   // after the modal has already mounted, and a `stored` entry that arrives late

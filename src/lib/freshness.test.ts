@@ -27,7 +27,7 @@ describe('dropFreshness tiers', () => {
   });
 
   it('crosses to aging once the episode is a day old', () => {
-    expect(at(24)).toMatchObject({ tier: 'aging', label: 'Yesterday' });
+    expect(at(24)).toMatchObject({ tier: 'aging', label: '1 day ago' });
     expect(at(30).tier).toBe('aging');
     // The band the owner's four missing cards sat in — squarely alive now.
     expect(at(26.3).tier).toBe('aging');

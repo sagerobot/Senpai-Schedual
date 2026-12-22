@@ -9,7 +9,7 @@ import { getAiredEpisodesCount } from '../../lib/aired';
 import { displayTitle } from '../../lib/displayTitle';
 import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
 import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
-import { cn } from '../../lib/utils';
+import { cn, formatTimeUntil } from '../../lib/utils';
 import { pickWatchLink } from '../../lib/watchLinks';
 import { watchCta } from '../../lib/watchCta';
 import { useVibesIndex } from '../../queries/vibes';
@@ -30,6 +30,7 @@ interface QueueItem {
   airedCount: number;
   watched: number[];
   behindCount: number;
+  /** Seconds until the next episode; Infinity when none is announced. */
   nextAiring: number;
 }
 
@@ -73,12 +74,16 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
 
         totalBehind += behindCount;
 
+        // From airingAt, never `timeUntilAiring`: that was true when the
+        // schedule was fetched, and the cached copy can be days old.
+        const nextIn = (anime.nextAiringEpisode?.airingAt ?? 0) - now;
+
         return {
           anime,
           airedCount,
           watched,
           behindCount,
-          nextAiring: anime.nextAiringEpisode?.timeUntilAiring ?? Infinity,
+          nextAiring: nextIn > 0 ? nextIn : Infinity,
         };
       })
       .filter((item): item is QueueItem => item !== null);
@@ -277,10 +282,10 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                     </span>
                   )}
                   <VibeChip vibe={vibeFor(item)} showTitle={title} onOpen={openShow} />
-                  {item.anime.nextAiringEpisode && (
+                  {item.nextAiring !== Infinity && (
                     <span className="flex items-center gap-1 text-warning-500 font-semibold truncate">
                       <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      Next in {Math.ceil(item.anime.nextAiringEpisode.timeUntilAiring / 3600)}h
+                      Next in {formatTimeUntil(item.nextAiring)}
                     </span>
                   )}
                 </div>

@@ -75,12 +75,16 @@ export function WatchingView({ animeList, library, logs, onLog, onAnimeSelect }:
       const scoredLogs = watchedLogs.filter(l => l.score != null);
       const userScore = scoredLogs.length > 0 ? scoredLogs.reduce((s, l) => s + l.score!, 0) / scoredLogs.length : null;
 
+      // From airingAt, never the `timeUntilAiring` of a cached fetch.
+      const untilNext = (anime.nextAiringEpisode?.airingAt ?? 0) - now;
+      const nextAiringTime = untilNext > 0 ? untilNext : Infinity;
+
       let statusPill: StatusPillType = 'not-started';
       if (anime.status === 'FINISHED' && behindCount === 0 && airedCount > 0) {
         statusPill = 'finished';
       } else if (behindCount > 0) {
         statusPill = 'behind';
-      } else if (anime.nextAiringEpisode && anime.nextAiringEpisode.timeUntilAiring > 0 && anime.nextAiringEpisode.timeUntilAiring < 24 * 3600) {
+      } else if (nextAiringTime < 24 * 3600) {
         statusPill = 'airing-soon';
       } else if (behindCount === 0 && airedCount > 0) {
         statusPill = 'caught-up';
@@ -92,7 +96,7 @@ export function WatchingView({ animeList, library, logs, onLog, onAnimeSelect }:
         behindCount,
         userScore,
         statusPill,
-        nextAiringTime: anime.nextAiringEpisode?.timeUntilAiring ?? Infinity,
+        nextAiringTime,
         title: displayTitle(anime)
       };
     });

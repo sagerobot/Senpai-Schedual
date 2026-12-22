@@ -4,7 +4,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { anyExhausted } from "./budget";
 import { resolveBuildStamp } from "./buildStamp";
-import { apiLimiter, apiNotFound, requestLogger, securityHeaders } from "./middleware";
+import {
+  apiLimiter,
+  apiNotFound,
+  bodyErrorHandler,
+  requestLogger,
+  securityHeaders,
+  trustProxyHops,
+} from "./middleware";
 import { aiRouter } from "./routes/ai";
 import { exportRouter } from "./routes/export";
 import { flagsRouter } from "./routes/flags";
@@ -19,15 +26,16 @@ async function startServer(): Promise<void> {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
-  const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 1);
-  app.set("trust proxy", Number.isFinite(trustProxyHops) ? trustProxyHops : 1);
+  app.set("trust proxy", trustProxyHops(process.env));
   app.disable("x-powered-by");
 
   app.use(securityHeaders);
-  app.use(express.json({ limit: "50kb" }));
-
   app.use("/api", requestLogger);
   app.use("/api", apiLimiter);
+  // After the limiter, so refused bodies count against it too. The largest
+  // honest body is /api/recommendations with a few thousand library ids.
+  app.use("/api", express.json({ limit: "150kb" }));
+  app.use("/api", bodyErrorHandler);
 
   app.get("/api/health", (_req, res) => {
     const ai = !process.env.GEMINI_API_KEY ? "no_key" : anyExhausted() ? "resting" : "ready";

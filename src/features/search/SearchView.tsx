@@ -87,7 +87,8 @@ export function SearchView({ onAnimeSelect }: SearchViewProps) {
           <Search className="absolute left-4 h-5 w-5 text-fg-muted" />
           <input
             type="text"
-            placeholder="Search by title (e.g., You and I Are Polar Opposites)"
+            placeholder="Search by title or genre"
+            aria-label="Search anime by title or genre"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full bg-surface-2 border border-edge rounded-inner py-4 pl-12 pr-24 text-fg-secondary placeholder-fg-faint focus:outline-none focus:border-accent-500 focus:ring-2 focus:ring-ring/40 transition-all"

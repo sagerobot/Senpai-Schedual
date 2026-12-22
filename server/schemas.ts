@@ -6,9 +6,11 @@ import { z } from "zod";
 
 const positiveInt = z.coerce.number().int().positive();
 
+// Neither schema takes a title or a synopsis: both results are cached per show
+// and shared with every visitor, so the server looks the text up by id itself
+// (server/showFacts.ts) instead of trusting the request.
 export const summaryInputSchema = z.object({
   showId: positiveInt,
-  synopses: z.string().min(10).max(8000),
 });
 
 // forceRefresh is intentionally NOT in this schema and is ignored server-side:
@@ -16,11 +18,12 @@ export const summaryInputSchema = z.object({
 export const vibeInputSchema = z.object({
   showId: positiveInt,
   episodeNumber: z.coerce.number().int().min(1).max(2000),
-  title: z.string().min(1).max(150),
 });
 
 export const recommendationsInputSchema = z.object({
-  libraryIds: z.array(z.number().int()).max(3000),
+  // Every season of every franchise in the library, so a big MyAnimeList import
+  // runs well past its own entry count.
+  libraryIds: z.array(z.number().int()).max(10_000),
   topEntries: z
     .array(
       z.object({
@@ -30,7 +33,7 @@ export const recommendationsInputSchema = z.object({
     )
     .min(1)
     .max(15),
-  notInterestedIds: z.array(z.number().int()).max(500).default([]),
+  notInterestedIds: z.array(z.number().int()).max(5000).default([]),
 });
 
 /** Short, single-line message for a 400 response. */

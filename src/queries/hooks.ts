@@ -246,16 +246,13 @@ export function useShowDetailsQuery(anime: AnimeMedia) {
   return useQuery({
     queryKey: queryKeys.showDetails(anime.id),
     queryFn: async (): Promise<ShowDetailsData> => {
-      // List records no longer carry `description`, so the AI summary's AniList
-      // synopsis comes from the by-id fetch (or the bundle). The promise (never
-      // the awaited value) is handed to fetchShowDetails so Jikan/Kitsu start
-      // immediately; only the synopsis assembly waits on it.
+      // List records carry no `description`; the modal's AniList tab reads it
+      // from the by-id fetch (or the bundle).
       const bundledShow = getBundleShow(anime.id);
       const fullPromise: Promise<AnimeMedia | null> =
         bundledShow !== undefined ? Promise.resolve(bundledShow) : fetchMediaById(anime.id).catch(() => null);
-      const synopsisPromise = fullPromise.then((m) => m?.description ?? anime.description ?? '');
       const [details, full] = await Promise.all([
-        fetchShowDetails(anime.idMal, displayTitle(anime), synopsisPromise, anime.id, getBundleSummary(anime.id)),
+        fetchShowDetails(anime.idMal, displayTitle(anime), anime.id, getBundleSummary(anime.id)),
         fullPromise,
       ]);
       return { details, full };

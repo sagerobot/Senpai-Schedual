@@ -1,7 +1,7 @@
 /** @vitest-environment happy-dom */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeOnboarding } from '../features/onboarding/onboardingStore';
 import { useUserData } from '../stores/userData';
 import { currentSeasonPath, maxSeasonYear, parseSeasonParams } from './season';
@@ -96,9 +96,22 @@ describe('parseSeasonParams', () => {
   });
 });
 
-describe('router shell', () => {
+describe('router shell', { timeout: 20_000 }, () => {
   let container: HTMLDivElement;
   let root: Root;
+
+  // Transforming the app for the first time can take seconds on a busy
+  // machine, longer than any wait below, so do it up front. The last three are
+  // the chunks the router lazy-loads; the router itself reads the URL on import.
+  beforeAll(async () => {
+    window.history.pushState({}, '', '/schedule');
+    await Promise.all([
+      import('./router'),
+      import('../features/schedule/route'),
+      import('../features/library/route'),
+      import('../features/onboarding/OnboardingDialog'),
+    ]);
+  }, 60_000);
 
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

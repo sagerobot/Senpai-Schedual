@@ -5,7 +5,6 @@ export function useEpisodeLog() {
   const logs = useUserData(selectLogsArray);
   const logEpisode = useUserData((s) => s.logEpisode);
   const unlogEpisode = useUserData((s) => s.unlogEpisode);
-  const setLogsBulk = useUserData((s) => s.setLogsBulk);
 
-  return { logs, logEpisode, unlogEpisode, setLogsBulk };
+  return { logs, logEpisode, unlogEpisode };
 }
