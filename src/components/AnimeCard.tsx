@@ -132,16 +132,17 @@ export function AnimeCard({
             </h3>
           </Tooltip>
           
-          <div className="mt-1.5 sm:mt-2 flex items-center space-x-2 text-xs sm:text-sm text-fg-secondary">
+          {/* Over artwork, so white in every theme: accent and muted text go dark in light ones. */}
+          <div className="mt-1.5 sm:mt-2 flex items-center space-x-2 text-xs sm:text-sm text-fg-inverse/80">
             {nextEp ? (
-              <div className="flex items-center space-x-1 font-mono text-accent-400">
+              <div className="flex items-center space-x-1 font-mono">
                 {alreadyAiredToday || airedPerStaleData ? <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
                 <span>
                   Ep {shownEpisode} {alreadyAiredToday || airedPerStaleData ? '• Aired' : (showCountdown ? `in ${formatTimeUntil(timeUntil || 0)}` : '')}
                 </span>
               </div>
             ) : (
-              <div className="flex items-center space-x-1 text-fg-muted">
+              <div className="flex items-center space-x-1">
                 <span>{anime.status}</span>
               </div>
             )}
