@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import { SeriesGraph, SeriesEntry } from '../../series/labeling';
-import { EpisodeLog, LibraryEntry, LibraryStatus } from '../../types';
+import { AnimeMedia, EpisodeLog, LibraryEntry, LibraryStatus } from '../../types';
+import { getAiredEpisodesCount } from '../../lib/aired';
 import { LIBRARY_STATUS_LABELS, LIBRARY_STATUS_ORDER } from '../../lib/status';
 import { LibraryStatusMenu } from '../../components/LibraryStatusMenu';
 import { useUserData } from '../../stores/userData';
@@ -14,8 +15,8 @@ import { Button } from '../../components/ui/Button';
 interface SeriesCardProps {
   key?: React.Key;
   series: SeriesGraph;
-  /** Poster of the first season in the library; absent while it is loading. */
-  coverUrl?: string;
+  /** AniList records by show id; a show is absent while it is loading. */
+  media: Record<number, AnimeMedia>;
   libraryEntries: LibraryEntry[];
   logs: EpisodeLog[];
   onAnimeSelect?: (id: number) => void;
@@ -38,7 +39,7 @@ function setSeasonStatus(entry: LibraryEntry, next: LibraryStatus) {
   });
 }
 
-export function SeriesCard({ series, coverUrl, libraryEntries, logs, onAnimeSelect }: SeriesCardProps) {
+export function SeriesCard({ series, media, libraryEntries, logs, onAnimeSelect }: SeriesCardProps) {
   const [expanded, setExpanded] = useState(false);
 
   // Filter out attachments unless they are in the library
@@ -48,9 +49,15 @@ export function SeriesCard({ series, coverUrl, libraryEntries, logs, onAnimeSele
   });
 
   const libraryMap = new Map(libraryEntries.map(l => [l.showId, l]));
+  const ownedCount = displaySeasons.filter(s => libraryMap.has(s.id)).length;
+  const coverUrl = libraryEntries.map(l => media[l.showId]?.coverImage.large).find(Boolean);
+  const nowSec = Math.floor(Date.now() / 1000);
 
   let totalWatched = 0;
-  let totalAired = 0;
+  let totalEpisodes = 0;
+  // False when a season has neither an announced length nor an aired count:
+  // measuring the logs against themselves would always read as finished.
+  let totalKnown = true;
   let scoreSum = 0;
   let scoreCount = 0;
   let isWatching = false;
@@ -63,7 +70,10 @@ export function SeriesCard({ series, coverUrl, libraryEntries, logs, onAnimeSele
     if (l) {
       const epCount = logs.filter(log => log.showId === l.showId).length;
       totalWatched += epCount;
-      totalAired += season.episodes || epCount;
+      const anime = media[l.showId];
+      const length = season.episodes || (anime ? getAiredEpisodesCount(anime, nowSec) : 0);
+      if (length === 0) totalKnown = false;
+      totalEpisodes += Math.max(length, epCount);
       if (l.showScore) {
         scoreSum += l.showScore;
         scoreCount++;
@@ -83,7 +93,7 @@ export function SeriesCard({ series, coverUrl, libraryEntries, logs, onAnimeSele
   else if (isCompleted && displaySeasons.length > 0) derivedStatus = 'completed';
 
   const avgScore = scoreCount > 0 ? scoreSum / scoreCount : null;
-  const progressPercent = totalAired > 0 ? (totalWatched / totalAired) * 100 : 0;
+  const progressPercent = totalEpisodes > 0 ? (totalWatched / totalEpisodes) * 100 : 0;
 
   // Next available un-added season
   let nextAvailable: SeriesEntry | null = null;
@@ -123,16 +133,19 @@ export function SeriesCard({ series, coverUrl, libraryEntries, logs, onAnimeSele
             )}
             <span>{LIBRARY_STATUS_LABELS[derivedStatus]}</span>
             <span>•</span>
-            <span>{displaySeasons.length} {displaySeasons.length === 1 ? 'Season' : 'Seasons'}</span>
-            {totalAired > 0 && (
+            <span>
+              {ownedCount < displaySeasons.length && `${ownedCount} of `}
+              {displaySeasons.length} {displaySeasons.length === 1 ? 'Season' : 'Seasons'}
+            </span>
+            {totalEpisodes > 0 && (
               <>
                 <span>•</span>
-                <span>{totalWatched} / {totalAired} Eps</span>
+                <span>{totalWatched} / {totalKnown ? totalEpisodes : '?'} Eps</span>
               </>
             )}
           </span>
 
-          {totalAired > 0 && (
+          {totalKnown && totalEpisodes > 0 && (
             <span className="mt-3 block h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-surface-2">
               <span
                 className={cn(

@@ -368,7 +368,7 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
             <SeriesCard
               key={item.series.seriesId}
               series={item.series}
-              coverUrl={item.entries.map((e) => allAnimeDict[e.showId]?.coverImage.large).find(Boolean)}
+              media={allAnimeDict}
               libraryEntries={item.entries}
               logs={logs}
               onAnimeSelect={handleAnimeSelect}
