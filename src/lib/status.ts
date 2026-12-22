@@ -50,6 +50,12 @@ export const WATCH_STATE_LABELS: Record<WatchState, string> = {
  */
 export const NOT_IN_WATCHING_LABEL = 'Not in Watching';
 
+/**
+ * A drop card's chip when the new episode is the only one waiting. "Caught up"
+ * would contradict the card, which exists to ask you to watch it.
+ */
+export const NEW_EPISODE_LABEL = 'New episode';
+
 /** Tailwind classes per watch state, used by StatusBadge. */
 export const WATCH_STATE_CLASSES: Record<WatchState, string> = {
   'caught-up': 'bg-success-500/20 text-success-300 border-success-500/30',

@@ -114,6 +114,9 @@ Numbers that align in columns get `tabular-nums`.
   `rounded-[10px]` ×14 and `rounded-[16px]` one-offs map to `control` and `card`.
 - Ordinary card recipe: `bg-surface-1 border border-edge rounded-card shadow-e1
   hover:border-edge-strong`; inner wells `surface-2`; inputs `surface-3`.
+- Hero cards (drops, Up Next, Catch-up) need about 290px. Their grids share
+  `CARD_GRID_COLUMNS` (`src/hooks/useCardColumns.ts`): 2 columns from 900px, 3 from 1280px,
+  4 from 1640px. Nothing on a card may leave it or cover another element at those widths.
 - `backdrop-blur` split is meaningful and stays: `md` for chips over artwork, `sm` for
   overlays and sticky toolbars.
 

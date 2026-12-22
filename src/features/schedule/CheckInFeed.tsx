@@ -1,4 +1,4 @@
-import { Bookmark, Check, CheckCircle2, Clock, Layers, Play, Sparkles, Star } from 'lucide-react';
+import { Bookmark, Check, Clock, Layers, Play, Sparkles, Star } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
@@ -17,12 +17,13 @@ import { dropRole, inAudience, type DropAudience } from '../../lib/dropAudience'
 import { DROP_WINDOW_SEC, PIN_GRACE_SEC, dropFreshness } from '../../lib/freshness';
 import { CELEBRATE, DUR, EASE_STANDARD, LAYOUT_SWAP, SPRING_POP, celebrationTier } from '../../lib/motion';
 import { displayTitle } from '../../lib/displayTitle';
-import { NOT_IN_WATCHING_LABEL, WATCH_STATE_LABELS } from '../../lib/status';
+import { NEW_EPISODE_LABEL, NOT_IN_WATCHING_LABEL, WATCH_STATE_LABELS } from '../../lib/status';
 import { cn } from '../../lib/utils';
 import type { VibeEntry } from '../../lib/vibesFile';
 import { pickWatchLink } from '../../lib/watchLinks';
 import { watchCta } from '../../lib/watchCta';
 import { useVibesIndex } from '../../queries/vibes';
+import { CARD_GRID_COLUMNS, useCardColumns } from '../../hooks/useCardColumns';
 import { getEpisodeOffset, useEpisodeOffset } from '../../hooks/useEpisodeOffset';
 import { displayEpisode } from '../../lib/episodeNumber';
 import { useUserData } from '../../stores/userData';
@@ -77,27 +78,6 @@ interface Celebration {
 }
 
 let celebrationSeq = 0;
-
-/**
- * Live column count of the drops grid, mirroring its Tailwind breakpoints
- * (md:2 lg:3 xl:4). The merged row needs it to know how many deck cards
- * complete the final row on the screen actually being looked at.
- */
-function useGridColumns(): number {
-  const [cols, setCols] = useState(1);
-  useEffect(() => {
-    const tiers = [
-      { mq: window.matchMedia('(min-width: 1280px)'), cols: 4 },
-      { mq: window.matchMedia('(min-width: 1024px)'), cols: 3 },
-      { mq: window.matchMedia('(min-width: 768px)'), cols: 2 },
-    ];
-    const update = () => setCols(tiers.find((t) => t.mq.matches)?.cols ?? 1);
-    update();
-    tiers.forEach((t) => t.mq.addEventListener('change', update));
-    return () => tiers.forEach((t) => t.mq.removeEventListener('change', update));
-  }, []);
-  return cols;
-}
 
 interface Drop {
   anime: AnimeMedia;
@@ -284,7 +264,9 @@ export function CheckInFeed({
   onArrivalShown,
 }: CheckInFeedProps) {
   const vibes = useVibesIndex();
-  const cols = useGridColumns();
+  // The merged row needs the live count to know how many deck cards complete
+  // the final row on the screen actually being looked at.
+  const cols = useCardColumns();
   const dropSkips = useUserData((s) => s.dropSkips);
   const [celebrations, setCelebrations] = useState<Record<number, Celebration>>({});
 
@@ -510,7 +492,7 @@ export function CheckInFeed({
       </h2>
 
       {/* relative: popLayout absolutely positions exiting cells against this grid. */}
-      <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className={cn('relative grid gap-6', CARD_GRID_COLUMNS)}>
         <AnimatePresence mode="popLayout">
           {dropSlots.map((slot, i) => {
             const drop = dropByKey.get(slot.key)!;
@@ -854,8 +836,8 @@ const CheckInItem = memo(function CheckInItem({
             </div>
           ) : isCaughtUp ? (
             <div className="flex items-center gap-1.5 bg-hero-drops-bg/80 backdrop-blur-md border border-accent-500/30 text-accent-300 text-caption font-semibold px-2.5 py-1 rounded-full shadow-e2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-accent-400" aria-hidden="true" />
-              {WATCH_STATE_LABELS['caught-up']}
+              <Play className="w-3 h-3 fill-current text-accent-400" aria-hidden="true" />
+              {NEW_EPISODE_LABEL}
             </div>
           ) : (
             <div className="flex items-center gap-1.5 bg-hero-drops-bg/80 backdrop-blur-md border border-hero-text-low/40 text-hero-text-mid text-caption font-semibold px-2.5 py-1 rounded-full shadow-e2">
@@ -873,7 +855,7 @@ const CheckInItem = memo(function CheckInItem({
           renderTrigger={({ inLibrary }) => (
             <button
               className={cn(
-                'absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center backdrop-blur-md border rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                "absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center backdrop-blur-md border rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring after:absolute after:-inset-1.5 after:content-['']",
                 inLibrary
                   ? 'bg-accent-600/90 border-accent-500/50 text-fg-inverse'
                   : 'bg-hero-drops-bg/80 border-hero-text-low/40 text-hero-text-mid hover:text-hero-text-hi',
@@ -894,7 +876,7 @@ const CheckInItem = memo(function CheckInItem({
         <CardMetaPills
           progress={
             <>
-              {seasonText} • <Ticker value={maxWatched} />/{totalEpisodes} watched
+              {seasonText} • <Ticker value={maxWatched} />/{totalEpisodes}
             </>
           }
           userAvgScore={userAvgScore}
@@ -980,7 +962,7 @@ const CheckInItem = memo(function CheckInItem({
 
                 {/* The runway: one pip per stacked episode, the finale as the
                     star node — the binge answer to the behind card's
-                    "N episodes to go". */}
+                    "N to go". */}
                 <div className="flex flex-1 min-w-0 flex-col items-center gap-1.5 pt-[7px]">
                   <div className="flex w-full gap-[3px]" aria-hidden="true">
                     {Array.from({ length: Math.max(0, stackedCount - 1) }, (_, i) => (
@@ -1088,12 +1070,14 @@ const CheckInItem = memo(function CheckInItem({
                     <div className="w-5 h-5 rounded-full border-2 border-hero-text-low/60 bg-hero-drops-bg flex items-center justify-center z-10 ring-[3px] ring-hero-drops-bg">
                       <Star className="w-2.5 h-2.5 text-hero-text-low fill-current" aria-hidden="true" />
                     </div>
-                    <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">Latest: Ep. {disp(todayEp)}</div>
+                    {/* The count sits under its node: a pill on the rail
+                        covered the node on narrow cards. */}
+                    <div className="text-micro text-hero-text-mid mt-1.5 text-center leading-tight">
+                      Latest: Ep. {disp(todayEp)}
+                      <br />
+                      <Ticker value={todayEp - nextEp} /> to go
+                    </div>
                   </div>
-                </div>
-
-                <div className="absolute top-[16px] left-[72.5%] transform -translate-x-1/2 -translate-y-1/2 border border-hero-drops-edge bg-hero-drops-bg rounded-full px-2 py-0.5 text-micro text-hero-text-mid whitespace-nowrap z-10 shadow-e1">
-                  <Ticker value={todayEp - nextEp} /> episodes to go
                 </div>
               </div>
             )}

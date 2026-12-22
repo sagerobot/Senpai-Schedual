@@ -14,6 +14,8 @@ import { Button } from '../../components/ui/Button';
 interface SeriesCardProps {
   key?: React.Key;
   series: SeriesGraph;
+  /** Poster of the first season in the library; absent while it is loading. */
+  coverUrl?: string;
   libraryEntries: LibraryEntry[];
   logs: EpisodeLog[];
   onAnimeSelect?: (id: number) => void;
@@ -36,7 +38,7 @@ function setSeasonStatus(entry: LibraryEntry, next: LibraryStatus) {
   });
 }
 
-export function SeriesCard({ series, libraryEntries, logs, onAnimeSelect }: SeriesCardProps) {
+export function SeriesCard({ series, coverUrl, libraryEntries, logs, onAnimeSelect }: SeriesCardProps) {
   const [expanded, setExpanded] = useState(false);
 
   // Filter out attachments unless they are in the library
@@ -104,12 +106,15 @@ export function SeriesCard({ series, libraryEntries, logs, onAnimeSelect }: Seri
         type="button"
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
-        className="flex w-full items-center gap-4 p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex w-full items-center gap-4 p-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
+        <span className="h-20 w-14 shrink-0 overflow-hidden rounded-field bg-surface-2">
+          {coverUrl && <img src={coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
+        </span>
         <span className="flex-1 min-w-0">
           <span className="mb-1 block truncate text-lg font-bold text-fg">{series.title}</span>
 
-          <span className="flex items-center gap-3 text-sm text-fg-muted">
+          <span className="flex flex-wrap items-center gap-x-2 text-sm text-fg-muted *:whitespace-nowrap sm:gap-x-3">
             {avgScore != null && (
               <span className="flex items-center gap-1 text-warning-400 font-medium">
                 <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />

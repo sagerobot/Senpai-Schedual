@@ -126,8 +126,9 @@ export function AnimeCard({
         {/* Status / Countdown */}
         <div className="absolute bottom-0 left-0 w-full p-3 sm:p-4">
           <Tooltip label={titleText} align="start" className="flex w-full">
-            <h3 className="w-full line-clamp-2 text-base sm:text-lg font-bold leading-tight text-fg-inverse">
-              {titleOverride || displayTitle(anime)}
+            {/* The clamp lives on the title itself: an override may add a season line under it. */}
+            <h3 className="w-full text-base sm:text-lg font-bold leading-tight text-fg-inverse">
+              {titleOverride || <span className="line-clamp-2">{displayTitle(anime)}</span>}
             </h3>
           </Tooltip>
           
@@ -176,7 +177,7 @@ export function AnimeCard({
         
         <div className="mt-auto">
           {streamingLinks.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            <div className="flex flex-wrap gap-2">
               {streamingLinks.map((link, i) => (
                 <a
                   key={i}
@@ -184,7 +185,7 @@ export function AnimeCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center space-x-1 rounded-full bg-surface-3 px-2 py-1 sm:px-3 sm:py-1.5 text-micro sm:text-xs font-medium text-fg-secondary transition-colors hover:bg-edge-strong hover:text-fg"
+                  className="flex min-h-9 items-center space-x-1 rounded-full bg-surface-3 px-3 text-caption sm:min-h-7 sm:text-xs font-medium text-fg-secondary transition-colors hover:bg-edge-strong hover:text-fg"
                 >
                   <PlayCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   <span>{link.site}</span>

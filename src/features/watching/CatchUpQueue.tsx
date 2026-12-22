@@ -8,6 +8,7 @@ import { Tooltip } from '../../components/ui/Tooltip';
 import { getAiredEpisodesCount } from '../../lib/aired';
 import { displayTitle } from '../../lib/displayTitle';
 import { displayEpisode, resolveEpisodeOffset } from '../../lib/episodeNumber';
+import { CARD_GRID_COLUMNS } from '../../hooks/useCardColumns';
 import { useEpisodeOffsets } from '../../hooks/useEpisodeOffset';
 import { cn, formatTimeUntil } from '../../lib/utils';
 import { pickWatchLink } from '../../lib/watchLinks';
@@ -35,6 +36,10 @@ interface QueueItem {
 }
 
 type SortOption = 'soonest' | 'most_behind' | 'alphabetical';
+
+/** Rounded down, so 100% only ever means nothing is left. */
+const wholePercent = (watched: number, aired: number) =>
+  aired > 0 ? Math.min(100, Math.floor((watched * 100) / aired)) : 0;
 
 /** The grouped card offers the whole scale; the single card keeps the quick row. */
 const ALL_SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -227,7 +232,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
   const renderItem = (item: QueueItem) => {
     const title = displayTitle(item.anime);
     const info = seriesInfoByShow.get(item.anime.id);
-    const progress = item.airedCount > 0 ? (item.watched.length / item.airedCount) * 100 : 0;
+    const progress = wholePercent(item.watched.length, item.airedCount);
     const nextUnwatched = nextUnwatchedEp(item);
     const watchLink = pickWatchLink(item.anime.externalLinks, customSite);
     const openShow = () => onAnimeSelect(item.anime);
@@ -318,7 +323,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                   />
                 </svg>
                 <div className="absolute flex flex-col items-center justify-center">
-                  <span className="text-hero-text-hi font-bold text-micro leading-none">{Math.round(progress)}%</span>
+                  <span className="text-hero-text-hi font-bold text-micro leading-none">{progress}%</span>
                 </div>
               </div>
             </div>
@@ -334,7 +339,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                 {item.airedCount > 40 && <div className="h-full w-2 rounded-full bg-hero-catchup-ink/30" />}
               </div>
               <div className="flex justify-between items-center text-micro font-medium pt-0.5">
-                <span className="text-hero-text-mid">{Math.round(progress)}% overall progress</span>
+                <span className="text-hero-text-mid">{progress}% overall progress</span>
                 <span className="text-hero-text-mid">{item.behindCount} left</span>
               </div>
             </div>
@@ -342,7 +347,8 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
         </div>
 
         {nextUnwatched !== undefined && (
-          <div className="flex flex-col px-4 pb-4">
+          // Pinned to the bottom so rating rows line up whatever the header holds.
+          <div className="mt-auto flex flex-col px-4 pb-4">
             <div className="flex flex-wrap items-center justify-center gap-2 mb-3 mt-1">
               <span className="flex items-center gap-1.5 text-hero-catchup-ink text-label font-bold">
                 <Zap className="w-4 h-4 fill-current" aria-hidden="true" />
@@ -379,9 +385,9 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                 type="button"
                 onClick={() => onLog(item.anime.id, nextUnwatched, null)}
                 aria-label={`Mark episode ${disp(item.anime.id, nextUnwatched)} watched without a score`}
-                className="shrink-0 h-full px-2.5 flex items-center justify-center gap-2 rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-caption font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover transition-colors"
+                className="shrink-0 h-full px-2.5 flex items-center justify-center rounded-control border border-hero-catchup-edge bg-hero-catchup-well text-caption font-bold text-hero-text-mid hover:bg-hero-catchup-well-hover transition-colors"
               >
-                Watched only <Info className="w-3.5 h-3.5" aria-hidden="true" />
+                Watched only
               </button>
 
               {watchLink ? (
@@ -389,10 +395,12 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                   href={watchLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 h-full flex items-center justify-center gap-2 rounded-control text-label font-bold text-fg-inverse transition-all shadow-e2 bg-gradient-to-b from-hero-grad-from to-hero-grad-to hover:brightness-110"
+                  className="min-w-0 flex-1 h-full px-2 flex items-center justify-center gap-1.5 rounded-control text-label font-bold text-fg-inverse transition-all shadow-e2 bg-gradient-to-b from-hero-grad-from to-hero-grad-to hover:brightness-110"
                 >
-                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  {watchCta({ episode: disp(item.anime.id, nextUnwatched), started: item.watched.length > 0 })}
+                  <Play className="w-4 h-4 shrink-0 fill-current" aria-hidden="true" />
+                  <span className="truncate">
+                    {watchCta({ episode: disp(item.anime.id, nextUnwatched), started: item.watched.length > 0 })}
+                  </span>
                 </a>
               ) : (
                 <p className="flex-1 h-full flex items-center justify-center gap-2 rounded-control text-label font-bold text-hero-text-mid bg-hero-catchup-well-hover border border-hero-catchup-edge">
@@ -413,7 +421,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
 
     const totalWatched = group.reduce((acc, item) => acc + item.watched.length, 0);
     const totalAired = group.reduce((acc, item) => acc + item.airedCount, 0);
-    const totalProgress = totalAired > 0 ? Math.min(100, (totalWatched / totalAired) * 100) : 0;
+    const totalProgress = wholePercent(totalWatched, totalAired);
 
     // The first season with an aired-but-unwatched episode owns the action row;
     // later seasons stay compact so "continue in order" reads top-down.
@@ -432,7 +440,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="flex flex-col rounded-card border border-hero-catchup-edge bg-hero-catchup-bg shadow-e2 relative overflow-hidden group/series h-full min-h-0 sm:col-span-2"
+        className="flex flex-col rounded-card border border-hero-catchup-edge bg-hero-catchup-bg shadow-e2 relative overflow-hidden group/series h-full min-h-0 min-[900px]:col-span-2"
       >
         <div className="flex flex-col h-full">
           <div className="flex p-5 pb-0 gap-5">
@@ -517,7 +525,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
                     />
                   </svg>
                   <div className="absolute flex flex-col items-center justify-center">
-                    <span className="text-hero-text-hi font-bold text-label leading-none">{Math.round(totalProgress)}%</span>
+                    <span className="text-hero-text-hi font-bold text-label leading-none">{totalProgress}%</span>
                   </div>
                 </div>
               </div>
@@ -665,7 +673,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
 
   return (
     <div className="mb-12">
-      <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between mb-8 bg-hero-catchup-bg/50 border border-hero-catchup-edge/60 p-4 sm:p-5 rounded-card shadow-e1 backdrop-blur-sm">
+      <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between mb-8 bg-hero-catchup-bg/50 border border-hero-catchup-edge/60 p-4 sm:p-5 rounded-card shadow-e1 backdrop-blur-sm">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-hero-text-hi flex items-center gap-3">
             <span className="relative flex h-5 w-5 items-center justify-center">
@@ -678,7 +686,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
           <button
             onClick={() => setSortBy('soonest')}
             className={cn("px-4 py-2 rounded-control text-label font-semibold transition-all flex-1 sm:flex-auto border", sortBy === 'soonest' ? "bg-hero-catchup-active border-hero-grad-from text-hero-catchup-ink shadow-glow-sm" : "bg-hero-catchup-bg border-hero-catchup-edge text-hero-text-mid hover:text-hero-text-hi hover:border-hero-catchup-edge-strong")}
@@ -707,7 +715,7 @@ export function CatchUpQueue({ animeList, favorites, logs, onLog, onAnimeSelect 
         </div>
       </div>
 
-      <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 grid-flow-row-dense">
+      <div className={cn('grid gap-4 sm:gap-6 grid-flow-row-dense', CARD_GRID_COLUMNS)}>
         <AnimatePresence mode="popLayout">
           {groupedQueue.map((group) => {
             if (!groupSeasons || group.length === 1) {

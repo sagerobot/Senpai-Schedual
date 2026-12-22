@@ -8,8 +8,11 @@ import { Loader2, Sparkles, X, Filter, Moon, PowerOff, AlertTriangle } from 'luc
 import { displayTitle } from '../../lib/displayTitle';
 import { cn } from '../../lib/utils';
 import { Button } from '../../components/ui/Button';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { PageTip } from '../../components/PageTip';
 import { Tooltip } from '../../components/ui/Tooltip';
+
+const REC_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6';
 
 interface ForYouViewProps {
   library: LibraryEntry[];
@@ -27,9 +30,23 @@ export function ForYouView({ library, onAnimeSelect }: ForYouViewProps) {
 
   if (loading && recommendations.length === 0) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center space-y-4 text-accent-500">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <p className="text-sm font-medium text-fg-muted">Analyzing your library and discovering shows...</p>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-fg">For You</h1>
+          <p role="status" className="text-sm text-fg-muted">Analyzing your library and discovering shows...</p>
+        </div>
+        <div className={REC_GRID} aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <div key={i} className="overflow-hidden rounded-inner border border-edge bg-surface-1 shadow-e1">
+              <Skeleton className="aspect-[3/4] w-full rounded-none" />
+              <div className="space-y-2 p-3 sm:p-4">
+                <Skeleton className="h-3 w-1/3" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-3/4" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -148,7 +165,7 @@ export function ForYouView({ library, onAnimeSelect }: ForYouViewProps) {
           <p className="text-sm text-fg-muted">No recommendations found for this filter.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <div className={REC_GRID}>
           <AnimatePresence mode="popLayout">
             {filteredRecs.map((rec) => (
               <motion.div

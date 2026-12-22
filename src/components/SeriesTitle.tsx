@@ -2,27 +2,25 @@ import { useSeriesGraph } from '../series/useSeriesGraphs';
 
 /**
  * Renders a card title as franchise + season when the show turns out to be one
- * season of something larger. While the graph resolves (or if it fails) the
- * plain title stands in, so nothing ever renders empty.
+ * season of something larger: the name leads, the season is the small line. A
+ * show with no other season keeps its plain title. While the graph resolves
+ * (or if it fails) the plain title stands in, so nothing ever renders empty.
  */
 export function SeriesTitle({ showId, fallbackTitle }: { showId: number; fallbackTitle: string }) {
   const { data: graph } = useSeriesGraph(showId);
 
-  if (!graph) {
-    return <>{fallbackTitle}</>;
-  }
+  const entry = graph?.entries.find((e) => e.id === showId);
+  if (!graph || !entry) return <span className="line-clamp-2">{fallbackTitle}</span>;
 
-  const entry = graph.entries.find((e) => e.id === showId);
-  if (!entry) return <>{fallbackTitle}</>;
-
-  if (entry.seasonLabel === graph.title || entry.seasonLabel === entry.title) {
-    return <>{entry.title}</>;
+  const onlySeason = !entry.isAttachment && graph.entries.filter((e) => !e.isAttachment).length === 1;
+  if (onlySeason || entry.seasonLabel === graph.title || entry.seasonLabel === entry.title) {
+    return <span className="line-clamp-2">{entry.title}</span>;
   }
 
   return (
-    <div className="flex flex-col">
-      <span className="text-xs text-accent-400 font-medium leading-none mb-1 line-clamp-1">{graph.title}</span>
-      <span className="line-clamp-1">{entry.seasonLabel}</span>
-    </div>
+    <span className="flex flex-col">
+      <span className="line-clamp-2">{graph.title}</span>
+      <span className="mt-1 line-clamp-1 text-xs font-medium text-accent-400">{entry.seasonLabel}</span>
+    </span>
   );
 }

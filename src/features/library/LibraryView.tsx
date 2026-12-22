@@ -310,8 +310,9 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
         </div>
       )}
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-1 p-2 rounded-inner border border-edge">
-        <div className="flex space-x-1 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
+      {/* All seven tabs plus search and sort only fit one row on a wide window. */}
+      <div className="flex flex-col min-[1560px]:flex-row min-[1560px]:items-center justify-between gap-2 bg-surface-1 p-2 rounded-inner border border-edge">
+        <div className="flex min-w-0 space-x-1 overflow-x-auto scrollbar-hide">
           {tabs.map(t => (
             <button
               key={t.id}
@@ -339,7 +340,7 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
             placeholder="Search series..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="rounded-field border border-edge-strong bg-surface-3 px-3 py-2 text-sm text-fg placeholder-fg-faint focus:border-accent-500 focus:outline-none w-full md:w-48"
+            className="rounded-field border border-edge-strong bg-surface-3 px-3 py-2 text-sm text-fg placeholder-fg-faint focus:border-accent-500 focus:outline-none h-11 min-w-0 flex-1 min-[1560px]:w-48 min-[1560px]:flex-none"
           />
           <Select
             value={sortOption}
@@ -367,6 +368,7 @@ export function LibraryView({ library, logs, animeList, onAnimeSelect, scheduleE
             <SeriesCard
               key={item.series.seriesId}
               series={item.series}
+              coverUrl={item.entries.map((e) => allAnimeDict[e.showId]?.coverImage.large).find(Boolean)}
               libraryEntries={item.entries}
               logs={logs}
               onAnimeSelect={handleAnimeSelect}

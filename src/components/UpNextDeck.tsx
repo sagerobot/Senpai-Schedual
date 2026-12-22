@@ -8,6 +8,7 @@ import { SwipeCell, useSwapSlots } from './SwipeCell';
 import { seasonFullyAired } from '../lib/aired';
 import { displayTitle } from '../lib/displayTitle';
 import { displayEpisode } from '../lib/episodeNumber';
+import { CARD_GRID_COLUMNS, useCardColumns } from '../hooks/useCardColumns';
 import { useEpisodeOffset } from '../hooks/useEpisodeOffset';
 import { UpNextCandidate, UpNextReasonKind, UpNextSeries } from '../lib/upNext';
 import { cn } from '../lib/utils';
@@ -31,7 +32,7 @@ function queuedSeasonsText(then: UpNextSeries['then']): string {
   return `Then ${labels} · ${waiting} waiting`;
 }
 
-/** One row on a wide screen, mirroring the Today's Drops grid. */
+/** One row on a wide screen, mirroring the Today's Drops grid; two rows of two below that. */
 const DECK_SIZE = 4;
 
 /** Reason chips share the drop cards' glassy pill grammar; never color-only. */
@@ -52,7 +53,8 @@ const REASON_CHIP: Record<UpNextReasonKind, { chip: string; dot: string }> = {
  * remaining reasons to press play.
  */
 export function UpNextDeck({ candidates, onLog, onSkip, onAnimeSelect }: UpNextDeckProps) {
-  const visible = candidates.slice(0, DECK_SIZE);
+  // Three columns deal three cards, so no card is left alone on a second row.
+  const visible = candidates.slice(0, useCardColumns() === 3 ? 3 : DECK_SIZE);
   const remaining = candidates.length - visible.length;
 
   // Sticky slots: a skipped card's slot is taken over by the next candidate
@@ -80,7 +82,7 @@ export function UpNextDeck({ candidates, onLog, onSkip, onAnimeSelect }: UpNextD
       </div>
 
       {/* relative: popLayout absolutely positions exiting cells against this grid. */}
-      <div className="relative grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className={cn('relative grid gap-6', CARD_GRID_COLUMNS)}>
         <AnimatePresence mode="popLayout">
           {slots.map((slot) => (
             <SwipeCell key={slot.slotId} occupantKey={slot.key}>
@@ -213,7 +215,7 @@ export const UpNextCard = memo(function UpNextCard({
 
       <div className="z-10 flex flex-1 flex-col p-4 sm:p-5">
         <FitTitle title={title} onClick={openShow} className="text-hero-text-hi hover:text-accent-400" />
-        <CardMetaPills progress={`${seasonText} • ${watchedCount}/${totalEpisodes} watched`} userAvgScore={userAvgScore} />
+        <CardMetaPills progress={`${seasonText} • ${watchedCount}/${totalEpisodes}`} userAvgScore={userAvgScore} />
 
         {/* Two rows, the same footprint as a drops card's "Episode N" line and
             info line, so the rating block below starts on the same y when the
@@ -324,7 +326,7 @@ export const UpNextCard = memo(function UpNextCard({
           <button
             type="button"
             onClick={() => onSkip(anime.id)}
-            className="mt-2 flex h-8 w-full items-center justify-center rounded-field text-caption font-medium text-hero-text-low transition-colors hover:bg-hero-drops-well hover:text-hero-text-mid"
+            className="relative mt-2 flex h-8 w-full items-center justify-center rounded-field text-caption font-medium text-hero-text-low transition-colors hover:bg-hero-drops-well hover:text-hero-text-mid after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']"
           >
             Not tonight →
           </button>
