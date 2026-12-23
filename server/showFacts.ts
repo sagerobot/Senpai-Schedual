@@ -38,6 +38,19 @@ export function displayTitle(title: { english: string | null; userPreferred: str
   return title.english || title.userPreferred || `#${id}`;
 }
 
+/** "The second season of X." and the like: below this there is no premise to write about. */
+const MIN_PREMISE_CHARS = 80;
+
+/**
+ * Does the synopsis say what the show is about? Many sequels carry one line that
+ * only names the season, plus credits or broadcast notes. Asked to summarize
+ * that, a model pads or makes something up, and the harvest keeps it for good.
+ */
+export function hasPremise(synopsis: string): boolean {
+  const premise = synopsis.replace(/\(Source:[^)]*\)/gi, "").replace(/\bNotes?:[\s\S]*$/i, "");
+  return premise.replace(/\s+/g, " ").trim().length >= MIN_PREMISE_CHARS;
+}
+
 /** Throws when AniList cannot be reached or does not know the id. */
 export async function fetchShowFacts(showId: number): Promise<ShowFacts> {
   const res = await fetch(ANILIST_URL, {

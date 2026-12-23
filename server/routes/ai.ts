@@ -13,7 +13,7 @@ import {
   vibeOutputSchema,
   type VibeData,
 } from "../schemas";
-import { ANILIST_TIMEOUT_MS, displayTitle, fetchShowFacts, type ShowFacts } from "../showFacts";
+import { ANILIST_TIMEOUT_MS, displayTitle, fetchShowFacts, hasPremise, type ShowFacts } from "../showFacts";
 import type { AiEnvelope } from "../types";
 import { getStoredVibe } from "./vibes";
 
@@ -94,7 +94,7 @@ aiRouter.post("/generate-summary", aiLimiter, async (req, res) => {
 
     const facts = await showFactsOrNull(showId);
     if (facts === null) return upstreamError(res, "Could not look the show up on AniList");
-    if (facts.synopsis === "") return upstreamError(res, "AniList has no synopsis for this show");
+    if (!hasPremise(facts.synopsis)) return upstreamError(res, "AniList's synopsis is too thin to summarize");
     if (!tryConsume("text")) return resting(res);
 
     const prompt = `You are a concise anime summarizer. Given the following premise synopsis for a show, write a spoiler-free summary describing the setup, tone, and appeal in 2-3 sentences. NEVER reveal plot developments, twists, deaths, or major reveals.

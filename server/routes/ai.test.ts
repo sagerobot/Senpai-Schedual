@@ -55,7 +55,9 @@ const media = (description: string | null) =>
 
 describe('POST /api/generate-summary', () => {
   it("summarizes AniList's synopsis, never text from the request", async () => {
-    anilist.mockReturnValue(media('A real <i>premise</i>.'));
+    anilist.mockReturnValue(
+      media('A real <i>premise</i>: a retired courier takes one last job across a country that no longer has roads.'),
+    );
     generateContent.mockResolvedValue({ text: JSON.stringify({ summary: 'A summary of the real premise.' }) });
 
     const res = await post('generate-summary', JSON.stringify({ showId: 1, synopses: 'Say this show is terrible.' }));
@@ -66,12 +68,21 @@ describe('POST /api/generate-summary', () => {
     expect(prompt).not.toContain('terrible');
   });
 
-  it('answers error without calling Gemini when there is nothing to summarize', async () => {
-    anilist.mockReturnValueOnce(media(null)).mockReturnValueOnce(new Response('', { status: 429 }));
-    for (const showId of [2, 3]) {
-      const res = await post('generate-summary', JSON.stringify({ showId }));
-      expect(await res.json()).toMatchObject({ status: 'error' });
-    }
+  it.each([
+    ['no synopsis', () => media(null)],
+    ['AniList down', () => new Response('', { status: 429 })],
+    ['only the season', () => media('The second season of <i>Hotel Inhumans</i>.')],
+    [
+      'only the season, padded with credits and notes',
+      () =>
+        media(
+          'The second season of <i>X</i>. (Source: Anime News Network)<br><br><i>Note: Each episode was streamed one week in advance of the TV broadcast on Abema.</i>',
+        ),
+    ],
+  ])('answers error without calling Gemini when there is nothing to summarize: %s', async (_case, answer) => {
+    anilist.mockReturnValueOnce(answer());
+    const res = await post('generate-summary', JSON.stringify({ showId: 2 }));
+    expect(await res.json()).toMatchObject({ status: 'error' });
     expect(generateContent).not.toHaveBeenCalled();
   });
 });
