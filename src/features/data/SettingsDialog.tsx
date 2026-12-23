@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { AlertTriangle, CheckCircle2, Download, FileUp, GraduationCap, Library, Link2, ListPlus, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileUp, GraduationCap, Library, Link2, ListPlus, ShieldCheck, Trash2 } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -294,6 +294,21 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
                 >
                   <Library className="h-4 w-4" aria-hidden="true" />
                   Library
+                </Link>
+              </section>
+
+              <section className="flex items-center justify-between gap-3 rounded-inner border border-edge bg-surface-0 p-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-fg-secondary">Privacy</h3>
+                  <p className="mt-0.5 text-caption text-fg-muted">What stays in this browser, and what gets sent.</p>
+                </div>
+                <Link
+                  to="/privacy"
+                  onClick={() => handleOpenChange(false)}
+                  className="flex h-11 shrink-0 items-center gap-2 rounded-field border border-edge px-3 text-sm font-medium text-fg-secondary transition-colors hover:bg-surface-3 hover:text-fg"
+                >
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  Read
                 </Link>
               </section>
 

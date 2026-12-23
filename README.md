@@ -33,7 +33,7 @@ I made this for people who follow several shows a season and lose track of which
 
 ## Your data
 
-Everything you track lives in your browser's local storage. There is no copy on the server. For You does send your show ids and top scores to the server to find recommendations.
+Everything you track lives in your browser's local storage. There is no copy on the server. For You does send your show ids and top scores to the server to find recommendations. The [privacy page](https://senpai-schedual.onrender.com/privacy) lists everything that gets sent, and to whom.
 
 - Each browser has its own library. To move it, use **Data & Settings → Export**, then **Import** on the other device.
 - Importing merges. Where both sides have the same show or episode, the more recently changed one is kept, and you can undo the import.

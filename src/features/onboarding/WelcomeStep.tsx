@@ -59,7 +59,17 @@ export function WelcomeStep({ titleRef, covers, onPick, onImport, onSkip }: Welc
           </li>
           <li className="flex items-center gap-2.5">
             <Check className="h-4 w-4 shrink-0 text-success-400" aria-hidden="true" />
-            Everything stays on this device, no account
+            <span>
+              No account: your list is saved in this browser.{' '}
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener"
+                className="rounded-xs text-accent-400 underline underline-offset-2 transition-colors hover:text-accent-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Privacy
+              </a>
+            </span>
           </li>
         </ul>
 

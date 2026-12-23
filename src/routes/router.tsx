@@ -87,6 +87,10 @@ export const router = createBrowserRouter([
         loader: recapLoader,
         lazy: async () => ({ Component: (await import('../features/recap/route')).RecapRoute }),
       },
+      {
+        path: 'privacy',
+        lazy: async () => ({ Component: (await import('../features/privacy/route')).PrivacyRoute }),
+      },
       { path: 'show/:id', loader: showRedirectLoader },
       {
         path: 'series/:id',

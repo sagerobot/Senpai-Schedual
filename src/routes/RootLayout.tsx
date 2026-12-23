@@ -1,6 +1,6 @@
 import { Save, Settings, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { SettingsDialog } from '../features/data/SettingsDialog';
 import { openOnboarding, useOnboarding } from '../features/onboarding/onboardingStore';
@@ -137,8 +137,8 @@ export function RootLayout() {
     return fetchedShow?.id === showId ? fetchedShow : null;
   }, [showId, fromList, fetchedShow]);
 
-  // The series page names its own tab, once its franchise resolves; so does a recap.
-  const viewTitle = ['/series/', '/recap/'].some((path) => location.pathname.startsWith(path))
+  // Views outside the nav name their own tab; a series does once its franchise resolves.
+  const viewTitle = ['/series/', '/recap/', '/privacy'].some((path) => location.pathname.startsWith(path))
     ? null
     : (NAV_ITEMS.find((item) => item.to !== '/schedule' && location.pathname.startsWith(item.to))?.label ?? '');
   usePageTitle(modalShow ? displayTitle(modalShow) : viewTitle);
@@ -225,6 +225,12 @@ export function RootLayout() {
               <Save className="h-5 w-5" aria-hidden="true" />
               <span>Data &amp; Settings</span>
             </button>
+            <Link
+              to="/privacy"
+              className="flex h-11 items-center rounded-field px-4 text-sm text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              Privacy
+            </Link>
           </div>
         </aside>
 
