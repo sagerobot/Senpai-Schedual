@@ -473,14 +473,15 @@ async function main(): Promise<void> {
 
   // The summaries themselves are written by whoever runs this — the scheduled
   // Claude agent writes them directly (subscription-covered, no metered API)
-  // and folds them in with scripts/merge-summaries.ts. This emits its work list.
+  // and folds them in with scripts/merge-summaries.ts. This emits its work list,
+  // shows without a description included: the agent looks those up on the web.
   if (args.emitMissing !== null) {
     const missing = shows
-      .filter((s) => summaries.summaries[String(s.id)] === undefined && (s.description ?? '').trim() !== '')
+      .filter((s) => summaries.summaries[String(s.id)] === undefined)
       .map((s) => ({
         id: s.id,
         title: s.title.userPreferred ?? s.title.english ?? s.title.romaji ?? `#${s.id}`,
-        description: s.description,
+        description: s.description ?? '',
       }));
     const emitPath = resolve(args.emitMissing);
     await writeFile(emitPath, `${JSON.stringify(missing, null, 2)}\n`, 'utf8');

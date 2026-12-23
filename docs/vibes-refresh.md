@@ -264,6 +264,16 @@ Gates — all must hold before you commit:
   earn.
 ```
 
+## The routine that runs today
+
+The hourly pair above is switched off. Instead the owner's PC reads the threads
+and leaves packets of paraphrased opinions in `backfill/` on the `data` branch,
+and the "Backfill writer" turns them into readings every two hours. It runs on
+Sonnet 5.6, with no use of the network beyond git. Its prompt, including the
+script that picks the work, is
+[`routines/backfill-writer.txt`](routines/backfill-writer.txt); change it there
+and in the task together. On Haiku the same writing rules gave more wrong claims.
+
 ## What the scripts do
 
 `scripts/prepare-vibes.ts` asks AniList which episodes aired in the last 48
