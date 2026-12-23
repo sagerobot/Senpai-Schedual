@@ -11,6 +11,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { displayTitle } from '../lib/displayTitle';
 import { shouldAutoOpen } from '../lib/onboarding';
 import { useCurrentSchedule, useMediaById } from '../queries/hooks';
+import { warmSeasonBundle } from '../queries/seasonBundle';
 import { retryWake, reloadNow, startWake, useWakeState } from '../queries/serverWake';
 import { useUserData } from '../stores/userData';
 import { AnimeMedia } from '../types';
@@ -29,6 +30,8 @@ export function RootLayout() {
   // lifetime; the strip below narrates what it finds.
   useEffect(() => {
     startWake();
+    // So a show's window has its text the moment it is opened.
+    void warmSeasonBundle();
   }, []);
 
   const { library, updateEntry } = useLibrary();

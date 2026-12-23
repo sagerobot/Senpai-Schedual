@@ -34,18 +34,13 @@ interface OverviewRoomProps {
   onOpenRun: () => void;
 }
 
-/** AI summary first, MAL/Kitsu synopsis as fallback, raw description last. */
+/** AI summary first, then AniList's synopsis, then Kitsu's. */
 function SeasonSynopsis({ media }: { media: AnimeMedia }) {
   const details = useShowDetailsQuery(media);
-  if (details.isPending) {
+  if (details.summaryPending || (details.summary === null && details.synopsisPending)) {
     return <div className="mt-4 h-16 animate-pulse rounded-field bg-surface-2" aria-hidden="true" />;
   }
-  const raw =
-    details.data?.details.aiSummary ??
-    details.data?.details.mal?.synopsis ??
-    details.data?.details.kitsu?.synopsis ??
-    details.data?.full?.description ??
-    null;
+  const raw = details.summary ?? details.synopsis ?? details.kitsu?.synopsis ?? null;
   if (raw === null || raw.trim() === '') return null;
   const text = synopsisText(raw).replace(/\s+/g, ' ');
   return <p className="mt-4 text-sm leading-relaxed text-fg-secondary line-clamp-4">{text}</p>;

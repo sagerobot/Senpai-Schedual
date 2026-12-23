@@ -94,7 +94,7 @@ Every key is built in `keys.ts` and nowhere else, which is what lets the persist
 | `['seasonSummaries',year,season]` | 1 h | **not persisted**; out of the season's bundle |
 | `['search',term]` | 5 min | **not persisted** — one entry per debounced keystroke |
 | `['media',id]` | 1 h | via the `id_in` micro-batcher |
-| `['showDetails',id]` | 24 h if `aiStatus==='ok'`, else `0` | degraded AI re-attempts on reopen |
+|`['showDetails',id,part]`|24 h; a missing summary `0`|`kitsu`, `synopsis`, `summary`, never awaited together: one dead service must not blank the modal|
 | `['series','byShow',showId]` | 7 d | stored under *every* member id |
 | `['vibes']` | 10 min | **not persisted** — served hot from server memory, rewritten hourly |
 

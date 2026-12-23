@@ -1,7 +1,7 @@
 /**
  * An upstream synopsis as plain text, line breaks kept.
  *
- * AniList, MyAnimeList and Kitsu synopses are written by their users and arrive
+ * AniList and Kitsu synopses are written by their users and arrive
  * with markup in them. They are parsed into an inert document (nothing runs or
  * loads) and only the text is taken, so none of it ever reaches the page as HTML.
  */

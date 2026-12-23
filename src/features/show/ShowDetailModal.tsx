@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { CalendarPlus, ExternalLink, Bookmark, Layers, MessageCircle, Loader2, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { CalendarPlus, ExternalLink, Bookmark, Layers, MessageCircle, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { AnimeMedia, LibraryEntry, LibraryStatus } from '../../types';
 import { useShowDetailsQuery } from '../../queries/hooks';
@@ -33,10 +33,12 @@ interface ShowDetailModalProps {
   onUpdateEntry?: (showId: number, update: Partial<LibraryEntry>) => void;
 }
 
-type TabType = 'mal' | 'anilist' | 'kitsu';
+type TabType = 'anilist' | 'kitsu';
 
 export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, onUpdateEntry }: ShowDetailModalProps) {
-  const [activeTab, setActiveTab] = useState<TabType>('mal');
+  const [activeTab, setActiveTab] = useState<TabType>('anilist');
+  // Before the series graph below: both queue for AniList, and this text shows first.
+  const { kitsu, kitsuPending, synopsis, synopsisPending, summary, summaryPending } = useShowDetailsQuery(anime);
 
   // The footer's discussion link reads the remembered vibes index directly —
   // the interactive community pulse lives on the series page now, so the
@@ -82,32 +84,12 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
     });
   };
 
-  // List queries no longer carry `description` (localStorage quota); the query
-  // fetches the full record by id alongside the MAL/Kitsu/AI details, and the
-  // passed-in `anime` covers the immediate render.
-  const detailsQuery = useShowDetailsQuery(anime);
-  const details = detailsQuery.data?.details ?? null;
-  const fullMedia = detailsQuery.data?.full ?? null;
-  const loading = detailsQuery.isPending;
-
-  const anilistDescription = fullMedia?.description ?? anime.description ?? null;
-
-  // Land on a tab that actually has copy, once we know which do.
-  useEffect(() => {
-    if (!details) return;
-    if (details.mal?.synopsis) return;
-    if (anilistDescription) setActiveTab('anilist');
-    else if (details.kitsu?.synopsis) setActiveTab('kitsu');
-  }, [details, anilistDescription]);
-
-  const kitsuScore = details?.kitsu?.averageRating ? parseFloat(details.kitsu.averageRating) : null;
+  const kitsuScore = kitsu?.averageRating ? parseFloat(kitsu.averageRating) : null;
   const anilistScore = anime.averageScore;
-  const malScore = details?.mal?.score;
-  
+
   // Calculate normalized average
   let totalNorm = 0;
   let countNorm = 0;
-  if (malScore) { totalNorm += malScore; countNorm++; }
   if (anilistScore) { totalNorm += anilistScore / 10; countNorm++; }
   if (kitsuScore) { totalNorm += kitsuScore / 10; countNorm++; }
   const normalizedAverage = countNorm > 0 ? (totalNorm / countNorm).toFixed(2) : null;
@@ -122,15 +104,16 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
   const sourceRatedHigher = sourceScore && normalizedAverage && parseFloat(sourceScore) >= parseFloat(normalizedAverage) + 0.7;
 
   const rawTabs = [
-    { id: 'mal' as TabType, label: 'MyAnimeList', content: details?.mal?.synopsis },
-    { id: 'anilist' as TabType, label: 'AniList', content: anilistDescription },
-    { id: 'kitsu' as TabType, label: 'Kitsu', content: details?.kitsu?.synopsis }
+    { id: 'anilist' as TabType, label: 'AniList', content: synopsis },
+    { id: 'kitsu' as TabType, label: 'Kitsu', content: kitsu?.synopsis }
   ];
 
   const tabs: { id: TabType; label: string; content: string }[] = rawTabs
     .filter((t): t is { id: TabType; label: string; content: string } => typeof t.content === 'string' && t.content.trim().length > 0);
 
-  const activeContent = tabs.find(t => t.id === activeTab)?.content || 'No synopsis available.';
+  // Whatever the user picked, or the first source that has any text.
+  const shownTab = tabs.find(t => t.id === activeTab) ?? tabs[0];
+  const scorePlaceholder = <span className="mx-auto my-1 h-6 w-14 animate-pulse rounded bg-surface-3" aria-hidden="true" />;
 
   return (
     <Dialog.Root open={true} onOpenChange={(open) => !open && onClose()}>
@@ -206,70 +189,56 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
 
               {/* Ratings Row */}
               <div className="flex gap-2 md:gap-3 text-sm text-center">
-                {loading ? (
-                  <>
-                    <div className="flex-1 h-[70px] animate-pulse rounded-inner bg-surface-2"></div>
-                    <div className="flex-1 h-[70px] animate-pulse rounded-inner bg-surface-2"></div>
-                    <div className="flex-1 h-[70px] animate-pulse rounded-inner bg-surface-2"></div>
-                    <div className="flex-1 h-[70px] animate-pulse rounded-inner bg-surface-2"></div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex flex-1 flex-col justify-center rounded-inner bg-surface-2 py-3">
-                      <span className="text-caption font-semibold uppercase text-fg-muted">MAL</span>
-                      <span className="text-2xl font-bold text-fg">{malScore || '-'}</span>
-                    </div>
-                    <div className="flex flex-1 flex-col justify-center rounded-inner bg-surface-2 py-3">
-                      <span className="text-caption font-semibold uppercase text-fg-muted">AniList</span>
-                      <span className="text-2xl font-bold text-fg">{anilistScore ? `${anilistScore}%` : '-'}</span>
-                    </div>
-                    <div className="flex flex-1 flex-col justify-center rounded-inner bg-surface-2 py-3">
-                      <span className="text-caption font-semibold uppercase text-fg-muted">Kitsu</span>
-                      <span className="text-2xl font-bold text-fg">{kitsuScore ? `${kitsuScore}%` : '-'}</span>
-                    </div>
-                    <div className="flex flex-1 flex-col justify-center rounded-inner bg-accent-600/20 border border-accent-500/30 py-3">
-                      <span className="text-micro font-semibold uppercase text-accent-400">Average</span>
-                      <span className="text-2xl font-bold text-fg">{normalizedAverage || '-'}</span>
-                    </div>
-                  </>
-                )}
+                <div className="flex flex-1 flex-col justify-center rounded-inner bg-surface-2 py-3">
+                  <span className="text-caption font-semibold uppercase text-fg-muted">AniList</span>
+                  <span className="text-2xl font-bold text-fg">{anilistScore ? `${anilistScore}%` : '-'}</span>
+                </div>
+                <div className="flex flex-1 flex-col justify-center rounded-inner bg-surface-2 py-3">
+                  <span className="text-caption font-semibold uppercase text-fg-muted">Kitsu</span>
+                  {kitsuPending ? scorePlaceholder : (
+                    <span className="text-2xl font-bold text-fg">{kitsuScore ? `${kitsuScore}%` : '-'}</span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col justify-center rounded-inner bg-accent-600/20 border border-accent-500/30 py-3">
+                  <span className="text-micro font-semibold uppercase text-accent-400">Average</span>
+                  {kitsuPending ? scorePlaceholder : (
+                    <span className="text-2xl font-bold text-fg">{normalizedAverage || '-'}</span>
+                  )}
+                </div>
               </div>
 
               {/* Source Material Card */}
-              {!loading && (
-                <div className="flex items-center justify-between rounded-inner bg-surface-2 p-4">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-medium text-fg-muted">Source Material</span>
-                    {isOriginal ? (
-                      <span className="text-sm font-semibold text-fg">Anime original</span>
-                    ) : (
-                      <a 
-                        href={`https://anilist.co/${sourceNode?.type?.toLowerCase()}/${sourceNode?.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm font-semibold text-accent-400 hover:underline"
-                      >
-                        {sourceNode?.type === 'MANGA' ? 'Manga' : sourceNode?.type === 'NOVEL' ? 'Light Novel' : 'Source'}
-                        {sourceScore && `: ${sourceScore}`}
-                      </a>
-                    )}
-                  </div>
-                  {sourceRatedHigher && (
-                    <div className="rounded-full bg-warning-500/20 px-2.5 py-1 text-micro font-bold text-warning-400 border border-warning-500/30">
-                      Source rated higher
-                    </div>
-                  )}
-                  {anime.trending && anime.trending > 0 && (
-                    <div className="rounded-full bg-sent-mixed/20 px-2.5 py-1 text-micro font-bold text-sent-mixed-fg border border-sent-mixed/30 ml-2">
-                      #{anime.trending} Trending
-                    </div>
+              <div className="flex items-center justify-between rounded-inner bg-surface-2 p-4">
+                <div className="flex flex-col">
+                  <span className="text-xs font-medium text-fg-muted">Source Material</span>
+                  {isOriginal ? (
+                    <span className="text-sm font-semibold text-fg">Anime original</span>
+                  ) : (
+                    <a 
+                      href={`https://anilist.co/${sourceNode?.type?.toLowerCase()}/${sourceNode?.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-semibold text-accent-400 hover:underline"
+                    >
+                      {sourceNode?.type === 'MANGA' ? 'Manga' : sourceNode?.type === 'NOVEL' ? 'Light Novel' : 'Source'}
+                      {sourceScore && `: ${sourceScore}`}
+                    </a>
                   )}
                 </div>
-              )}
-
+                {sourceRatedHigher && !kitsuPending && (
+                  <div className="rounded-full bg-warning-500/20 px-2.5 py-1 text-micro font-bold text-warning-400 border border-warning-500/30">
+                    Source rated higher
+                  </div>
+                )}
+                {anime.trending && anime.trending > 0 && (
+                  <div className="rounded-full bg-sent-mixed/20 px-2.5 py-1 text-micro font-bold text-sent-mixed-fg border border-sent-mixed/30 ml-2">
+                    #{anime.trending} Trending
+                  </div>
+                )}
+              </div>
 
               {/* Related Anime */}
-              {!loading && anime.relations?.edges && anime.relations.edges.filter(e => e.node?.type === 'ANIME').length > 0 && (
+              {anime.relations?.edges && anime.relations.edges.filter(e => e.node?.type === 'ANIME').length > 0 && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-fg-secondary">Related Anime</h3>
                   <div className="flex flex-wrap gap-2">
@@ -291,7 +260,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
               )}
 
               {/* Synopsis Section */}
-              {loading ? (
+              {synopsisPending ? (
                 <div className="space-y-4 animate-pulse">
                   <div className="flex justify-between border-b border-edge pb-2">
                     <div className="h-4 w-20 rounded bg-surface-2"></div>
@@ -306,7 +275,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
                     <div className="h-4 w-[95%] rounded bg-surface-3"></div>
                   </div>
                 </div>
-              ) : tabs.length > 0 && (
+              ) : shownTab && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-medium text-fg-secondary">Synopsis</h3>
@@ -317,7 +286,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
                           onClick={() => setActiveTab(tab.id)}
                           className={cn(
                             "rounded-full px-3 py-1 text-caption font-medium transition-colors",
-                            activeTab === tab.id
+                            shownTab.id === tab.id
                               ? "bg-accent-600/20 border border-accent-500/40 text-accent-300"
                               : "border border-edge-strong text-fg-muted hover:text-fg-secondary"
                           )}
@@ -327,17 +296,18 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-inner bg-surface-2 p-4 text-sm leading-relaxed text-fg-secondary whitespace-pre-line">{synopsisText(activeContent)}</div>
+                  <div className="rounded-inner bg-surface-2 p-4 text-sm leading-relaxed text-fg-secondary whitespace-pre-line">{synopsisText(shownTab.content)}</div>
                 </div>
               )}
 
               {/* AI Summary */}
-              {loading ? (
-                <div className="flex flex-col items-center justify-center py-8 rounded-inner border border-edge bg-surface-2/50">
-                  <Loader2 className="h-6 w-6 animate-spin text-accent-400" />
-                  <p className="mt-2 text-sm text-fg-muted">Analyzing synopses...</p>
+              {summaryPending ? (
+                <div className="animate-pulse space-y-2 rounded-inner border border-edge bg-surface-2 p-4" aria-hidden="true">
+                  <div className="mb-3 h-4 w-24 rounded bg-surface-3"></div>
+                  <div className="h-4 w-full rounded bg-surface-3"></div>
+                  <div className="h-4 w-[90%] rounded bg-surface-3"></div>
                 </div>
-              ) : details?.aiSummary ? (
+              ) : summary ? (
                 <div className="relative rounded-inner border border-accent-500/30 bg-surface-2 p-4">
                   <div className="mb-2 flex items-center space-x-2">
                     <Sparkles className="h-4 w-4 text-accent-400" />
@@ -345,7 +315,7 @@ export function ShowDetailModal({ anime, onClose, onAnimeSelect, libraryEntry, o
                     <span className="rounded-full bg-success-500/15 px-2 py-0.5 text-micro font-semibold text-success-300">Spoiler-free</span>
                   </div>
                   <p className="text-sm leading-relaxed text-fg-secondary">
-                    {details.aiSummary}
+                    {summary}
                   </p>
                 </div>
               ) : null}

@@ -99,7 +99,7 @@ docker run -p 8080:8080 -e GEMINI_API_KEY=your-key senpai-schedule
 
 ## Credits
 
-Schedule and show data come from [AniList](https://anilist.co). Extra scores and synopses come from MyAnimeList (through Jikan) and Kitsu. This is an unofficial fan project and isn't affiliated with any of them.
+Schedule and show data come from [AniList](https://anilist.co). Extra scores and synopses come from Kitsu. This is an unofficial fan project and isn't affiliated with any of them.
 
 Notes for contributors and coding agents are in [`CLAUDE.md`](CLAUDE.md).
 

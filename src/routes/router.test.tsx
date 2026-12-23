@@ -39,9 +39,10 @@ vi.mock('../api/anilist/queries', () => ({
   searchAnime: vi.fn(async () => []),
 }));
 
-// The detail modal hits the app server for merged synopses; not this PR's concern.
+// Kitsu never answers and the AI has nothing: the modal must fill in regardless.
 vi.mock('../api/showDetails', () => ({
-  fetchShowDetails: vi.fn(async () => ({ mal: null, kitsu: null, aiSummary: null })),
+  fetchKitsuDetails: vi.fn(() => new Promise(() => {})),
+  fetchAiSummary: vi.fn(async () => null),
 }));
 
 // The schedule query asks the app server for the precomputed season bundle
@@ -51,6 +52,7 @@ vi.mock('../queries/seasonBundle', () => ({
   loadScheduleFromBundle: vi.fn(async () => null),
   getBundleShow: vi.fn(() => undefined),
   getBundleSummary: vi.fn(() => undefined),
+  warmSeasonBundle: vi.fn(async () => null),
 }));
 
 // Sentiment chips and the modal's vibe card read the remembered-vibes file from
@@ -243,6 +245,8 @@ describe('router shell', { timeout: 20_000 }, () => {
 
     // Radix portals the dialog out of the router's container.
     expect(document.body.textContent).toContain('Cowboy Bebop');
+    expect(document.body.textContent).toContain('86%');
+    expect(document.body.textContent).toContain('Space bounty hunters.');
     expect(router.state.location.search).toBe(`?show=${COWBOY_BEBOP.id}`);
 
     await act(async () => {

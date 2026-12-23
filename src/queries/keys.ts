@@ -14,8 +14,8 @@ export const queryKeys = {
   search: (term: string) => ['search', term] as const,
   /** One AniList media record, resolved through the id_in micro-batcher. */
   media: (id: number) => ['media', id] as const,
-  /** Jikan + Kitsu + AI summary + the full by-id record, for the detail modal. */
-  showDetails: (id: number) => ['showDetails', id] as const,
+  /** One part of the detail modal; each source loads and is cached on its own. */
+  showDetails: (id: number, part: 'kitsu' | 'synopsis' | 'summary') => ['showDetails', id, part] as const,
   /**
    * One franchise graph, stored under *every* member id — this family is the
    * series reverse map, which is why it is keyed by show and not by series.

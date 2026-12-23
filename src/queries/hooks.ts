@@ -7,7 +7,7 @@ import {
   searchAnime,
 } from '../api/anilist/queries';
 import type { AnimeMedia } from '../api/anilist/schemas';
-import { fetchShowDetails, type ShowDetails } from '../api/showDetails';
+import { fetchAiSummary, fetchKitsuDetails, type KitsuDetails } from '../api/showDetails';
 import { displayTitle } from '../lib/displayTitle';
 import { compareSeasons, currentSeason, nextSeason, type SeasonSlug } from '../routes/season';
 import { queryKeys } from './keys';
@@ -19,6 +19,7 @@ import {
   loadScheduleFromBundle,
   loadSeasonFromBundle,
   loadSeasonSummaries,
+  warmSeasonBundle,
 } from './seasonBundle';
 
 const MINUTE = 60 * 1000;
@@ -236,54 +237,68 @@ export function useMediaByIds(ids: number[]): MediaByIdsResult {
   });
 }
 
-export interface ShowDetailsData {
-  details: ShowDetails;
-  /** The by-id record, which unlike list results carries `description`. */
-  full: AnimeMedia | null;
+export interface ShowDetailsResult {
+  kitsu: KitsuDetails | null;
+  kitsuPending: boolean;
+  /** AniList's synopsis, which list records leave out. */
+  synopsis: string | null;
+  synopsisPending: boolean;
+  summary: string | null;
+  summaryPending: boolean;
 }
 
 /**
- * Everything the detail modal needs beyond the list record: MAL/Kitsu scores
- * and synopses, the AI summary, and the full AniList record.
+ * Everything the detail modal needs beyond the list record: the Kitsu score
+ * and synopsis, AniList's synopsis, and the AI summary.
  *
- * `fetchShowDetails` throws when every external lookup failed, so a transient
- * Jikan or Kitsu 429 surfaces as a retryable error instead of being cached as
- * an empty result for a day. A degraded AI status is handled by the functional
- * `staleTime` below rather than by refusing to cache: the data we did get is
- * kept and shown instantly, but the query is stale from birth so re-opening
- * the modal re-attempts the summary — the behaviour the old localStorage cache
- * implemented by hand.
+ * Three separate queries, never one: they used to be awaited together, and
+ * when one outside service died the whole window sat blank until its timeout.
  *
- * When the season bundle covers this show it supplies both of those for free —
- * the by-id record (bundle shows are fetched with the same MEDIA_FIELDS_FULL
- * selection) and the summary — so opening a modal costs Jikan and Kitsu only.
- * The bundle's record is used raw, exactly as `fetchMediaById` returns it, so
- * `select` applies the offset transform to it once and only once.
+ * A show the season bundle covers has its synopsis and summary on the very
+ * first render, with no request. A failed lookup is not cached, and a missing
+ * summary is stale from birth, so re-opening the modal tries again.
  */
-export function useShowDetailsQuery(anime: AnimeMedia) {
-  const { transformMaybe } = useMediaTransform();
+export function useShowDetailsQuery(anime: AnimeMedia): ShowDetailsResult {
+  const { id } = anime;
+  const bundledShow = getBundleShow(id);
+  const bundledSummary = getBundleSummary(id);
 
-  const select = useMemo(
-    () => (data: ShowDetailsData) => ({ details: data.details, full: transformMaybe(data.full) }),
-    [transformMaybe],
-  );
-
-  return useQuery({
-    queryKey: queryKeys.showDetails(anime.id),
-    queryFn: async (): Promise<ShowDetailsData> => {
-      // List records carry no `description`; the modal's AniList tab reads it
-      // from the by-id fetch (or the bundle).
-      const bundledShow = getBundleShow(anime.id);
-      const fullPromise: Promise<AnimeMedia | null> =
-        bundledShow !== undefined ? Promise.resolve(bundledShow) : fetchMediaById(anime.id).catch(() => null);
-      const [details, full] = await Promise.all([
-        fetchShowDetails(anime.idMal, displayTitle(anime), anime.id, getBundleSummary(anime.id)),
-        fullPromise,
-      ]);
-      return { details, full };
-    },
-    select,
-    staleTime: (query) => (query.state.data?.details.aiStatus === 'ok' ? DAY : 0),
+  const kitsu = useQuery({
+    queryKey: queryKeys.showDetails(id, 'kitsu'),
+    queryFn: () => fetchKitsuDetails(displayTitle(anime)),
+    staleTime: DAY,
     gcTime: WEEK,
+    retry: false,
   });
+
+  const synopsis = useQuery({
+    queryKey: queryKeys.showDetails(id, 'synopsis'),
+    queryFn: async () => (getBundleShow(id) ?? (await fetchMediaById(id))).description ?? null,
+    enabled: bundledShow === undefined,
+    staleTime: DAY,
+    gcTime: WEEK,
+    retry: false,
+  });
+
+  const summary = useQuery({
+    queryKey: queryKeys.showDetails(id, 'summary'),
+    queryFn: async () => {
+      // A written summary is free; asking the server for one may cost an AI call.
+      await warmSeasonBundle();
+      return getBundleSummary(id) ?? fetchAiSummary(id);
+    },
+    enabled: bundledSummary === undefined,
+    staleTime: (query) => (query.state.data ? DAY : 0),
+    gcTime: WEEK,
+    retry: false,
+  });
+
+  return {
+    kitsu: kitsu.data ?? null,
+    kitsuPending: kitsu.isPending,
+    synopsis: bundledShow?.description ?? synopsis.data ?? anime.description ?? null,
+    synopsisPending: bundledShow === undefined && synopsis.isPending,
+    summary: bundledSummary ?? summary.data ?? null,
+    summaryPending: bundledSummary === undefined && summary.isPending,
+  };
 }

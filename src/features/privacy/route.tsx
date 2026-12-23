@@ -8,7 +8,7 @@ import { SHOW_PARAM } from '../../routes/showParam';
  * the same commit as anything that stores visitor data or adds a service the
  * browser or server contacts. Move `UPDATED` with it.
  */
-const UPDATED = 'December 22, 2026';
+const UPDATED = 'December 23, 2026';
 const ISSUES_URL = 'https://github.com/sagerobot/Senpai-Schedual/issues';
 
 /** Everything the browser contacts on its own, besides our server. */
@@ -30,12 +30,6 @@ const SERVICES = [
     href: 'https://policies.google.com/privacy',
     why: 'The lettering on the page.',
     gets: 'Which fonts to send.',
-  },
-  {
-    name: 'Jikan',
-    href: 'https://jikan.moe',
-    why: 'The MyAnimeList score and synopsis, when you open a show.',
-    gets: "The show's MyAnimeList number.",
   },
   {
     name: 'Kitsu',
@@ -191,8 +185,7 @@ export function PrivacyRoute() {
 
       <Section title="Where show information comes from">
         <p>
-          Senpai uses <A href="https://anilist.co">AniList</A>, <A href="https://myanimelist.net">MyAnimeList</A> (through{' '}
-          <A href="https://jikan.moe">Jikan</A>), <A href="https://kitsu.app">Kitsu</A> and discussions on{' '}
+          Senpai uses <A href="https://anilist.co">AniList</A>, <A href="https://kitsu.app">Kitsu</A> and discussions on{' '}
           <A href="https://www.reddit.com/r/anime">r/anime</A>. None of them run or endorse Senpai.
         </p>
       </Section>

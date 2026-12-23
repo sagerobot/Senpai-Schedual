@@ -63,6 +63,7 @@ export function getBundleSummary(showId: number): string | undefined {
 export function resetSeasonBundle(): void {
   held.clear();
   requests.clear();
+  warmed = null;
 }
 
 /**
@@ -171,6 +172,18 @@ function loadBundle(id: BundleId): Promise<SeasonBundle | null> {
   };
   requests.set(id, request);
   return request.bundle;
+}
+
+let warmed: Promise<unknown> | null = null;
+
+/**
+ * Have the current bundle in memory, asking at most once per page load. A
+ * schedule restored from localStorage is often fresh enough that nothing else
+ * downloads the bundle, and the detail modal reads its text from it.
+ */
+export function warmSeasonBundle(): Promise<unknown> {
+  warmed ??= held.has('current') ? Promise.resolve() : loadBundle('current');
+  return warmed;
 }
 
 /** The current schedule from the bundle, or `null` to fetch AniList live. */
