@@ -24,11 +24,33 @@ export function currentSeason(date = new Date()): { year: number; season: Season
   return { year: date.getFullYear(), season };
 }
 
-/** The season after the current one; fall rolls into next year's winter. */
-export function nextSeason(date = new Date()): { year: number; season: SeasonSlug } {
-  const { year, season } = currentSeason(date);
+/** The season after the given one; fall rolls into next year's winter. */
+export function seasonAfter({ year, season }: { year: number; season: SeasonSlug }): {
+  year: number;
+  season: SeasonSlug;
+} {
   const i = SEASON_SLUGS.indexOf(season);
   return i === SEASON_SLUGS.length - 1 ? { year: year + 1, season: 'winter' } : { year, season: SEASON_SLUGS[i + 1] };
+}
+
+/** The season after the current one. */
+export function nextSeason(date = new Date()): { year: number; season: SeasonSlug } {
+  return seasonAfter(currentSeason(date));
+}
+
+/** A season's first day, local midnight. */
+export function seasonStart({ year, season }: { year: number; season: SeasonSlug }): Date {
+  return new Date(year, SEASON_SLUGS.indexOf(season) * 3, 1);
+}
+
+/** Premieres keep coming for about this long; after it the picker has little left to ask. */
+const PICKER_DAYS = 28;
+
+/** Is this season one to pick shows for: still ahead, or in its first weeks? */
+export function isPickingSeason(target: { year: number; season: SeasonSlug }, date = new Date()): boolean {
+  const order = compareSeasons(target, currentSeason(date));
+  if (order !== 0) return order > 0;
+  return date.getTime() - seasonStart(target).getTime() < PICKER_DAYS * 24 * 3600 * 1000;
 }
 
 /** The season before the given one; winter rolls back into last year's fall. */

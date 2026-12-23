@@ -26,6 +26,7 @@ vi.mock('../../api/anilist/queries', () => ({
 // "No bundle": the schedule resolves off the mocked live fetcher above.
 vi.mock('../../queries/seasonBundle', () => ({
   loadScheduleFromBundle: vi.fn(async () => null),
+  loadSeasonFromBundle: vi.fn(async () => null),
   getBundleShow: vi.fn(() => undefined),
   getBundleSummary: vi.fn(() => undefined),
 }));

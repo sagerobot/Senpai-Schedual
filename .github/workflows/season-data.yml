@@ -9,6 +9,7 @@
 # Files this job writes on the `data` branch:
 #   season.json   — the bundle (the routine merges summaries into it afterwards)
 #   missing.json  — the routine's work list, rebuilt fresh every cycle
+#   next-season.json, next-missing.json — the same two for the coming season
 #   vibes.json    — only when the harvest found settled readings worth keeping
 #
 # It never touches vibe-work.json, and it never writes a summary.
@@ -68,15 +69,21 @@ jobs:
           if [ -f "$DATA_DIR/season.json" ]; then
             cp "$DATA_DIR/season.json" "$RUNNER_TEMP/prev-season.json"
           fi
+          if [ -f "$DATA_DIR/next-season.json" ]; then
+            cp "$DATA_DIR/next-season.json" "$RUNNER_TEMP/prev-next-season.json"
+          fi
           ls -l "$DATA_DIR"
 
       # No GEMINI_API_KEY, deliberately: summaries are the Claude routine's to
       # write, and a key here would silently start metered billing instead.
       # A missing --prev file is fine — the script warns and starts from scratch.
+      # --adopt-summaries is for the day the seasons turn over: what was written
+      # for the coming season is the current season's now.
       - name: Build the bundle
         run: |
           npm run data:build -- \
             --prev "$RUNNER_TEMP/prev-season.json" \
+            --adopt-summaries "$RUNNER_TEMP/prev-next-season.json" \
             --out "$RUNNER_TEMP/season.json" \
             --emit-missing "$RUNNER_TEMP/missing.json"
 
@@ -178,6 +185,23 @@ jobs:
 
           exit 1
 
+      # The season picker's file. It must never hold up the schedule, so a build
+      # or a gate that fails here leaves the previous copy on the branch.
+      - name: Build the coming season
+        run: |
+          set -uo pipefail
+          if npm run data:build -- --next \
+              --prev "$RUNNER_TEMP/prev-next-season.json" \
+              --out "$RUNNER_TEMP/next-season.json" \
+              --emit-missing "$RUNNER_TEMP/next-missing.json" && \
+             npx tsx scripts/check-gates.ts \
+              --new "$RUNNER_TEMP/next-season.json" \
+              --prev "$RUNNER_TEMP/prev-next-season.json"; then
+            exit 0
+          fi
+          echo "::warning::The coming season was not refreshed; the previous copy stays."
+          rm -f "$RUNNER_TEMP/next-season.json" "$RUNNER_TEMP/next-missing.json"
+
       # Two attempts, and the second one *recomputes* rather than replaying: the
       # worktree is reset to whatever landed on the branch meanwhile and the
       # vibe merge runs again against the new file. A whole-file JSON rebase
@@ -200,6 +224,10 @@ jobs:
             fi
 
             git -C "$DATA_DIR" add -- season.json missing.json || return 1
+            if [ -f "$RUNNER_TEMP/next-season.json" ]; then
+              cp "$RUNNER_TEMP/next-season.json" "$RUNNER_TEMP/next-missing.json" "$DATA_DIR/" || return 1
+              git -C "$DATA_DIR" add -- next-season.json next-missing.json || return 1
+            fi
             if [ -f "$DATA_DIR/vibes.json" ]; then
               git -C "$DATA_DIR" add -- vibes.json || return 1
             fi

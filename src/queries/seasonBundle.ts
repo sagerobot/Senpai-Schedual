@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { AnimeMedia } from '../api/anilist/schemas';
 import { isBundleFresh, parseSeasonBundle, type SeasonBundle } from '../lib/seasonBundle';
+import { currentSeason, type SeasonSlug } from '../routes/season';
 import type { SeriesGraph } from '../series/labeling';
 import { useUserData, type SeriesOverrides } from '../stores/userData';
 import { queryClient } from './client';
@@ -21,7 +22,9 @@ import { queryKeys } from './keys';
  * schedule hostage.
  */
 
-const SEASON_ENDPOINT = '/api/season';
+/** The coming season has a file of its own, for the season picker. */
+type BundleId = 'current' | 'next';
+const ENDPOINTS: Record<BundleId, string> = { current: '/api/season', next: '/api/season/next' };
 
 /**
  * Shorter than the server's own 15s upstream timeout, deliberately. If the
@@ -40,23 +43,26 @@ const responseSchema = z.object({ status: z.literal('ok'), bundle: z.unknown() }
  * handed to the cache are stripped, and the originals live here for the detail
  * modal to read instead of re-fetching them by id.
  */
-let showIndex = new Map<number, AnimeMedia>();
-let summaryIndex = new Map<number, string>();
+interface BundleIndex {
+  shows: Map<number, AnimeMedia>;
+  summaries: Map<number, string>;
+}
+const held = new Map<BundleId, BundleIndex>();
 
-/** The full AniList record (with synopsis) for a show the bundle covers. */
+/** The full AniList record (with synopsis) for a show a bundle covers. */
 export function getBundleShow(showId: number): AnimeMedia | undefined {
-  return showIndex.get(showId);
+  return held.get('current')?.shows.get(showId) ?? held.get('next')?.shows.get(showId);
 }
 
-/** The precomputed spoiler-free summary for a show, if the bundle has one. */
+/** The precomputed spoiler-free summary for a show, if a bundle has one. */
 export function getBundleSummary(showId: number): string | undefined {
-  return summaryIndex.get(showId);
+  return held.get('current')?.summaries.get(showId) ?? held.get('next')?.summaries.get(showId);
 }
 
 /** Test hook: forget everything a bundle left behind. */
 export function resetSeasonBundle(): void {
-  showIndex = new Map();
-  summaryIndex = new Map();
+  held.clear();
+  requests.clear();
 }
 
 /**
@@ -133,33 +139,75 @@ function materializeShows(shows: AnimeMedia[], now = Date.now()): AnimeMedia[] {
   });
 }
 
-function adopt(bundle: SeasonBundle): void {
-  showIndex = new Map(bundle.shows.map((show) => [show.id, show]));
-  summaryIndex = new Map(
-    Object.entries(bundle.summaries).flatMap(([id, summary]) => {
-      const showId = Number(id);
+function adopt(id: BundleId, bundle: SeasonBundle): void {
+  const summaries = new Map(
+    Object.entries(bundle.summaries).flatMap(([key, summary]) => {
+      const showId = Number(key);
       return Number.isFinite(showId) ? [[showId, summary] as [number, string]] : [];
     }),
   );
+  held.set(id, { shows: new Map(bundle.shows.map((show) => [show.id, show])), summaries });
 
   const primed = primeSeriesFromBundle(bundle);
   console.info(
-    `[season] bundle ${bundle.generatedAt}: ${bundle.shows.length} shows, ${primed} series graphs, ${summaryIndex.size} summaries`,
+    `[season] ${id} bundle ${bundle.generatedAt}: ${bundle.shows.length} shows, ${primed} series graphs, ${summaries.size} summaries`,
   );
 }
 
+/** One download serves the line-up and its summaries when both ask at once. */
+const SHARE_MS = 60_000;
+const requests = new Map<BundleId, { at: number; bundle: Promise<SeasonBundle | null> }>();
+
+function loadBundle(id: BundleId): Promise<SeasonBundle | null> {
+  const recent = requests.get(id);
+  if (recent && Date.now() - recent.at < SHARE_MS) return recent.bundle;
+  const request = {
+    at: Date.now(),
+    bundle: requestBundle(id).then((bundle) => {
+      // A failure is not worth remembering: the next ask tries again.
+      if (bundle === null) requests.delete(id);
+      return bundle;
+    }),
+  };
+  requests.set(id, request);
+  return request.bundle;
+}
+
+/** The current schedule from the bundle, or `null` to fetch AniList live. */
+export async function loadScheduleFromBundle(): Promise<AnimeMedia[] | null> {
+  const bundle = await loadBundle('current');
+  return bundle && materializeShows(bundle.shows);
+}
+
+const covers = (bundle: SeasonBundle, year: number, season: SeasonSlug) =>
+  bundle.season?.year === year && bundle.season.season === season;
+
+/** The coming season's line-up, most awaited first, or `null` to fetch AniList live. */
+export async function loadSeasonFromBundle(year: number, season: SeasonSlug): Promise<AnimeMedia[] | null> {
+  const bundle = await loadBundle('next');
+  return bundle && covers(bundle, year, season) ? materializeShows(bundle.shows) : null;
+}
+
+/** Written summaries by show id. Empty when no bundle covers this season. */
+export async function loadSeasonSummaries(year: number, season: SeasonSlug): Promise<Record<string, string>> {
+  const now = currentSeason();
+  const isCurrent = now.year === year && now.season === season;
+  const bundle = await loadBundle(isCurrent ? 'current' : 'next');
+  return bundle && (isCurrent || covers(bundle, year, season)) ? bundle.summaries : {};
+}
+
 /**
- * Fetch the bundle and turn it into a schedule result, or `null` to fall back.
+ * Fetch one bundle and keep it, or `null` to fall back.
  *
  * `null` covers every non-ok outcome — no bundle configured (404), a network or
  * timeout failure, a payload that does not parse, and a bundle older than the
  * freshness gate. None of those are errors worth surfacing: the caller fetches
  * AniList live instead.
  */
-export async function loadScheduleFromBundle(): Promise<AnimeMedia[] | null> {
+async function requestBundle(id: BundleId): Promise<SeasonBundle | null> {
   let payload: unknown;
   try {
-    const response = await fetch(SEASON_ENDPOINT, {
+    const response = await fetch(ENDPOINTS[id], {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -184,6 +232,6 @@ export async function loadScheduleFromBundle(): Promise<AnimeMedia[] | null> {
   }
   if (bundle.shows.length === 0) return null;
 
-  adopt(bundle);
-  return materializeShows(bundle.shows);
+  adopt(id, bundle);
+  return bundle;
 }

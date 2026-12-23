@@ -58,6 +58,8 @@ export interface UiPrefs {
   seenTips?: PageTipId[];
   /** The shows an old MAL import misfiled under Planning have been gone through. */
   malShelvesChecked?: boolean;
+  /** Services built around mature anime show on the season picker. Absent = hidden. */
+  matureServices?: boolean;
   /** Absent = the user never added one. */
   customSource?: CustomWatchSource;
   /** Absent = Midnight. Stamped pre-paint by index.html, kept by lib/theme.ts. */
@@ -65,6 +67,9 @@ export interface UiPrefs {
   /** Only meaningful while theme === 'custom'; kept across theme moves. */
   customTheme?: CustomTheme;
 }
+
+/** The season picker's answers. `none` takes a show back to undecided. */
+export type SeasonChoice = 'watching' | 'plan_to_watch' | 'skip' | 'none';
 
 /** Everything removeFromLibrary takes away, so Undo can put it back. */
 export interface Snapshot {
@@ -92,6 +97,12 @@ export interface UserDataState {
    * overrides.
    */
   dropSkips: Record<number, DropSkip>;
+  /**
+   * "Skip" on the season picker: showId -> when (ms). The deck doesn't offer
+   * the show again, and a skipped new season never becomes a guest premiere.
+   * Out of the Settings backup for the same reason as dropSkips.
+   */
+  seasonSkips: Record<number, number>;
 
   upsertEntry: (showId: number, update: Partial<LibraryEntry>) => void;
   setStatus: (showId: number, status: LibraryStatus) => void;
@@ -112,6 +123,8 @@ export interface UserDataState {
   setEpisodeOffset: (showId: number, offset?: number) => void;
   skipDrop: (showId: number, episodeNumber: number) => void;
   unskipDrop: (showId: number) => void;
+  /** Settle shows on the season picker in one write; returns its undo. */
+  decideSeason: (picks: ReadonlyArray<{ showId: number; idMal: number | null }>, choice: SeasonChoice) => () => void;
   setOverrides: (overrides: SeriesOverrides) => void;
   splitShow: (showId: number) => void;
   mergeShow: (showId: number, targetSeriesId: number) => void;
@@ -121,7 +134,7 @@ export interface UserDataState {
 
 type PersistedUserData = Pick<
   UserDataState,
-  'library' | 'logs' | 'offsets' | 'episodeOffsets' | 'overrides' | 'uiPrefs' | 'dropSkips'
+  'library' | 'logs' | 'offsets' | 'episodeOffsets' | 'overrides' | 'uiPrefs' | 'dropSkips' | 'seasonSkips'
 >;
 
 const emptyData = (): PersistedUserData => ({
@@ -132,6 +145,7 @@ const emptyData = (): PersistedUserData => ({
   overrides: { merges: {}, splits: [] },
   uiPrefs: { includeMovies: false, selectedSources: [] },
   dropSkips: {},
+  seasonSkips: {},
 });
 
 /**
@@ -395,6 +409,39 @@ export const useUserData = create<UserDataState>()(
         set({ dropSkips: nextSkips });
       },
 
+      decideSeason: (picks, choice) => {
+        const before = get();
+        const library = { ...before.library };
+        const seasonSkips = { ...before.seasonSkips };
+        const now = Date.now();
+        for (const { showId, idMal } of picks) {
+          if (choice === 'skip') seasonSkips[showId] = now;
+          else delete seasonSkips[showId];
+          if (choice === 'skip' || choice === 'none') {
+            delete library[showId];
+          } else {
+            library[showId] = {
+              ...(library[showId] ?? { showId, idMal, showScore: null, source: 'manual' as const }),
+              status: choice,
+              updatedAt: now,
+            };
+          }
+        }
+        // Watched episodes stay when a show leaves the list here: they are history, not a pick.
+        set({ library, seasonSkips });
+        return () =>
+          set((s) => {
+            const restored = { library: { ...s.library }, seasonSkips: { ...s.seasonSkips } };
+            for (const { showId } of picks) {
+              if (before.library[showId]) restored.library[showId] = before.library[showId];
+              else delete restored.library[showId];
+              if (before.seasonSkips[showId]) restored.seasonSkips[showId] = before.seasonSkips[showId];
+              else delete restored.seasonSkips[showId];
+            }
+            return restored;
+          });
+      },
+
       setOverrides: (overrides) => {
         set({ overrides });
       },
@@ -435,6 +482,7 @@ export const useUserData = create<UserDataState>()(
         overrides: state.overrides,
         uiPrefs: state.uiPrefs,
         dropSkips: state.dropSkips,
+        seasonSkips: state.seasonSkips,
       }),
     },
   ),

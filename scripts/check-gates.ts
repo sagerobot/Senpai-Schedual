@@ -51,6 +51,8 @@ function parseArgs(argv: string[]): Args {
 
 interface Loaded {
   facts: GateFacts;
+  /** Which season it covers, for a coming-season bundle. */
+  season: string | null;
   /** Shows in the file before the client's schema had its say. */
   rawShows: number;
 }
@@ -70,6 +72,7 @@ async function load(path: string): Promise<Loaded> {
   const bundle = seasonBundleSchema.parse(raw);
   return {
     rawShows,
+    season: bundle.season ? `${bundle.season.season} ${bundle.season.year}` : null,
     facts: {
       showIds: bundle.shows.map((show) => show.id),
       summaryIds: Object.keys(bundle.summaries).map(Number),
@@ -79,10 +82,12 @@ async function load(path: string): Promise<Loaded> {
 }
 
 /** Missing or unreadable is "no previous bundle", which is a first run. */
-async function loadPrevious(path: string | null): Promise<GateFacts | null> {
+async function loadPrevious(path: string | null, season: string | null): Promise<GateFacts | null> {
   if (path === null) return null;
   try {
-    return (await load(path)).facts;
+    const prev = await load(path);
+    // The coming season has moved on, so its line-up has nothing in common with the old one.
+    return prev.season === season ? prev.facts : null;
   } catch (err) {
     console.warn(
       `[gates] no usable previous bundle at ${path} (${err instanceof Error ? err.message : String(err)}) — ` +
@@ -107,7 +112,7 @@ async function main(): Promise<void> {
     blocked(`${args.next} is unusable: ${err instanceof Error ? err.message : String(err)}`);
   }
 
-  const prev = await loadPrevious(args.prev === null ? null : resolve(args.prev));
+  const prev = await loadPrevious(args.prev === null ? null : resolve(args.prev), next.season);
   const result = checkSeasonGates(next.facts, prev);
   const { stats } = result;
 

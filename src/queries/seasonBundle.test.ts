@@ -9,6 +9,8 @@ import {
   getBundleShow,
   getBundleSummary,
   loadScheduleFromBundle,
+  loadSeasonFromBundle,
+  loadSeasonSummaries,
   primeSeriesFromBundle,
   resetSeasonBundle,
   selectPrimableGraphs,
@@ -140,6 +142,54 @@ describe('primeSeriesFromBundle', () => {
     expect(queryClient.getQueryData(queryKeys.seriesByShow(1))).toBeUndefined();
     expect(queryClient.getQueryData(queryKeys.seriesByShow(2))).toBeUndefined();
     expect(queryClient.getQueryData(queryKeys.seriesByShow(10))).toEqual(graph(10, [10]));
+  });
+});
+
+describe('loadSeasonFromBundle', () => {
+  const coming = () => ({
+    status: 'ok',
+    bundle: bundlePayload({
+      season: { year: 2026, season: 'fall' },
+      // Popularity order, which the picker reads ranks from.
+      shows: [show(5), show(3)] as unknown as SeasonBundle['shows'],
+      summaries: { '5': 'About show five.' },
+    }),
+  });
+
+  it('serves the coming season and its summaries from one download', async () => {
+    const fetchMock = mockSeasonResponse(coming());
+    const [shows, summaries] = await Promise.all([
+      loadSeasonFromBundle(2026, 'fall'),
+      loadSeasonSummaries(2026, 'fall'),
+    ]);
+
+    expect(shows?.map((s) => s.id)).toEqual([5, 3]);
+    expect(summaries).toEqual({ '5': 'About show five.' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/season/next');
+  });
+
+  it('never passes one season off as another', async () => {
+    mockSeasonResponse(coming());
+    expect(await loadSeasonFromBundle(2027, 'winter')).toBeNull();
+    expect(await loadSeasonSummaries(2027, 'winter')).toEqual({});
+  });
+
+  it('keeps the current schedule readable beside it', async () => {
+    mockSeasonResponse({ status: 'ok', bundle: bundlePayload() });
+    await loadScheduleFromBundle();
+    mockSeasonResponse(coming());
+    await loadSeasonFromBundle(2026, 'fall');
+
+    expect(getBundleSummary(1)).toBe('A summary of show one.');
+    expect(getBundleSummary(5)).toBe('About show five.');
+  });
+
+  it('asks again after a failure', async () => {
+    mockSeasonResponse({ status: 'unavailable' }, 404);
+    expect(await loadSeasonFromBundle(2026, 'fall')).toBeNull();
+    mockSeasonResponse(coming());
+    expect(await loadSeasonFromBundle(2026, 'fall')).toHaveLength(2);
   });
 });
 

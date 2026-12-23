@@ -149,6 +149,9 @@
   --ease-swap: cubic-bezier(0.32, 0.72, 0.28, 1);
 }
 
+/* A phone on its side: too short to stack a picture on its words. */
+@custom-variant short (@media (max-height: 480px));
+
 /* ------------------------------------------------------------------ themes */
 
 html[data-theme="daylight"] {

@@ -69,6 +69,7 @@ touched by either schedule.
 | --- | --- | --- |
 | `season.json` | the Action (build, then harvested summaries); the daily Claude routine merges its own summaries in afterwards | the server, via `GET /api/season` |
 | `missing.json` | the Action, rebuilt fresh every cycle | the daily Claude routine — it is the work list |
+| `next-season.json`, `next-missing.json` | the same two writers, for the coming season | the server, via `GET /api/season/next`; the season picker reads it |
 | `vibes.json` | the hourly Claude routine (docs/vibes-refresh.md); the Action may also fold in harvested readings | the server, via `GET /api/vibes` |
 | `vibe-work.json` | the Action creates it; the hourly Claude routine **deletes** it once consumed | the hourly Claude routine |
 
@@ -99,7 +100,12 @@ demand from the Actions tab:
 3. **Gate.** `npx tsx scripts/check-gates.ts --new … --prev …`. Exit 1 fails the
    job, prints the reason, and opens a GitHub issue titled *Season bundle
    refresh blocked* — one issue, not one per cycle.
-4. **Commit** `season.json` and `missing.json` (and `vibes.json`, when the
+4. **Build the coming season** (`--next`), through the same gates. Its shows stay
+   in AniList's popularity order, because the picker ranks by position. A failure
+   here leaves the previous copy on the branch and does not fail the job. When the
+   seasons turn over, `--adopt-summaries` carries its summaries into `season.json`,
+   and the gates start fresh because the file now covers another season.
+5. **Commit** `season.json` and `missing.json` (and `vibes.json`, when the
    harvest folded anything into it) to the `data` branch. A run that changes
    nothing commits nothing, which is a normal outcome.
 
@@ -161,6 +167,9 @@ than emitting a franchise that is missing seasons.
 ```sh
 SEASON_BUNDLE_URL="https://raw.githubusercontent.com/sagerobot/Senpai-Schedual/data/season.json"
 ```
+
+The coming season is read from the file beside it, `next-season.json`, so there is
+no second setting.
 
 Unset means `GET /api/season` answers `404 { status: "unavailable" }` and every
 client uses the live path. That is a supported configuration, not a broken one —

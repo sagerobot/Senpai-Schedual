@@ -9,11 +9,17 @@ import {
 import type { AnimeMedia } from '../api/anilist/schemas';
 import { fetchShowDetails, type ShowDetails } from '../api/showDetails';
 import { displayTitle } from '../lib/displayTitle';
-import { compareSeasons, currentSeason, type SeasonSlug } from '../routes/season';
+import { compareSeasons, currentSeason, nextSeason, type SeasonSlug } from '../routes/season';
 import { queryKeys } from './keys';
 import { fetchMediaBatched } from './mediaBatcher';
 import { useMediaTransform } from './offsets';
-import { getBundleShow, getBundleSummary, loadScheduleFromBundle } from './seasonBundle';
+import {
+  getBundleShow,
+  getBundleSummary,
+  loadScheduleFromBundle,
+  loadSeasonFromBundle,
+  loadSeasonSummaries,
+} from './seasonBundle';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -111,7 +117,8 @@ export function useCurrentSchedule() {
  * One season's line-up. A past season can never change, so it is cached
  * forever; the current season and any upcoming one (air dates still move) are
  * refreshed. `enabled: false` holds the fetch — onboarding only wants next
- * season's list during the current season's final weeks.
+ * season's list during the current season's final weeks. The coming season has
+ * a bundle of its own and is read from that when it can be.
  */
 export function useSeasonQuery(year: number, season: SeasonSlug, { enabled = true }: { enabled?: boolean } = {}) {
   const { transformList } = useMediaTransform();
@@ -123,7 +130,12 @@ export function useSeasonQuery(year: number, season: SeasonSlug, { enabled = tru
 
   return useQuery({
     queryKey: queryKeys.season(year, season),
-    queryFn: () => fetchAnimeBySeason(season.toUpperCase(), year),
+    queryFn: async () => {
+      const coming = nextSeason();
+      const bundled =
+        year === coming.year && season === coming.season ? await loadSeasonFromBundle(year, season) : null;
+      return bundled ?? fetchAnimeBySeason(season.toUpperCase(), year);
+    },
     select: transformList,
     enabled,
     staleTime: isPast ? Infinity : 15 * MINUTE,
@@ -133,6 +145,19 @@ export function useSeasonQuery(year: number, season: SeasonSlug, { enabled = tru
     placeholderData: isCurrent
       ? () => queryClient.getQueryData<AnimeMedia[]>(queryKeys.schedule())
       : undefined,
+  });
+}
+
+/**
+ * What each of a season's shows is about, by show id. Only the current and the
+ * coming season have written summaries; any other answers empty.
+ */
+export function useSeasonSummaries(year: number, season: SeasonSlug) {
+  return useQuery({
+    queryKey: queryKeys.seasonSummaries(year, season),
+    queryFn: () => loadSeasonSummaries(year, season),
+    staleTime: HOUR,
+    gcTime: HOUR,
   });
 }
 

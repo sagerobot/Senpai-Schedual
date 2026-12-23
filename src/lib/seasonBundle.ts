@@ -31,6 +31,8 @@ export interface SeasonBundle {
   version: number;
   /** ISO 8601. The client's freshness gate and the runbook's sanity gate read this. */
   generatedAt: string;
+  /** Which season this is. Only on the coming season's bundle, most awaited show first. */
+  season?: { year: number; season: string };
   shows: AnimeMedia[];
   /** Keyed by `seriesId` (stringified — JSON object keys are strings). */
   seriesGraphs: Record<string, SeriesGraph>;
@@ -99,6 +101,7 @@ export const seasonBundleEnvelopeSchema = z.object({
 export const seasonBundleSchema = z.object({
   version: z.number(),
   generatedAt: isoDate,
+  season: z.object({ year: z.number(), season: z.string() }).optional(),
   shows: z.array(z.unknown()).transform((raw): AnimeMedia[] =>
     raw.flatMap((item) => {
       const parsed = MediaSchema.safeParse(item);

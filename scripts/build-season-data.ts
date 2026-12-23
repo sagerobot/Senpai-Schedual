@@ -1,5 +1,8 @@
 /**
- * Build the season bundle: `npm run data:build [-- --out path] [--prev path]`
+ * Build the season bundle: `npm run data:build [-- --out path] [--prev path] [--next]`
+ *
+ * `--next` builds the coming season instead (`next-season.json`): only that
+ * season's shows, most awaited first, for the season picker.
  *
  * One file holding the whole current season — shows (with synopses), franchise
  * graphs, and AI summaries — so a cold visitor gets the schedule from a single
@@ -35,7 +38,7 @@ import {
 } from '../src/lib/seasonBundle';
 import { groupConnectedComponents, isFranchiseEdge } from '../src/series/components';
 import { buildSeriesGraph, type SeriesGraph } from '../src/series/labeling';
-import { currentSeason } from '../src/routes/season';
+import { currentSeason, nextSeason } from '../src/routes/season';
 
 // ---------------------------------------------------------------------------
 // Caps. Bounded work, always: this runs unattended on a schedule.
@@ -135,9 +138,16 @@ async function walk(query: string, variables: Record<string, unknown>, into: Map
 }
 
 /** Step 1: the current season plus everything releasing, deduplicated by id. */
-async function fetchShows(): Promise<AnimeMedia[]> {
-  const { year, season } = currentSeason();
+async function fetchShows(next: boolean): Promise<AnimeMedia[]> {
+  const { year, season } = next ? nextSeason() : currentSeason();
   const shows = new Map<number, AnimeMedia>();
+
+  if (next) {
+    console.log(`[data] fetching ${season.toUpperCase()} ${year} (with synopses)...`);
+    await walk(SEASON_QUERY, { season: season.toUpperCase(), seasonYear: year }, shows);
+    // Left in AniList's popularity order: "third most awaited" is this position.
+    return [...shows.values()];
+  }
 
   console.log(`[data] fetching ${season.toUpperCase()} ${year} + all RELEASING (with synopses)...`);
   await walk(SEASON_QUERY, { season: season.toUpperCase(), seasonYear: year }, shows);
@@ -293,13 +303,17 @@ interface SummaryResult {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-async function buildSummaries(shows: AnimeMedia[], previous: SeasonBundle | null): Promise<SummaryResult> {
+async function buildSummaries(
+  shows: AnimeMedia[],
+  previous: SeasonBundle | null,
+  adopted: Record<string, string>,
+): Promise<SummaryResult> {
   const summaries: Record<string, string> = {};
   const showIds = new Set(shows.map((s) => s.id));
 
   let carried = 0;
   let pruned = 0;
-  for (const [id, summary] of Object.entries(previous?.summaries ?? {})) {
+  for (const [id, summary] of Object.entries({ ...adopted, ...previous?.summaries })) {
     // Prune summaries for shows that have left the season. The bundle is a git
     // file; without this it only ever grows.
     if (!showIds.has(Number(id))) {
@@ -409,32 +423,45 @@ interface Args {
   prev: string | null;
   /** Write the shows still lacking a summary here, for an agent to write them. */
   emitMissing: string | null;
+  /** Another bundle to take summaries from: what was next season is this one now. */
+  adopt: string | null;
+  /** Build the coming season instead of the current one. */
+  next: boolean;
 }
 
 function parseArgs(argv: string[]): Args {
   let out = DEFAULT_OUT;
   let prev: string | null = null;
   let emitMissing: string | null = null;
+  let adopt: string | null = null;
+  let next = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--out' || arg === '--prev' || arg === '--emit-missing') {
+    if (arg === '--next') {
+      next = true;
+      continue;
+    }
+    if (arg === '--out' || arg === '--prev' || arg === '--emit-missing' || arg === '--adopt-summaries') {
       const value = argv[i + 1];
       if (value === undefined || value.startsWith('--')) {
         throw new Error(`${arg} needs a path`);
       }
       if (arg === '--out') out = value;
       else if (arg === '--prev') prev = value;
+      else if (arg === '--adopt-summaries') adopt = value;
       else emitMissing = value;
       i++;
       continue;
     }
-    throw new Error(`Unknown argument "${arg}". Usage: data:build [--out path] [--prev path] [--emit-missing path]`);
+    throw new Error(
+      `Unknown argument "${arg}". Usage: data:build [--next] [--out path] [--prev path] [--adopt-summaries path] [--emit-missing path]`,
+    );
   }
 
   // Default: refresh in place. The scheduled task passes --prev explicitly, but
   // a local re-run should not silently discard the summaries it already paid for.
-  return { out, prev: prev ?? out, emitMissing };
+  return { out, prev: prev ?? out, emitMissing, adopt, next };
 }
 
 async function main(): Promise<void> {
@@ -443,8 +470,9 @@ async function main(): Promise<void> {
   const outPath = resolve(args.out);
 
   const previous = await loadPrevious(args.prev === null ? null : resolve(args.prev));
+  const adopted = (await loadPrevious(args.adopt === null ? null : resolve(args.adopt)))?.summaries ?? {};
 
-  const shows = await fetchShows();
+  const shows = await fetchShows(args.next);
   if (shows.length === 0) {
     throw new Error('AniList returned no shows — refusing to write an empty bundle');
   }
@@ -469,7 +497,7 @@ async function main(): Promise<void> {
     }
   }
 
-  const summaries = await buildSummaries(shows, previous);
+  const summaries = await buildSummaries(shows, previous, adopted);
 
   // The summaries themselves are written by whoever runs this — the scheduled
   // Claude agent writes them directly (subscription-covered, no metered API)
@@ -491,6 +519,7 @@ async function main(): Promise<void> {
   const bundle: SeasonBundle = {
     version: SEASON_BUNDLE_VERSION,
     generatedAt: new Date().toISOString(),
+    ...(args.next ? { season: nextSeason() } : {}),
     shows,
     seriesGraphs: graphs.seriesGraphs,
     memberIndex: graphs.memberIndex,

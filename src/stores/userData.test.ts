@@ -280,6 +280,47 @@ describe('offsets, overrides, uiPrefs', () => {
   });
 });
 
+describe('decideSeason', () => {
+  const pick = (showId: number) => ({ showId, idMal: showId * 10 });
+
+  it('turns answers into library entries and skips', () => {
+    state().decideSeason([pick(1)], 'watching');
+    state().decideSeason([pick(2)], 'plan_to_watch');
+    state().decideSeason([pick(3)], 'skip');
+
+    expect(state().library[1]).toMatchObject({ status: 'watching', idMal: 10 });
+    expect(state().library[2].status).toBe('plan_to_watch');
+    expect(state().library[3]).toBeUndefined();
+    expect(state().seasonSkips[3]).toBeTypeOf('number');
+
+    // Changing your mind clears the skip.
+    state().decideSeason([pick(3)], 'watching');
+    expect(state().seasonSkips[3]).toBeUndefined();
+  });
+
+  it('undoes one decision and nothing that came after it', () => {
+    state().upsertEntry(1, { status: 'plan_to_watch', showScore: 8 });
+    const before = state().library[1];
+    const undo = state().decideSeason([pick(1), pick(2)], 'watching');
+    expect(state().library[1].showScore).toBe(8);
+    state().decideSeason([pick(4)], 'watching');
+
+    undo();
+
+    expect(state().library[1]).toEqual(before);
+    expect(state().library[2]).toBeUndefined();
+    expect(state().library[4].status).toBe('watching');
+  });
+
+  it('keeps watched episodes when a show is taken off the list', () => {
+    state().addToLibrary(1);
+    state().logEpisode(1, 1, 7);
+    state().decideSeason([pick(1)], 'none');
+    expect(state().library[1]).toBeUndefined();
+    expect(state().logs['1:1'].score).toBe(7);
+  });
+});
+
 describe('persistence', () => {
   it('persists under senpai.userdata.v3 and clearAll wipes state and the key', () => {
     state().addToLibrary(1);
@@ -328,6 +369,7 @@ describe('persistence', () => {
     expect(fresh.useUserData.getState().uiPrefs).toEqual({ includeMovies: true, selectedSources: ['Netflix'] });
     // A pre-dropSkips blob hydrates to the empty default, not undefined.
     expect(fresh.useUserData.getState().dropSkips).toEqual({});
+    expect(fresh.useUserData.getState().seasonSkips).toEqual({});
     expect(fresh.useUserData.getState().episodeOffsets).toEqual({});
   });
 

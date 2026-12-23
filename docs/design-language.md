@@ -357,3 +357,15 @@ Under reduced motion the stamp is a brief static confirmation and the swipe is i
 - a secondary "Got it" button
 
 It collapses by height and opacity at `DUR.standard`. It shows only after onboarding and only until dismissed. One tip per page, placed under the view's header.
+
+## 19. The season picker
+
+`src/features/season/SeasonPicker.tsx`, on `/season/:year/:season` while a season still has premieres to come. It answers one question, "which of these are yours?", and everything on it is either an answer or a way to find a show.
+
+- **The deck.** One show at a time: poster, date, name, one sentence, and three buttons that never move. Skip, Maybe and I'm watching work by tap, by swipe (touch only, 90px) and by ← M →. The card has one fixed height per screen size; when the words need more room the poster gives way. Names shrink to fit and are never cut.
+- **The ground** is the top card's poster, blurred out of recognition at low opacity over `surface-0`, so every theme keeps its own light or dark. Text on it uses `fg` and `fg-secondary`, never `fg-muted`.
+- **Layout follows the page's own width**, not the window's, because the sidebar takes 256px of it. The page is the container `pick`; the steps are 560px (poster beside the words), 700px (week beside the title) and 940px (deck beside both). `short:` (index.css) is for a phone on its side.
+- **Undo is a button with a fixed place**, not a toast: beside the week, beside the title on a phone, and in the dock once the deck has scrolled away. A live region says what happened.
+- **Premieres by day.** Three card sizes by how many people are waiting for a show. Wide cards and posters share a grid and always fill its last row; everything else is a row. Dates are amber (§16).
+- **No spoilers.** A sequel says what it continues. Its own story is behind "Show the story" unless the library says you have seen what came before.
+- **Never here:** a paywall, a sign-up, or a count of what you'd miss.

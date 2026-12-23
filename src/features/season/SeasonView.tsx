@@ -8,13 +8,44 @@ import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { Tooltip } from '../../components/ui/Tooltip';
-import { Search, CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, CalendarClock, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useState, useMemo } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useSeasonQuery } from '../../queries/hooks';
 import { displayTitle } from '../../lib/displayTitle';
 import { SEASON_SORTS, filterSeason, parseSeasonSort } from '../../lib/seasonFilter';
-import { SEASONS, compareSeasons, currentSeason, maxSeasonYear, parseSeasonParams, seasonPath } from '../../routes/season';
+import {
+  SEASONS,
+  compareSeasons,
+  currentSeason,
+  daysUntilNextSeason,
+  isPickingSeason,
+  maxSeasonYear,
+  nextSeason,
+  parseSeasonParams,
+  seasonLabel,
+  seasonPath,
+} from '../../routes/season';
+
+/** How long before a season starts the current one points at it. */
+const COMING_DAYS = 28;
+
+/** The way to the season picker, from the grid of a season you can still pick for or the one before it. */
+function PickerLink({ to, title, body }: { to: string; title: string; body: string }) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-4 rounded-card border border-accent-500/30 bg-accent-600/10 p-4 transition-colors hover:bg-accent-600/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Sparkles className="h-5 w-5 shrink-0 text-accent-400" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-fg">{title}</span>
+        <span className="block text-sm text-fg-secondary">{body}</span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-accent-400" aria-hidden="true" />
+    </Link>
+  );
+}
 
 /**
  * Loading is shaped like the content it becomes (docs/design-language.md §8):
@@ -121,6 +152,8 @@ export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
   };
 
   const isCurrentSeason = parsed.season === now.season && selectedYear === currentYear;
+  const coming = nextSeason();
+  const comingIn = daysUntilNextSeason();
 
   return (
     <div className="space-y-8 pb-12">
@@ -178,6 +211,23 @@ export function SeasonView({ onAnimeSelect }: SeasonViewProps) {
           />
         </div>
       </div>
+
+      {isPickingSeason(parsed) ? (
+        <PickerLink
+          to={seasonPath(parsed.year, parsed.season)}
+          title={`Pick your ${seasonLabel(parsed)} shows`}
+          body="One show at a time, then every premiere by day."
+        />
+      ) : (
+        isCurrentSeason &&
+        comingIn <= COMING_DAYS && (
+          <PickerLink
+            to={seasonPath(coming.year, coming.season)}
+            title={`${seasonLabel(coming)} starts in ${comingIn} day${comingIn === 1 ? '' : 's'}`}
+            body="Pick your shows, and see every premiere by day."
+          />
+        )
+      )}
 
       {isCurrentSeason && <PageTip id="season" />}
 

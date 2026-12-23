@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareSeasons, currentSeason, daysUntilNextSeason, nextSeason, seasonLabel } from './season';
+import { compareSeasons, currentSeason, daysUntilNextSeason, isPickingSeason, nextSeason, seasonLabel } from './season';
 
 // Local-time constructors: the season boundary is local, like currentSeason.
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
@@ -26,6 +26,18 @@ describe('daysUntilNextSeason', () => {
     expect(currentSeason(lastMoment).season).toBe('summer');
     expect(currentSeason(new Date(2026, 9, 1, 0, 0, 0)).season).toBe('fall');
     expect(daysUntilNextSeason(lastMoment)).toBe(1);
+  });
+});
+
+describe('isPickingSeason', () => {
+  const winter = { year: 2027, season: 'winter' } as const;
+
+  it('runs from announcement through the season’s first four weeks', () => {
+    expect(isPickingSeason(winter, at(2026, 12, 23))).toBe(true);
+    expect(isPickingSeason(winter, at(2027, 1, 1, 0))).toBe(true);
+    expect(isPickingSeason(winter, at(2027, 1, 28))).toBe(true);
+    expect(isPickingSeason(winter, at(2027, 1, 29))).toBe(false);
+    expect(isPickingSeason(winter, at(2027, 4, 1))).toBe(false);
   });
 });
 

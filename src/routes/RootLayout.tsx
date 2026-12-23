@@ -138,7 +138,7 @@ export function RootLayout() {
   }, [showId, fromList, fetchedShow]);
 
   // Views outside the nav name their own tab; a series does once its franchise resolves.
-  const viewTitle = ['/series/', '/recap/', '/privacy'].some((path) => location.pathname.startsWith(path))
+  const viewTitle = ['/series/', '/season/', '/recap/', '/privacy'].some((path) => location.pathname.startsWith(path))
     ? null
     : (NAV_ITEMS.find((item) => item.to !== '/schedule' && location.pathname.startsWith(item.to))?.label ?? '');
   usePageTitle(modalShow ? displayTitle(modalShow) : viewTitle);

@@ -1,8 +1,10 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { seasonBundleEnvelopeSchema } from "../../src/lib/seasonBundle";
 
 /**
  * GET /api/season — the precomputed season bundle.
+ * GET /api/season/next — the coming season's, for the season picker. Same
+ * rules; it lives beside the first one as `next-<file>`.
  *
  * The bundle is built by `npm run data:build`, committed to the repo's `data`
  * branch by a scheduled task (docs/season-refresh.md), and fetched from there by
@@ -43,17 +45,14 @@ interface CachedBundle {
   showCount: number;
 }
 
-let cached: CachedBundle | null = null;
-/** Deduplicates a burst of cold requests into one upstream fetch. */
-let inFlight: Promise<CachedBundle | null> | null = null;
-/** No upstream attempt before this timestamp — see FAILURE_BACKOFF_MS. */
-let retryAt = 0;
-/** One log line per failure streak, re-armed by the next success. */
-let failureLogged = false;
-
 function bundleUrl(): string | undefined {
   const url = process.env.SEASON_BUNDLE_URL?.trim();
   return url === "" ? undefined : url;
+}
+
+/** `…/season.json` → `…/next-season.json`: one setting covers both files. */
+function nextBundleUrl(): string | undefined {
+  return bundleUrl()?.replace(/[^/]+$/, (file) => `next-${file}`);
 }
 
 async function fetchBundle(url: string): Promise<CachedBundle> {
@@ -82,53 +81,67 @@ async function fetchBundle(url: string): Promise<CachedBundle> {
   };
 }
 
-async function loadBundle(): Promise<CachedBundle | null> {
-  const url = bundleUrl();
-  if (url === undefined) return null;
-  if (cached !== null && Date.now() - cached.fetchedAt < CACHE_TTL_MS) return cached;
-  // Inside a failure backoff, answer from memory (or say unavailable) at once
-  // rather than making this request wait on an upstream that just failed.
-  if (Date.now() < retryAt) return cached;
-  if (inFlight !== null) return inFlight;
+/** One file's cache, in-flight request and failure backoff. */
+function createRelay(label: string, urlOf: () => string | undefined): RequestHandler {
+  let cached: CachedBundle | null = null;
+  /** Deduplicates a burst of cold requests into one upstream fetch. */
+  let inFlight: Promise<CachedBundle | null> | null = null;
+  /** No upstream attempt before this timestamp — see FAILURE_BACKOFF_MS. */
+  let retryAt = 0;
+  /** One log line per failure streak, re-armed by the next success. */
+  let failureLogged = false;
 
-  inFlight = (async () => {
-    try {
-      const fresh = await fetchBundle(url);
-      cached = fresh;
-      retryAt = 0;
-      failureLogged = false;
-      console.log(`[season] bundle loaded: ${fresh.showCount} shows, generated ${fresh.generatedAt}`);
-      return fresh;
-    } catch (err) {
-      retryAt = Date.now() + FAILURE_BACKOFF_MS;
-      if (!failureLogged) {
-        failureLogged = true;
-        const reason = err instanceof Error ? err.message : String(err);
-        // Stale-on-error: a bundle a few hours past its refresh is worth far
-        // more than dropping every visitor onto the slow path at once.
-        console.warn(
-          cached !== null
-            ? `[season] refresh failed (${reason}); still serving the copy generated ${cached.generatedAt}`
-            : `[season] bundle unavailable (${reason}); clients will use the live path`,
-        );
+  async function loadBundle(): Promise<CachedBundle | null> {
+    const url = urlOf();
+    if (url === undefined) return null;
+    if (cached !== null && Date.now() - cached.fetchedAt < CACHE_TTL_MS) return cached;
+    // Inside a failure backoff, answer from memory (or say unavailable) at once
+    // rather than making this request wait on an upstream that just failed.
+    if (Date.now() < retryAt) return cached;
+    if (inFlight !== null) return inFlight;
+
+    inFlight = (async () => {
+      try {
+        const fresh = await fetchBundle(url);
+        cached = fresh;
+        retryAt = 0;
+        failureLogged = false;
+        console.log(`[${label}] bundle loaded: ${fresh.showCount} shows, generated ${fresh.generatedAt}`);
+        return fresh;
+      } catch (err) {
+        retryAt = Date.now() + FAILURE_BACKOFF_MS;
+        if (!failureLogged) {
+          failureLogged = true;
+          const reason = err instanceof Error ? err.message : String(err);
+          // Stale-on-error: a bundle a few hours past its refresh is worth far
+          // more than dropping every visitor onto the slow path at once.
+          console.warn(
+            cached !== null
+              ? `[${label}] refresh failed (${reason}); still serving the copy generated ${cached.generatedAt}`
+              : `[${label}] bundle unavailable (${reason}); clients will use the live path`,
+          );
+        }
+        return cached;
+      } finally {
+        inFlight = null;
       }
-      return cached;
-    } finally {
-      inFlight = null;
-    }
-  })();
+    })();
 
-  return inFlight;
+    return inFlight;
+  }
+
+  return async (_req, res) => {
+    const entry = await loadBundle();
+    if (entry === null) {
+      res.status(404).json({ status: "unavailable" });
+      return;
+    }
+    // The upstream file changes every few hours; a short browser cache absorbs
+    // reload storms without ever holding a bundle long enough to matter.
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json({ status: "ok", bundle: entry.bundle });
+  };
 }
 
-seasonRouter.get("/season", async (_req, res) => {
-  const entry = await loadBundle();
-  if (entry === null) {
-    res.status(404).json({ status: "unavailable" });
-    return;
-  }
-  // The upstream file changes every few hours; a short browser cache absorbs
-  // reload storms without ever holding a bundle long enough to matter.
-  res.setHeader("Cache-Control", "public, max-age=300");
-  res.json({ status: "ok", bundle: entry.bundle });
-});
+seasonRouter.get("/season", createRelay("season", bundleUrl));
+seasonRouter.get("/season/next", createRelay("next season", nextBundleUrl));

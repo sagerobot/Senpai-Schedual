@@ -9,6 +9,8 @@ export const queryKeys = {
   /** The current season + everything releasing — the schedule and watching views. */
   schedule: () => ['schedule', 'current'] as const,
   season: (year: number, season: SeasonSlug) => ['season', year, season] as const,
+  /** The written summaries for one season's shows, out of its bundle. */
+  seasonSummaries: (year: number, season: SeasonSlug) => ['seasonSummaries', year, season] as const,
   search: (term: string) => ['search', term] as const,
   /** One AniList media record, resolved through the id_in micro-batcher. */
   media: (id: number) => ['media', id] as const,
@@ -31,7 +33,8 @@ export const queryKeys = {
  * wise grow the persisted blob by one entry per keystroke-debounced term.
  * Vibes are absent for the same reason from the other direction: the file is
  * served hot from the server's own memory, it is rewritten hourly, and it is
- * the largest single payload the app fetches.
+ * the largest single payload the app fetches. Season summaries likewise come
+ * back with the bundle, and are text the storage quota should not carry.
  */
 const PERSISTED_ROOTS: ReadonlySet<string> = new Set([
   'schedule',

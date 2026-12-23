@@ -4,6 +4,7 @@ import { OWNING_STATUSES } from '../lib/dropAudience';
 import { DROP_WINDOW_SEC } from '../lib/freshness';
 import { RUNWAY_WINDOW_SEC } from '../lib/runway';
 import { useSeriesGraphs } from '../series/useSeriesGraphs';
+import { useUserData } from '../stores/userData';
 import type { AnimeMedia, LibraryEntry } from '../types';
 
 const NO_IDS: number[] = [];
@@ -33,15 +34,20 @@ function premiereInReach(anime: AnimeMedia, nowSec: number): boolean {
  * common case costs no request at all; anything else goes through the shared
  * rate-limited AniList client like every other graph.
  *
+ * A season skipped on the season picker is left out: that question is answered.
+ *
  * Returns a stable array identity while the answer doesn't change, because
  * the drops memo downstream reads the clock whenever its inputs change.
  */
 export function useGuestPremieres(animeList: AnimeMedia[], library: Record<number, LibraryEntry>): number[] {
+  const seasonSkips = useUserData((s) => s.seasonSkips);
   const candidates = useMemo(() => {
     const now = Math.floor(Date.now() / 1000);
-    const ids = animeList.filter((a) => library[a.id] === undefined && premiereInReach(a, now)).map((a) => a.id);
+    const ids = animeList
+      .filter((a) => library[a.id] === undefined && seasonSkips[a.id] === undefined && premiereInReach(a, now))
+      .map((a) => a.id);
     return ids.length === 0 ? NO_IDS : ids;
-  }, [animeList, library]);
+  }, [animeList, library, seasonSkips]);
 
   const { graphs } = useSeriesGraphs(candidates);
 
