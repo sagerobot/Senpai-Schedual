@@ -1,0 +1,92 @@
+[
+ {
+  "key": "205909:12",
+  "showId": 205909,
+  "episode": 12,
+  "title": "Hotaru no Yomeiri",
+  "airedAt": 1798209000,
+  "kind": "settle",
+  "thread": {
+   "title": "Firefly Wedding \u2022 Hotaru no Yomeiri - Episode 12 discussion - FINAL",
+   "url": "https://www.reddit.com/r/anime/comments/1ytciq8/firefly_wedding_hotaru_no_yomeiri_episode_12/",
+   "score": 213,
+   "num_comments": 0
+  },
+  "comments_read": 15,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters enjoyed the episode and were pleased that the series received an immediate second-season renewal."
+   },
+   {
+    "tone": "positive",
+    "point": "Several viewers praised the character-focused emotional resolution and found the central relationships engaging."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some felt the episode handled its character development well, while others thought one character's change of attitude happened too abruptly."
+   },
+   {
+    "tone": "mixed",
+    "point": "The finale format divided viewers: some found it satisfying as a continuation, while others felt it was incomplete and lacked the feeling of a true season ending."
+   },
+   {
+    "tone": "negative",
+    "point": "A minority considered the story direction or romantic dynamic unhealthy, implausible, or simply not suited to their tastes."
+   },
+   {
+    "tone": "negative",
+    "point": "Multiple commenters noticed inconsistent artwork and animation quality compared with earlier episodes."
+   }
+  ],
+  "aspects": {
+   "animation": "mixed",
+   "story": "mixed",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and visible metadata confirm Hotaru no Yomeiri episode 12. Reddit exposed a live score of 213 but did not expose a verifiable total comment count, so num_comments is 0. Fifteen distinct comment texts or comment excerpts were available for sentiment analysis. Opinions are paraphrased"
+ },
+ {
+  "key": "186742:11",
+  "showId": 186742,
+  "episode": 11,
+  "title": "Toaru Anbu no ITEM",
+  "airedAt": 1798205400,
+  "kind": "settle",
+  "thread": {
+   "title": "A Certain Dark Item \u2022 Toaru Anbu no ITEM - Episode 11 discussion - FINAL",
+   "url": "https://www.reddit.com/r/anime/comments/1ytd2kc/a_certain_dark_item_toaru_anbu_no_item_episode_11/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 16,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Many commenters enjoyed the finale's intensity, dark humor, and satisfying send-off for the season."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters especially praised the cast, with strong affection for Frenda and appreciation for Mugino's extreme personality."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers liked the season overall but felt disappointed that only the first volume was adapted and suggested later material is stronger."
+   },
+   {
+    "tone": "mixed",
+    "point": "A few comparisons favored this spin-off over the main series, while others expressed that they missed the main series' central protagonist."
+   },
+   {
+    "tone": "negative",
+    "point": "The discussion included disappointment that the series was ending and that its adaptation scope felt limited."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and post metadata explicitly identify Toaru Anbu no ITEM episode 11, with no conflicting season marker. I read 16 visible comments and replies. Reddit did not expose verifiable live score or total comment-count metadata, so both are reported as 0. Opinions are paraphrased and kept spoiler-"
+ }
+]
