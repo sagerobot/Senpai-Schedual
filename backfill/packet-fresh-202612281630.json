@@ -1,0 +1,90 @@
+[
+ {
+  "key": "204011:10",
+  "showId": 204011,
+  "episode": 10,
+  "title": "PSY\u042fEN",
+  "airedAt": 1798466400,
+  "kind": "first",
+  "thread": {
+   "title": "Psyren - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yvn1rh/psyren_episode_10_discussion/",
+   "score": 43,
+   "num_comments": 0
+  },
+  "comments_read": 8,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters enjoyed the episode\u2019s action, character abilities, and setup for future conflicts."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers found the finale impactful and visually better than earlier episodes, while remaining dissatisfied with the production and scheduling."
+   },
+   {
+    "tone": "positive",
+    "point": "Commenters were interested in the expanding world-building and wanted to see the main cast continue developing."
+   },
+   {
+    "tone": "negative",
+    "point": "A few reactions criticized the rushed or incomplete-feeling presentation and expressed frustration with the delayed continuation."
+   }
+  ],
+  "aspects": {
+   "animation": "mixed",
+   "story": "positive",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The Reddit thread title and post metadata identify Psyren episode 10, matching PSY\u042fEN episode 10. Reddit exposed a verifiable score of 43 through indexed results, but did not expose a verifiable total comment count, so num_comments is 0. Opinions are spoiler-free paraphrases."
+ },
+ {
+  "key": "219548:7",
+  "showId": 219548,
+  "episode": 7,
+  "title": "Spirit Circle",
+  "airedAt": 1798362000,
+  "kind": "settle",
+  "thread": {
+   "title": "Spirit Circle - Episode 7 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yuo370/spirit_circle_episode_7_discussion/",
+   "score": 252,
+   "num_comments": 0
+  },
+  "comments_read": 12,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Community sentiment is overwhelmingly enthusiastic, with many viewers calling the adaptation faithful, emotionally effective, and unusually thoughtful."
+   },
+   {
+    "tone": "positive",
+    "point": "Several commenters praised the visual presentation, especially the character designs, backgrounds, and recurring visual motifs."
+   },
+   {
+    "tone": "positive",
+    "point": "The story and adaptation were frequently described as compelling, original, emotionally resonant, and well executed."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers had minor reservations about pacing and characterization, though they generally considered these small issues."
+   },
+   {
+    "tone": "positive",
+    "point": "Many commenters were strongly invested in the characters and eager to continue watching."
+   },
+   {
+    "tone": "mixed",
+    "point": "A few viewers found the material melancholy, confusing, or outside their usual preferences, but still considered it interesting and engaging."
+   }
+  ],
+  "aspects": {
+   "animation": "positive",
+   "story": "positive",
+   "pacing": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The thread title and post metadata explicitly identify Spirit Circle episode 7. Reddit exposed a visible score of 252, but did not expose a verifiable total comment count, so num_comments is 0. I retrieved and paraphrased 12 comments; reactions are summarized without plot details or verbatim quotati"
+ }
+]
