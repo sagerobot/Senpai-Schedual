@@ -1,0 +1,78 @@
+[
+ {
+  "key": "204011:10",
+  "showId": 204011,
+  "episode": 10,
+  "title": "PSY\u042fEN",
+  "airedAt": 1798466400,
+  "kind": "update",
+  "thread": {
+   "title": "Psyren - Episode 10 discussion",
+   "url": "https://www.reddit.com/r/anime/comments/1yvn1rh/psyren_episode_10_discussion/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 6,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "Several commenters remained highly engaged with the episode\u2019s escalating action and mysteries."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers enjoyed theorizing about the larger conflict, while others felt the episode withheld too much explanation."
+   },
+   {
+    "tone": "negative",
+    "point": "One reaction expressed frustration with the delayed scheduling and upcoming wait."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The title and Reddit episode label explicitly confirm Psyren episode 10. I could read six user comments from this thread, but Reddit did not expose verifiable live score or total-comment metadata, so both are reported as 0. Opinions are paraphrased and exclude plot details."
+ },
+ {
+  "key": "199426:13",
+  "showId": 199426,
+  "episode": 13,
+  "title": "Hotel Inhumans 2nd Season",
+  "airedAt": 1798382700,
+  "kind": "settle",
+  "thread": {
+   "title": "Hotel Inhumans Season 2 - Episode 13 discussion - FINAL",
+   "url": "https://www.reddit.com/r/anime/comments/1yuw4qj/hotel_inhumans_season_2_episode_13_discussion/",
+   "score": 0,
+   "num_comments": 0
+  },
+  "comments_read": 18,
+  "opinions": [
+   {
+    "tone": "positive",
+    "point": "The episode and season finale were widely viewed as emotionally strong, thoughtful, and satisfying."
+   },
+   {
+    "tone": "positive",
+    "point": "Many commenters praised the character writing and moral complexity, especially the depth given to the central relationships."
+   },
+   {
+    "tone": "positive",
+    "point": "Several viewers considered the series underrated and expressed hope for another season."
+   },
+   {
+    "tone": "mixed",
+    "point": "Some viewers liked the open-ended approach, while others felt several questions and character motivations remained insufficiently explained."
+   },
+   {
+    "tone": "negative",
+    "point": "A minority of reactions noted that the show's limited budget was apparent, even though some scenes were still considered effective."
+   }
+  ],
+  "aspects": {
+   "story": "mixed",
+   "characters": "positive"
+  },
+  "notes": "The visible Reddit title and post metadata confirm Hotel Inhumans Season 2, episode 13. Reddit exposed no verifiable live score or total comment count, so both are reported as 0. I read 18 visible comments or comment entries; the comment tree may be incomplete. Opinions are paraphrased and spoiler-f"
+ }
+]
